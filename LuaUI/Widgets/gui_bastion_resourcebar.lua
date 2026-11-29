@@ -148,6 +148,19 @@ local function RefreshResource(team, name, spectating)
 	SetClass(name .. "-share", "dragging", dragging == name)
 end
 
+-- With the "converterthrottle" modoption the E->M converters run on leftover
+-- energy; this is the share of their upkeep they are getting.
+local function RefreshConverters(team)
+	local share = spGetTeamRulesParam(team, "converter_share")
+	SetClass("metal-conv", "hidden", not share)
+	if not share then
+		return
+	end
+	SetText("metal-conv", format("Converters %d%%", Round(share * 100)))
+	SetClass("metal-conv", "warn", share < 0.9 and share >= 0.5)
+	SetClass("metal-conv", "bad", share < 0.5)
+end
+
 --------------------------------------------------------------------------------
 -- supply
 --------------------------------------------------------------------------------
@@ -232,6 +245,7 @@ local function Refresh()
 	local spectating = spGetSpectatingState() and true or false
 	RefreshResource(team, "metal", spectating)
 	RefreshResource(team, "energy", spectating)
+	RefreshConverters(team)
 	RefreshSupply(team)
 	RefreshResearch(researchValue)
 end

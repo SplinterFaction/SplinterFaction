@@ -75,6 +75,14 @@ end
 
 
 function widget:Initialize()
+  -- With the "converterthrottle" modoption (on unless set off) the converter gadget shares out the
+  -- energy itself (and idles the converters when metal is full); switching
+  -- them on and off from here would only fight it.
+  local throttle = (Spring.GetModOptions() or {}).converterthrottle
+  if throttle == nil or throttle == true or throttle == 1 or throttle == "1" or throttle == "true" then
+    widgetHandler:RemoveWidget()
+    return
+  end
   if (CheckForSpec()) then return false end
   UpdateTeamUnits()
   minUpdate = mmw_update - (mmw_update / 4)

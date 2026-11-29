@@ -68,6 +68,9 @@ local BASE = {
 	CAPTION_SIZE  = 9,    -- "UPGRADE" / "UPGRADING" caption
 	COST_SIZE     = 13,   -- "100 RP" / "63%" line
 	LINE_GAP      = 1,    -- px between the two lines
+	BTN_W_YIELD   = 112,  -- a converter's button is wider and has a third line:
+	YIELD_H       = 15,   -- ...what the upgrade would give ("+9.8 M  -54 E")
+	YIELD_SIZE    = 11,
 	RING_WIDTH    = 2.5,
 	RING_PAD      = 3,    -- gap between icon edge and ring
 }
@@ -89,6 +92,12 @@ local COL_RP          = { 190/255, 120/255, 1, 1 }   -- violet, matches Research
 local COL_RP_GREY     = { 190/255, 120/255, 1, 0.45 }
 local COL_CAPTION     = { 0.78, 0.80, 0.84, 0.95 }
 local COL_CAPTION_GREY= { 0.78, 0.80, 0.84, 0.45 }
+-- the yield line: plain (no verdict), worth it, partly powered, a net loss
+local COL_YIELD       = { 0.86, 0.88, 0.92, 0.95 }
+local COL_YIELD_GOOD  = { 0.44, 0.86, 0.55, 1 }
+local COL_YIELD_WARN  = { 1.00, 0.61, 0.13, 1 }
+local COL_YIELD_BAD   = { 1.00, 0.35, 0.31, 1 }
+local COL_YIELD_RULE  = { 0.55, 0.60, 0.68, 0.30 }
 local COL_RING_BG     = { 0.30, 0.32, 0.36, 0.80 }
 local COL_RING        = { 190/255, 120/255, 1, 1 }
 local RING_SEGMENTS   = 32       -- segments for a full circle
@@ -143,6 +152,7 @@ local vsx, vsy      = 1, 1
 local uiScale       = 1
 local BAR_STACK_GAP, BTN_W, BTN_H, ICON_SIZE, PAD, RADIUS, BORDER
 local FONT_SIZE, CAPTION_SIZE, COST_SIZE, LINE_GAP, RING_WIDTH, RING_PAD
+local BTN_W_YIELD, YIELD_H, YIELD_SIZE
 
 -- View height relative to 1080p, times the player's ui_scale setting
 -- (defaults to 1 when unset), clamped.
@@ -173,6 +183,9 @@ local function ApplyScale(s)
 	RING_WIDTH    = BASE.RING_WIDTH * s
 	CAPTION_SIZE  = BASE.CAPTION_SIZE * s
 	COST_SIZE     = BASE.COST_SIZE * s
+	BTN_W_YIELD   = px(BASE.BTN_W_YIELD)
+	YIELD_H       = px(BASE.YIELD_H)
+	YIELD_SIZE    = BASE.YIELD_SIZE * s
 end
 ApplyScale(1)
 
@@ -224,6 +237,7 @@ local function GetDefInfo(unitDefID)
 	local ud = UnitDefs[unitDefID]
 	info = { isMex = false, rp = nil, tex = nil, lift = 0 }
 	if ud then
+		info.name = ud.name
 		local cp = ud.customParams or {}
 		-- Which units get a button. customParams arrive as strings at runtime
 		-- ("true" / "1"), so compare loosely.
@@ -239,6 +253,7 @@ local function GetDefInfo(unitDefID)
 			local into = UnitDefNames[cp.morphdef__into]
 			if into then
 				info.tex = "#" .. into.id
+				info.into = into.name
 			end
 		end
 		-- Sit the button above the model: height is authored per unitdef,
@@ -275,6 +290,75 @@ local function ResolveTexture(cmdTex)
 	return cmdTex   -- a real image path from morphdef.texture
 end
 
+--------------------------------------------------------------------------------
+-- What an upgrade would give (converters only)
+--------------------------------------------------------------------------------
+
+-- The converters' numbers: the same file the gadget sets their output from.
+local makerConfig = VFS.Include("gamedata/configs/metal_makers.lua")
+local BASE_SPOT_VALUE = 3   -- the energy numbers are for metalSpot_value == 3
+
+-- Team figures for the yield line, read once per rescan.
+local yieldTeam = { spot = nil, budget = nil, demand = nil, full = nil }
+
+local function RefreshYieldTeam()
+	yieldTeam.spot   = Spring.GetGameRulesParam("metalSpot_value")
+	-- only there with the "converterthrottle" modoption
+	yieldTeam.budget = spGetTeamRulesParam(myTeamID, "converter_budget")
+	yieldTeam.demand = spGetTeamRulesParam(myTeamID, "converter_demand")
+	yieldTeam.full   = spGetTeamRulesParam(myTeamID, "converter_full")
+end
+
+local function FormatMetal(v)
+	v = mathFloor(v * 10 + 0.5) / 10
+	if v >= 0 then return strFormat("+%.1f M", v) end
+	return strFormat("%.1f M", v)
+end
+
+-- Returns the line's text and colour for upgrading `fromName` to `intoName`,
+-- or nil when either is not a converter.
+--
+-- Without the throttle it is the plain difference: more metal, more upkeep.
+-- With it the converters share whatever energy is left over, so the line
+-- shows what the team's metal would really do:
+--   green   the energy is there, with room to spare
+--   orange  the energy is there but the upgrade takes most of what is spare
+--           (more than YIELD_TIGHT of it), or it is not all there and the
+--           team still comes out ahead
+--   red     the team gains nothing or loses metal: a higher tier makes less
+--           metal per energy and takes its share from the others
+-- "need N E" is the energy income still missing.
+local YIELD_TIGHT = 0.5
+local function YieldLine(fromName, intoName)
+	local mult = makerConfig.multipliers
+	local upkeep = makerConfig.energyBase
+	local spot = yieldTeam.spot
+	if not (spot and fromName and intoName and mult[fromName] and mult[intoName]) then
+		return nil
+	end
+	local dMetal  = spot * (mult[intoName] - mult[fromName])
+	local dEnergy = ((upkeep[intoName] or 0) - (upkeep[fromName] or 0)) * (spot / BASE_SPOT_VALUE)
+
+	local budget, demand, full = yieldTeam.budget, yieldTeam.demand, yieldTeam.full
+	if not (budget and demand and full) then
+		return strFormat("%s  -%d E", FormatMetal(dMetal), mathFloor(dEnergy + 0.5)), COL_YIELD
+	end
+
+	local newDemand = demand + dEnergy
+	if newDemand <= budget + 0.5 then
+		-- affordable; orange when it eats most of the energy still to spare
+		local spare = budget - demand
+		local tight = dEnergy > spare * YIELD_TIGHT
+		return strFormat("%s  -%d E", FormatMetal(dMetal), mathFloor(dEnergy + 0.5)),
+		       tight and COL_YIELD_WARN or COL_YIELD_GOOD
+	end
+	local shareNow = (demand > 0) and math.min(1, budget / demand) or 1
+	local gain = (budget / newDemand) * (full + dMetal) - shareNow * full
+	local need = mathMax(1, mathFloor(newDemand - budget + 0.5))
+	return strFormat("%s  need %d E", FormatMetal(gain), need),
+	       (gain > 0.05) and COL_YIELD_WARN or COL_YIELD_BAD
+end
+
 -- Returns an entry table for a unit that currently has an enabled morph
 -- command, or nil.
 local function ScanUnit(unitID, unitDefID)
@@ -289,16 +373,39 @@ local function ScanUnit(unitID, unitDefID)
 		local id = d.id
 		if id and id >= CMD_MORPH_FIRST and id <= CMD_MORPH_LAST then
 			local inMorph = morphing[unitID] ~= nil
-			-- unit_morph also disables the command when the team is short on
-			-- research points; that case keeps its (greyed) button, only a
-			-- tech lock hides it.
-			if d.disabled and not inMorph
-					and (spGetUnitRulesParam(unitID, "morphRpShort") or 0) ~= 1 then
-				return nil    -- tech-locked: no button
+			-- A unit that can still be upgraded always has its button. When
+			-- the upgrade is locked (tech level or another requirement, which
+			-- the gadget's tooltip spells out after "Requires:") the button
+			-- is greyed and its caption says what is missing.
+			local locked
+			if d.disabled and not inMorph and d.tooltip and strMatch(d.tooltip, "Requires:") then
+				-- the gadget lists what is missing: "level: N" or tech names
+				-- such as "tech2"; with several, the highest is the one to show
+				local req = string.lower(strMatch(d.tooltip, "Requires:(.*)") or "")
+				local level = tonumber(strMatch(req, "level:%s*(%d+)"))
+				for n in string.gmatch(req, "tech%s*(%d+)") do
+					n = tonumber(n)
+					if n and ((not level) or n > level) then level = n end
+				end
+				locked = level and ("NEEDS TECH " .. level) or "LOCKED"
 			end
 			local rp = info.rp or ParseTooltipRP(d.tooltip) or 0
 			local tex = info.tex or ResolveTexture(d.texture)
+			-- the target's name, for the yield line (converters only)
+			local into = info.into
+			if not into and d.texture then
+				local n = strMatch(d.texture, "^#(.+)$")
+				local ud = n and (UnitDefNames[n] or UnitDefs[tonumber(n) or -1])
+				into = ud and ud.name
+			end
+			local yieldText, yieldColor
+			if not inMorph then
+				yieldText, yieldColor = YieldLine(info.name, into)
+			end
 			return {
+				locked     = locked,
+				yieldText  = yieldText,
+				yieldColor = yieldColor,
 				cmdID   = id,
 				rp      = rp,
 				tex     = tex,
@@ -333,6 +440,7 @@ local function Rescan()
 	camTooHigh = (cy - ground) > MAX_CAM_HEIGHT
 
 	for k in pairs(mexes) do mexes[k] = nil end
+	RefreshYieldTeam()
 
 	if isSpec or camTooHigh then
 		RebuildList()
@@ -387,7 +495,7 @@ local function IssueUpgradeAll()
 	for i = 1, #mexList do
 		local unitID = mexList[i]
 		local e = mexes[unitID]
-		if e and not e.hidden and not e.morphing then
+		if e and not e.hidden and not e.morphing and not e.locked then
 			ordered[#ordered + 1] = unitID
 		end
 	end
@@ -477,10 +585,13 @@ local function DrawRing(cx, cy, radius, frac, width, color)
 end
 
 local function DrawButton(unitID, e, sx, sy, affordable, hovered)
-	local x1 = mathFloor(sx - BTN_W * 0.5)
+	-- a converter's button has the yield line as an extra row at the bottom
+	local yieldH = e.yieldText and YIELD_H or 0
+	local width = e.yieldText and BTN_W_YIELD or BTN_W
+	local x1 = mathFloor(sx - width * 0.5)
 	local y1 = mathFloor(sy)
-	local x2 = x1 + BTN_W
-	local y2 = y1 + BTN_H
+	local x2 = x1 + width
+	local y2 = y1 + BTN_H + yieldH
 
 	local inMorph = e.morphing
 	local bg     = (hovered and not inMorph) and COL_BG_HOVER or COL_BG
@@ -491,7 +602,10 @@ local function DrawButton(unitID, e, sx, sy, affordable, hovered)
 	SG.RoundedOutline(x1, y1, x2, y2, RADIUS, border, BORDER)
 
 	local ix1 = x1 + PAD
-	local iy1 = y1 + (BTN_H - ICON_SIZE) * 0.5
+	local iy1 = y1 + yieldH + (BTN_H - ICON_SIZE) * 0.5
+	if yieldH > 0 then
+		SG.RoundedRect(x1 + PAD, y1 + yieldH - 1, x2 - PAD, y1 + yieldH, 0, COL_YIELD_RULE)
+	end
 	if e.tex then
 		SG.Icon(ix1, iy1, ix1 + ICON_SIZE, iy1 + ICON_SIZE, e.tex,
 		        (affordable and not inMorph) and COL_ICON or COL_ICON_GREY)
@@ -506,7 +620,7 @@ local function DrawButton(unitID, e, sx, sy, affordable, hovered)
 		end
 	end
 
-	rects[unitID] = { x1, y1, x2, y2, affordable and not inMorph }
+	rects[unitID] = { x1, y1, x2, y2, affordable and not inMorph, yieldH }
 	rectList[#rectList + 1] = unitID
 end
 
@@ -521,7 +635,7 @@ local function DrawLabels()
 			local tx = r[1] + PAD + ICON_SIZE + PAD * 2
 			-- Two lines stacked and centred on the button's mid-height:
 			-- caption on top, cost / progress below.
-			local cy = r[2] + BTN_H * 0.5
+			local cy = r[2] + (r[6] or 0) + BTN_H * 0.5
 			local total = CAPTION_SIZE + LINE_GAP + COST_SIZE
 			local capY  = cy + total * 0.5 - CAPTION_SIZE * 0.5
 			local costY = cy - total * 0.5 + COST_SIZE * 0.5
@@ -529,7 +643,10 @@ local function DrawLabels()
 			-- font:Print ignores gl.Color; the text colour must be set per call.
 			local cc = active and COL_CAPTION or COL_CAPTION_GREY
 			font:SetTextColor(cc[1], cc[2], cc[3], cc[4])
-			font:Print(e.morphing and "UPGRADING" or "UPGRADE", tx, capY, CAPTION_SIZE, "vo")
+			if e.locked and not e.morphing then
+				font:SetTextColor(COL_YIELD_BAD[1], COL_YIELD_BAD[2], COL_YIELD_BAD[3], 0.85)
+			end
+			font:Print(e.morphing and "UPGRADING" or e.locked or "UPGRADE", tx, capY, CAPTION_SIZE, "vo")
 
 			local c = active and COL_RP or COL_RP_GREY
 			font:SetTextColor(c[1], c[2], c[3], c[4])
@@ -539,6 +656,13 @@ local function DrawLabels()
 				font:Print(strFormat("%d RP", e.rp), tx, costY, COST_SIZE, "vo")
 			else
 				font:Print("free", tx, costY, COST_SIZE, "vo")
+			end
+
+			if e.yieldText and (r[6] or 0) > 0 then
+				local yc = e.yieldColor
+				local alpha = active and yc[4] or yc[4] * 0.6
+				font:SetTextColor(yc[1], yc[2], yc[3], alpha)
+				font:Print(e.yieldText, (r[1] + r[3]) * 0.5, r[2] + r[6] * 0.5 + 1, YIELD_SIZE, "cvo")
 			end
 		end
 	end
@@ -575,9 +699,9 @@ function widget:DrawScreen()
 					end
 				end
 				-- sz > 1 means the point is behind the camera plane.
-				if sz and sz <= 1 and sx > -BTN_W and sx < vsx + BTN_W
-				   and sy > -BTN_H and sy < vsy + BTN_H then
-					DrawButton(unitID, e, sx, sy, e.rp <= rpBalance, unitID == hoverID)
+				if sz and sz <= 1 and sx > -BTN_W_YIELD and sx < vsx + BTN_W_YIELD
+				   and sy > -(BTN_H + YIELD_H) and sy < vsy + BTN_H then
+					DrawButton(unitID, e, sx, sy, e.rp <= rpBalance and not e.locked, unitID == hoverID)
 				end
 			end
 		end

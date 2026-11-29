@@ -257,6 +257,14 @@ local options= {
 		-- (step <= 0) means that there is no quantization
 	},
 	{
+		key    = 'converterthrottle',
+		name   = 'Energy-Throttled Converters',
+		desc   = 'E->M converters are last in line for energy. They split whatever energy is left over and make metal in proportion to it, instead of shutting off when energy runs short.',
+		type   = 'bool',
+		def    = true,
+		section= 'gameplayoptions',
+	},
+	{
 		key="map_waterlevel",
 		name="Water Level",
 		desc=" <0 = Decrease water level, >0 = Increase water level",

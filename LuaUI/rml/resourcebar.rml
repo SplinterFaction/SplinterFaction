@@ -50,6 +50,15 @@
 		.net {
 			font-size: 13dp;
 		}
+		/* how much of their energy the converters are getting (only with
+		   the "converterthrottle" modoption) */
+		.conv {
+			font-size: 11dp;
+			margin-left: 8dp;
+			color: #6fdc8c;
+		}
+		.conv.warn { color: #ff9b21; }
+		.conv.bad { color: #ff5a4f; }
 		.value {
 			line-height: 24dp;
 		}
@@ -114,6 +123,7 @@
 			<div class="line head">
 				<img class="icon" src="/LuaUI/Images/rml/metal.png"/>
 				<div class="label">Metal</div>
+				<div id="metal-conv" class="conv hidden">Converters 100%</div>
 				<div class="grow"/>
 				<div id="metal-net" class="net good">+0.0</div>
 			</div>
