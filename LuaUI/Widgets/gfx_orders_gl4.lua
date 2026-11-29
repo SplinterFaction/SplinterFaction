@@ -124,6 +124,8 @@ local KIND_OF_CMD = {
 	[CMD_REPAIR] = "repair", [CMD_CAPTURE] = "capture",
 	[CMD_RECLAIM] = "reclaim", [CMD_RESURRECT] = "resurrect", [CMD_RESTORE] = "restore",
 	[CMD_LOAD_UNITS] = "load", [CMD_UNLOAD_UNITS] = "unload", [CMD_UNLOAD_UNIT] = "unload",
+	-- the transport gadget's own commands (unit_transport_slots.lua)
+	[36510] = "load", [36511] = "unload", [36512] = "load",
 }
 
 local spGetSelectedUnits  = Spring.GetSelectedUnits

@@ -61,6 +61,16 @@ local metalMakerMultipliers = VFS.Include("gamedata/configs/metal_makers.lua").m
 
 function UnitDef_Post(name, uDef)
 
+	-- Transports carry by slots and tech level (LuaRules/Gadgets/unit_transport_slots.lua).
+	-- The engine's own limits are set out of the way so they never get a say.
+	if tonumber(uDef.transportcapacity or 0) > 0 then
+		uDef.transportcapacity = 1000
+		uDef.transportsize     = 1000
+		uDef.transportmass     = 100000000
+		uDef.mintransportsize  = 0
+		uDef.mintransportmass  = 0
+	end
+
 	-- An E->M converter's description says how much it multiplies the map's metal spot value by
 	local makerMultiplier = metalMakerMultipliers[name] or metalMakerMultipliers[uDef.unitname or ""]
 	if makerMultiplier then
@@ -1089,14 +1099,18 @@ function ModOptions_Post (UnitDefs, WeaponDefs)
 			if unitDef.customparams.unitrole == "Strike Fighter" then
 				unitDef.maxdamage = unitDef.maxdamage * 1
 			end
+			-- Transports were repriced when they went over to slots (they carry
+			-- far less than they used to). Hitpoints follow cost, so these went
+			-- up to keep the Dragonfly, Condor and Crane as tough as they were;
+			-- the Eagle and Titan came down to about a strategic bomber's worth.
 			if unitDef.customparams.unitrole == "Basic Transport" then
-				unitDef.maxdamage = unitDef.maxdamage * 0.6
+				unitDef.maxdamage = unitDef.maxdamage * 1.0
 			end
 			if unitDef.customparams.unitrole == "Combat Transport" then
-				unitDef.maxdamage = unitDef.maxdamage * 0.9
+				unitDef.maxdamage = unitDef.maxdamage * 1.05
 			end
 			if unitDef.customparams.unitrole == "Massive Transport" then
-				unitDef.maxdamage = unitDef.maxdamage * 0.8
+				unitDef.maxdamage = unitDef.maxdamage * 1.25
 			end
 			if unitDef.customparams.unitrole == "Heavy Bomber" then
 				unitDef.maxdamage = unitDef.maxdamage * 1

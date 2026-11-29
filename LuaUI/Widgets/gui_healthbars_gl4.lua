@@ -1439,6 +1439,25 @@ local function GetBarTopScreenPos(unitID)
 	return sx, sy
 end
 
+-- Returns sx, sy of the bottom edge of the top bar row, whether or not the
+-- unit is showing a bar at the moment. Something drawn under the health bar
+-- (the transport slot squares) uses this so that it does not jump when the
+-- bar appears and disappears.
+local function GetBarBottomScreenPos(unitID)
+	local unitDefID = trackedUnits[unitID] or spGetUnitDefID(unitID)
+	if not unitDefID then return nil end
+	local x, y, z = spGetUnitPosition(unitID)
+	if not x then return nil end
+
+	local effScale = ((variableBarSizes and unitDefSizeMultipliers[unitDefID]) or 1.0) * barScale
+	local centerY  = y + shaderConfig.HEIGHTOFFSET + (unitDefHeights[unitDefID] or 32) + additionalheightaboveunit * effScale
+	local extent   = shaderConfig.BARHEIGHT * shaderConfig.BARSCALE * effScale
+
+	local up = spGetCameraVectors().up
+	local sx, sy, sz = spWorldToScreenCoords(x - up[1] * extent, centerY - up[2] * extent, z - up[3] * extent)
+	return sx, sy, sz
+end
+
 function widget:Initialize()
 	if not gl.CreateShader or not gl.SetUnitBufferUniforms then
 		spEcho("Health Bars GL4: engine lacks required GL4 API (gl.SetUnitBufferUniforms), removing widget")
@@ -1494,6 +1513,7 @@ function widget:Initialize()
 		drawWhenGuiHidden = value
 	end
 	WG['healthbars'].getBarTopScreenPos = GetBarTopScreenPos
+	WG['healthbars'].getBarBottomScreenPos = GetBarBottomScreenPos
 	-- Morph event relay (see morphListeners above). `handlers` is a table of
 	-- MorphStart / MorphStop / MorphFinished / MorphUpdate functions, any of
 	-- which may be omitted. getMorphs returns the live progress table.
