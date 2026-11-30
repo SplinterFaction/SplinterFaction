@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SplinterFaction — Field Manual and Commander's Handbook (v3.1)</title>
-<meta name="version" content="3.1">
+<title>SplinterFaction — Field Manual and Commander's Handbook (v3.2)</title>
+<meta name="version" content="3.2">
 <meta name="date" content="2026-11-29">
 <meta name="description" content="The complete SplinterFaction field manual: how to play, how real-time strategy works, and a full unit reference.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -202,7 +202,7 @@ pre code{background:none;padding:0}
 <aside class="side">
   <div class="side-head">
     <p class="brand">Splinter<span>Faction</span></p>
-    <div class="brand-sub">Field Manual · v3.1</div>
+    <div class="brand-sub">Field Manual · v3.2</div>
   </div>
   <div class="side-tools">
     <input id="filter" type="search" placeholder="Filter sections" aria-label="Filter sections">
@@ -276,10 +276,10 @@ pre code{background:none;padding:0}
     <div class="cover-meta">
       <span>Built on the Recoil Engine</span>
       <span>Federation of Kala / Loz Alliance</span>
-      <span>Manual version 3.1 · 29 November 2026</span>
+      <span>Manual version 3.2 · 29 November 2026</span>
     </div>
   </header>
-<p style="margin:18px 0 26px;padding:12px 16px;border:1px solid var(--rule);font-family:var(--disp);letter-spacing:.06em;font-size:14px"><strong>MANUAL VERSION 3.1</strong> &nbsp;·&nbsp; 29 November 2026 &nbsp;·&nbsp; covers SplinterFaction 0.1.97 and the development build that follows it &nbsp;·&nbsp; <a class="xref" href="#app-g">what changed</a></p>
+<p style="margin:18px 0 26px;padding:12px 16px;border:1px solid var(--rule);font-family:var(--disp);letter-spacing:.06em;font-size:14px"><strong>MANUAL VERSION 3.2</strong> &nbsp;·&nbsp; 29 November 2026 &nbsp;·&nbsp; covers SplinterFaction 0.1.97 and the development build that follows it &nbsp;·&nbsp; <a class="xref" href="#app-g">what changed</a></p>
 <blockquote class="cal cal-note">
 <p><strong>A NOTE TO THE NEW COMMANDER</strong></p>
 <p>If you have never played a real-time strategy game before, you are not behind. You are exactly who this manual was written for.</p>
@@ -435,7 +435,7 @@ pre code{background:none;padding:0}
 <blockquote class="cal cal-note">
 <p><strong>A NOTE ON THE WORD "GATHER."</strong> If you've read about RTS games before, you may have seen this loop described as starting with <em>gathering</em> — little workers walking to a mineral patch, picking something up, walking back. <strong>SplinterFaction does not work that way, and neither does the engine family it belongs to.</strong></p>
 <p>Nothing is collected and carried. You build <strong>EM Converters</strong> on fixed resource locations, and they turn energy into metal, continuously, forever, until destroyed. Your metal income is a <em>rate</em>, produced by structures, not a <em>stockpile</em> being hauled in by units.</p>
-<p>EM Converters are, mechanically, metal makers that are restricted to specific spots on the map. <strong>They consume energy to run</strong> — which means your metal income and your energy economy are the same problem, not two problems. They also manage themselves to a degree: automatic controls switch them off and on to keep your economy smooth. If your metal storage fills up, for instance, they'll generally shut off so that energy is freed up for something useful.</p>
+<p>EM Converters are, mechanically, metal makers that are restricted to specific spots on the map. <strong>They consume energy to run</strong> — which means your metal income and your energy economy are the same problem, not two problems. They also manage themselves: converters are last in line for energy and run on whatever is left over, so when power is short they slow down instead of dragging the rest of your base into a stall. If your metal storage fills up they idle, so that energy is freed up for something useful.</p>
 <p>This matters because it changes what your economy actually is. You don't have workers to protect or a patch that runs dry. You have <strong>energy production</strong>, <strong>converter placement</strong>, and <strong>map control</strong> — and those three things are the whole game. Part IV covers this in detail.</p>
 </blockquote>
 <p>The critical word in the loop is <strong>simultaneously</strong>. A new player does one thing at a time: builds a bit, then fights a bit, then remembers economy, then fights again. A good player never stops doing all four. Their resources are always being spent, their constructors are always constructing, their army is always somewhere doing something.</p>
@@ -915,21 +915,26 @@ Loz units carry <strong>personal shields</strong> that absorb damage before the 
 </blockquote>
 <p>There is no way to build meaningful metal income inside your base. If you want more metal, you must physically go out and hold more of the map. This is why RTS players fight over apparently empty ground — it isn't empty, it's income.</p>
 <h3>They run on energy</h3>
-<p>A converter with no power to feed it produces nothing. <strong>Every converter you add raises your energy demand.</strong> Expanding your metal economy therefore always means expanding your power economy at the same time — they are not separate projects and you cannot do one without the other.</p>
-<p>This is the most common way new players tie themselves in knots: they build converters everywhere, don't build power to match, energy-stall, and their whole economy — including the metal it was supposed to produce — grinds to a halt.</p>
+<p>A converter makes metal in proportion to the energy it is given. With almost no power to feed it, it produces almost nothing. <strong>Every converter you add raises your energy demand.</strong> Expanding your metal economy therefore always means expanding your power economy at the same time — they are not separate projects and you cannot do one without the other.</p>
+<p>This is the most common way new players tie themselves in knots: they build converters everywhere, don't build power to match, and end up with a map full of converters producing a trickle.</p>
 <p><strong>Rule: every time you place converters, ask what's powering them.</strong></p>
-<h3>They manage themselves (a bit)</h3>
-<p>Converters have automatic controls that switch them off and on to keep things smooth. Most visibly, <strong>when your metal storage is full they'll generally shut off</strong>, freeing that energy for something more useful than metal you can't store.</p>
-<p>This is helpful, but don't mistake it for the system solving your problems. A converter that's switched off because your storage is full is telling you something: <strong>you aren't spending your metal.</strong> Fix that, not the converter.</p>
+<h3>They are last in line for energy</h3>
+<p>Converters do not compete with the rest of your base for power. Construction, factories, weapons and everything else are served first. <strong>Your converters share whatever energy income is left over</strong>, and each one makes metal in proportion to the share it gets.</p>
+<p>With power to spare they all run at 100%. Short of power, they all slow down together — every converter at the same percentage, whatever its tier — and your metal income falls with them. The metal panel of the resource bar tells you where you stand: it reads <strong>Converters 100%</strong> when they are fully fed, and the figure turns orange below 90% and red below 50%. <strong>Anything under 100% is metal you have already paid for and are not getting. Build power.</strong></p>
+<ul>
+<li><strong>They cannot stall you.</strong> Converters never empty your energy storage. They leave the bottom half of it alone, and if it drops below half they give up part of their share so it can refill. Running out of energy is something your construction and your army do to you, not your converters.</li>
+<li><strong>They never reach zero.</strong> However short of power you are, each running converter still makes a small amount of metal — about a quarter of what a Tech 1 converter makes at full power.</li>
+<li><strong>Full metal storage idles them.</strong> When your metal storage is full the converters stop and hand their energy back. That is helpful, but it is also telling you something: <strong>you aren't spending your metal.</strong> Fix that, not the converter.</li>
+</ul>
 <h3>Upgrading converters</h3>
 <p>Converters can be upgraded through <strong>tech levels</strong>, like your Commander. The converter your constructors place is <strong>Tech 1</strong>. A button in the orders menu — or the small button floating above the converter itself — takes it to the next tier, paid with <strong>Research Points</strong> (<a class="xref" href="#s18">§18</a>) and no metal: <strong>25 RP</strong> for Tech 2, <strong>50</strong> for Tech 3, <strong>100</strong> for Tech 4. Each tier needs your Commander to have reached that tech level first (<a class="xref" href="#s32">§32</a>).</p>
-<p><strong>Higher tech converters produce more metal and consume more energy to do it.</strong> That trade is the whole decision. An upgraded converter is a bigger draw on your power economy, so upgrading without power to back it up makes your economy <em>worse</em>, not better.</p>
+<p><strong>Higher tech converters produce more metal and consume more energy to do it.</strong> That trade is the whole decision. An upgraded converter wants a bigger share of your leftover energy, and it takes that share from your other converters. Higher tiers make less metal for each unit of energy, so upgrading without power to back it up can make your income go <em>down</em>, not up.</p>
 <table>
 <thead>
 <tr>
 <th>Converter</th>
 <th>Output</th>
-<th>Energy it draws</th>
+<th>Energy it draws at 100%</th>
 </tr>
 </thead>
 <tbody>
@@ -957,12 +962,19 @@ Loz units carry <strong>personal shields</strong> that absorb damage before the 
 </table>
 <p>The multiplier is applied to the <strong>map's base value for a resource location</strong>, which is set at the start of each match from the number of players and the number of locations: fewer locations to go round means each one is worth more. The energy figures are for a typical map and scale the same way. Every converter's description states its multiplier ("×6.5 extraction"), so you never have to remember the table.</p>
 <p>Notice what the table says about efficiency: a Tech 4 converter makes fourteen times the metal of a Tech 1 and draws more than twenty-three times the energy. Upgrades buy metal with power.</p>
+<p><strong>The upgrade button tells you before you click.</strong> The button floating above each converter carries a second line showing what the upgrade would do to your income right now: the metal you would gain and the energy it would take.</p>
+<ul>
+<li><strong>Green</strong> — the energy is there, with room to spare.</li>
+<li><strong>Orange</strong> — you can afford it, but it uses more than half of your spare energy; or you are short of energy and would still come out a little ahead. When you are short the line reads <strong>need N E</strong>: the energy income you are missing.</li>
+<li><strong>Red</strong> — you would gain nothing, or lose metal. Build power first.</li>
+</ul>
+<p>A button for a tier your Commander has not reached yet stays where it is, greyed out, and reads <strong>NEEDS TECH 2</strong> (or 3, or 4). The buttons only disappear from a converter that is already Tech 4.</p>
 <p><strong>Expand or upgrade?</strong></p>
 <ul>
 <li><strong>Expanding</strong> (new converters on new locations) costs metal and a constructor's time but no Research Points, takes far less energy for the metal it gives, and spreads your risk across the map. But it requires you to defend more ground.</li>
 <li><strong>Upgrading</strong> is safe, costs no metal, needs no map control, and concentrates income into a small footprint — which is also its danger, since a single successful raid flattens a large fraction of your economy.</li>
 </ul>
-<p><strong>General guidance: expand first, upgrade second.</strong> Upgrade when the map is genuinely contested, when you're out of safe locations, or when you have surplus energy and RP and nothing better to do with them.</p>
+<p><strong>General guidance: expand first, upgrade second.</strong> Upgrade when the map is genuinely contested, when you're out of safe locations, or when you have surplus energy and RP and nothing better to do with them. Upgrade one or two at a time and watch the <strong>Converters</strong> figure — upgrading a whole field at once is the quickest way to push it off 100%.</p>
 
 <h2 id="s15" class="sec" data-p="10"><span class="sec-num">15</span><span class="sec-name">Making Power</span></h2>
 <p>Energy plants can be built anywhere, which makes energy the part of your economy you control most directly. It's also the part that gates everything else — converters, construction, shields, cloaks and weapons all draw on it.</p>
@@ -1060,7 +1072,7 @@ Loz units carry <strong>personal shields</strong> that absorb damage before the 
 <p><strong>STALL</strong> is what happens when a resource hits zero and demand exceeds income. Everything that needs that resource slows down proportionally.</p>
 <ul>
 <li>A <strong>metal stall</strong> means every constructor and factory in your base crawls.</li>
-<li>An <strong>energy stall</strong> is worse, because energy is upstream of your metal: construction crawls <em>and</em> your converters stop producing, so a power failure becomes a metal failure a moment later. <em>(Your cloak and your shields are unaffected — they don't run on energy. See <a class="xref" href="#s15">§15</a>.)</em></li>
+<li>An <strong>energy stall</strong> is worse, because energy is upstream of your metal: construction crawls <em>and</em> your converters, which only get what is left over, fall to a trickle, so a power failure becomes a metal failure a moment later. Your converters will not cause one (<a class="xref" href="#s14">§14</a>), but everything else you build can. <em>(Your cloak and your shields are unaffected — they don't run on energy. See <a class="xref" href="#s15">§15</a>.)</em></li>
 </ul>
 <p>Stalling is the most common self-inflicted defeat in the genre.</p>
 <p><strong>How to avoid it:</strong> watch income vs. expenditure on the resources display. If expenditure sits consistently above income, you are about to stall. Build economy <em>ahead of</em> production, not after. And when you add anything that draws power, add power.</p>
@@ -2002,7 +2014,7 @@ Loz units carry <strong>personal shields</strong> that absorb damage before the 
 <h3>The build</h3>
 <p><strong>1 EM Converter → 2 Fission Power Plants → 1 Factory → 3 Constructors → raiders</strong></p>
 <p>That's it. Commit it to memory and you never have to think about the first two minutes again.</p>
-<p>Note the shape: <strong>one converter, then power immediately.</strong> Converters run on energy (<a class="xref" href="#s14">§14</a>), so a converter with nothing feeding it is a decoration. The two Fission plants pay for the first converter and leave headroom for construction.</p>
+<p>Note the shape: <strong>one converter, then power immediately.</strong> Converters run on energy (<a class="xref" href="#s14">§14</a>), so a converter with nothing feeding it is little more than a decoration. The two Fission plants pay for the first converter and leave headroom for construction.</p>
 <p>Then the <strong>factory</strong>, because production capacity can't be rushed later (there's no build assist of any kind — <a class="xref" href="#s20">§20</a>). Then <strong>three constructors</strong>, which is where your economy actually starts.</p>
 <p>After that: <strong>raiders.</strong> They serve double duty — a few sitting at home are point defense against an early rush, and the same units can go harass instead if scouting shows nothing coming.</p>
 <h3>Give your constructors jobs</h3>
@@ -3175,7 +3187,7 @@ The Large Shield Generator projects a 750-radius protective bubble that intercep
 <p><em>Available to both factions.</em></p>
 <h3>Metal Production</h3>
 <p><strong>Federation / Loz E→M Converter (Tech 1–4)</strong>
-The E-&gt;M Converter is the primary metal income structure for both factions, converting energy into metal at a rate scaled by the map's metalSpot_value and the converter's tech tier. Output and energy consumption are set dynamically at runtime by the metal maker scaling system — the higher the map's spot value and the higher the tier, the more metal it produces and the more energy it draws. Higher tiers multiply the base output substantially: Tier 1 doubles it, Tier 2 gives 6.5 times, Tier 3 fourteen times and Tier 4 twenty-eight times the base rate. Place converters on high-value spots and upgrade them as your tech and energy economy allows.</p>
+The E-&gt;M Converter is the primary metal income structure for both factions, converting energy into metal at a rate scaled by the map's metalSpot_value and the converter's tech tier. Output and energy consumption are set dynamically at runtime by the metal maker scaling system — the higher the map's spot value and the higher the tier, the more metal it produces and the more energy it draws. Converters are last in line for energy and share whatever is left over, so when power is short they all slow down together and the metal falls with them. Higher tiers multiply the base output substantially: Tier 1 doubles it, Tier 2 gives 6.5 times, Tier 3 fourteen times and Tier 4 twenty-eight times the base rate. Place converters on high-value spots and upgrade them as your tech and energy economy allows.</p>
 <p><strong>Geothermal E→M Converter</strong>
 The Geothermal E-&gt;M Converter is the highest-output metal production structure in the game, placed on geothermal vents and operating above even the Tier 4 multiplier — 35 times the base extraction rate. Like the standard converters its output scales with the map's metalSpot_value. A single well-sited Geothermal Converter on a high-value vent generates more metal than most players can spend in real time. Protect it as the strategic asset it is.</p>
 <h3>Energy Production</h3>
@@ -3214,6 +3226,11 @@ The spawn beacon is very tough to kill, but doing so will push back the invasion
 <p><strong>Beacon kinds</strong>
 Beacons are not all alike. A <strong>Forge</strong> beacon sends tougher, harder-hitting waves; an <strong>Accelerator</strong> shortens the time between waves; a <strong>Shield</strong> beacon gives its units an overshield; a <strong>Jammer</strong> beacon sends its units cloaked. Destroy every beacon on the map to win. See <a class="xref" href="#s36">§36</a>.</p>
 <h2 id="app-g" class="sec app" data-p="0"><span class="sec-num">G</span><span class="sec-name">Revision History</span></h2>
+<p><strong>Version 3.2 — 29 November 2026.</strong></p>
+<ul>
+<li><strong>New:</strong> converters are last in line for energy and share what is left over — how that works, the <strong>Converters</strong> figure on the resource bar, and the income line on the upgrade buttons (<a class="xref" href="#s14">§14</a>).</li>
+<li><strong>Corrected:</strong> converters no longer switch off one by one or cause energy stalls (<a class="xref" href="#s14">§14</a>, <a class="xref" href="#s17">§17</a>); locked upgrade buttons stay visible.</li>
+</ul>
 <p><strong>Version 3.1 — 29 November 2026.</strong></p>
 <ul>
 <li><strong>New:</strong> how transports carry units — five slots, a tech limit, loading by right-click, unloading in a group, the slot display, and what happens when one is shot down (<a class="xref" href="#s27">§27</a>).</li>

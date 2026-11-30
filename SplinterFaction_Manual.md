@@ -3,7 +3,7 @@
 
 *Built on the Recoil Engine*
 
-**MANUAL VERSION 3.1** · 29 November 2026 · covers SplinterFaction 0.1.97 and the development build that follows it
+**MANUAL VERSION 3.2** · 29 November 2026 · covers SplinterFaction 0.1.97 and the development build that follows it
 
 ---
 
@@ -337,7 +337,7 @@ That's it. That's the genre. Chess with a clock that never stops and a board you
 >
 > Nothing is collected and carried. You build **EM Converters** on fixed resource locations, and they turn energy into metal, continuously, forever, until destroyed. Your metal income is a *rate*, produced by structures, not a *stockpile* being hauled in by units.
 >
-> EM Converters are, mechanically, metal makers that are restricted to specific spots on the map. **They consume energy to run** — which means your metal income and your energy economy are the same problem, not two problems. They also manage themselves to a degree: automatic controls switch them off and on to keep your economy smooth. If your metal storage fills up, for instance, they'll generally shut off so that energy is freed up for something useful.
+> EM Converters are, mechanically, metal makers that are restricted to specific spots on the map. **They consume energy to run** — which means your metal income and your energy economy are the same problem, not two problems. They also manage themselves: converters are last in line for energy and run on whatever is left over, so when power is short they slow down instead of dragging the rest of your base into a stall. If your metal storage fills up they idle, so that energy is freed up for something useful.
 >
 > This matters because it changes what your economy actually is. You don't have workers to protect or a patch that runs dry. You have **energy production**, **converter placement**, and **map control** — and those three things are the whole game. Part IV covers this in detail.
 
@@ -793,25 +793,29 @@ There is no way to build meaningful metal income inside your base. If you want m
 
 ### They run on energy
 
-A converter with no power to feed it produces nothing. **Every converter you add raises your energy demand.** Expanding your metal economy therefore always means expanding your power economy at the same time — they are not separate projects and you cannot do one without the other.
+A converter makes metal in proportion to the energy it is given. With almost no power to feed it, it produces almost nothing. **Every converter you add raises your energy demand.** Expanding your metal economy therefore always means expanding your power economy at the same time — they are not separate projects and you cannot do one without the other.
 
-This is the most common way new players tie themselves in knots: they build converters everywhere, don't build power to match, energy-stall, and their whole economy — including the metal it was supposed to produce — grinds to a halt.
+This is the most common way new players tie themselves in knots: they build converters everywhere, don't build power to match, and end up with a map full of converters producing a trickle.
 
 **Rule: every time you place converters, ask what's powering them.**
 
-### They manage themselves (a bit)
+### They are last in line for energy
 
-Converters have automatic controls that switch them off and on to keep things smooth. Most visibly, **when your metal storage is full they'll generally shut off**, freeing that energy for something more useful than metal you can't store.
+Converters do not compete with the rest of your base for power. Construction, factories, weapons and everything else are served first. **Your converters share whatever energy income is left over**, and each one makes metal in proportion to the share it gets.
 
-This is helpful, but don't mistake it for the system solving your problems. A converter that's switched off because your storage is full is telling you something: **you aren't spending your metal.** Fix that, not the converter.
+With power to spare they all run at 100%. Short of power, they all slow down together — every converter at the same percentage, whatever its tier — and your metal income falls with them. The metal panel of the resource bar tells you where you stand: it reads **Converters 100%** when they are fully fed, and the figure turns orange below 90% and red below 50%. **Anything under 100% is metal you have already paid for and are not getting. Build power.**
+
+- **They cannot stall you.** Converters never empty your energy storage. They leave the bottom half of it alone, and if it drops below half they give up part of their share so it can refill. Running out of energy is something your construction and your army do to you, not your converters.
+- **They never reach zero.** However short of power you are, each running converter still makes a small amount of metal — about a quarter of what a Tech 1 converter makes at full power.
+- **Full metal storage idles them.** When your metal storage is full the converters stop and hand their energy back. That is helpful, but it is also telling you something: **you aren't spending your metal.** Fix that, not the converter.
 
 ### Upgrading converters
 
 Converters can be upgraded through **tech levels**, like your Commander. The converter your constructors place is **Tech 1**. A button in the orders menu — or the small button floating above the converter itself — takes it to the next tier, paid with **Research Points** (§18) and no metal: **25 RP** for Tech 2, **50** for Tech 3, **100** for Tech 4. Each tier needs your Commander to have reached that tech level first (§32).
 
-**Higher tech converters produce more metal and consume more energy to do it.** That trade is the whole decision. An upgraded converter is a bigger draw on your power economy, so upgrading without power to back it up makes your economy *worse*, not better.
+**Higher tech converters produce more metal and consume more energy to do it.** That trade is the whole decision. An upgraded converter wants a bigger share of your leftover energy, and it takes that share from your other converters. Higher tiers make less metal for each unit of energy, so upgrading without power to back it up can make your income go *down*, not up.
 
-| Converter | Output | Energy it draws |
+| Converter | Output | Energy it draws at 100% |
 |---|---|---|
 | Tech 1 (what you build) | ×2 | 25 |
 | Tech 2 | ×6.5 | 108 |
@@ -822,12 +826,20 @@ The multiplier is applied to the **map's base value for a resource location**, w
 
 Notice what the table says about efficiency: a Tech 4 converter makes fourteen times the metal of a Tech 1 and draws more than twenty-three times the energy. Upgrades buy metal with power.
 
+**The upgrade button tells you before you click.** The button floating above each converter carries a second line showing what the upgrade would do to your income right now: the metal you would gain and the energy it would take.
+
+- **Green** — the energy is there, with room to spare.
+- **Orange** — you can afford it, but it uses more than half of your spare energy; or you are short of energy and would still come out a little ahead. When you are short the line reads **need N E**: the energy income you are missing.
+- **Red** — you would gain nothing, or lose metal. Build power first.
+
+A button for a tier your Commander has not reached yet stays where it is, greyed out, and reads **NEEDS TECH 2** (or 3, or 4). The buttons only disappear from a converter that is already Tech 4.
+
 **Expand or upgrade?**
 
 - **Expanding** (new converters on new locations) costs metal and a constructor's time but no Research Points, takes far less energy for the metal it gives, and spreads your risk across the map. But it requires you to defend more ground.
 - **Upgrading** is safe, costs no metal, needs no map control, and concentrates income into a small footprint — which is also its danger, since a single successful raid flattens a large fraction of your economy.
 
-**General guidance: expand first, upgrade second.** Upgrade when the map is genuinely contested, when you're out of safe locations, or when you have surplus energy and RP and nothing better to do with them.
+**General guidance: expand first, upgrade second.** Upgrade when the map is genuinely contested, when you're out of safe locations, or when you have surplus energy and RP and nothing better to do with them. Upgrade one or two at a time and watch the **Converters** figure — upgrading a whole field at once is the quickest way to push it off 100%.
 
 ## 15. Making Power
 
@@ -910,7 +922,7 @@ Which means, in reverse: **don't leave your supply depots undefended or clumped 
 **STALL** is what happens when a resource hits zero and demand exceeds income. Everything that needs that resource slows down proportionally.
 
 - A **metal stall** means every constructor and factory in your base crawls.
-- An **energy stall** is worse, because energy is upstream of your metal: construction crawls *and* your converters stop producing, so a power failure becomes a metal failure a moment later. *(Your cloak and your shields are unaffected — they don't run on energy. See §15.)*
+- An **energy stall** is worse, because energy is upstream of your metal: construction crawls *and* your converters, which only get what is left over, fall to a trickle, so a power failure becomes a metal failure a moment later. Your converters will not cause one (§14), but everything else you build can. *(Your cloak and your shields are unaffected — they don't run on energy. See §15.)*
 
 Stalling is the most common self-inflicted defeat in the genre.
 
@@ -1854,7 +1866,7 @@ Here is a concrete, working opening. It isn't the only one, but it's a real one,
 
 That's it. Commit it to memory and you never have to think about the first two minutes again.
 
-Note the shape: **one converter, then power immediately.** Converters run on energy (§14), so a converter with nothing feeding it is a decoration. The two Fission plants pay for the first converter and leave headroom for construction.
+Note the shape: **one converter, then power immediately.** Converters run on energy (§14), so a converter with nothing feeding it is little more than a decoration. The two Fission plants pay for the first converter and leave headroom for construction.
 
 Then the **factory**, because production capacity can't be rushed later (there's no build assist of any kind — §20). Then **three constructors**, which is where your economy actually starts.
 
@@ -2778,7 +2790,7 @@ The Large Shield Generator projects a 750-radius protective bubble that intercep
 ### Metal Production
 
 **Federation / Loz E→M Converter (Tech 1–4)**
-The E->M Converter is the primary metal income structure for both factions, converting energy into metal at a rate scaled by the map's metalSpot_value and the converter's tech tier. Output and energy consumption are set dynamically at runtime by the metal maker scaling system — the higher the map's spot value and the higher the tier, the more metal it produces and the more energy it draws. Higher tiers multiply the base output substantially: Tier 1 doubles it, Tier 2 gives 6.5 times, Tier 3 fourteen times and Tier 4 twenty-eight times the base rate. Place converters on high-value spots and upgrade them as your tech and energy economy allows.
+The E->M Converter is the primary metal income structure for both factions, converting energy into metal at a rate scaled by the map's metalSpot_value and the converter's tech tier. Output and energy consumption are set dynamically at runtime by the metal maker scaling system — the higher the map's spot value and the higher the tier, the more metal it produces and the more energy it draws. Converters are last in line for energy and share whatever is left over, so when power is short they all slow down together and the metal falls with them. Higher tiers multiply the base output substantially: Tier 1 doubles it, Tier 2 gives 6.5 times, Tier 3 fourteen times and Tier 4 twenty-eight times the base rate. Place converters on high-value spots and upgrade them as your tech and energy economy allows.
 
 **Geothermal E→M Converter**
 The Geothermal E->M Converter is the highest-output metal production structure in the game, placed on geothermal vents and operating above even the Tier 4 multiplier — 35 times the base extraction rate. Like the standard converters its output scales with the map's metalSpot_value. A single well-sited Geothermal Converter on a high-value vent generates more metal than most players can spend in real time. Protect it as the strategic asset it is.
@@ -2839,6 +2851,11 @@ The spawn beacon is very tough to kill, but doing so will push back the invasion
 Beacons are not all alike. A **Forge** beacon sends tougher, harder-hitting waves; an **Accelerator** shortens the time between waves; a **Shield** beacon gives its units an overshield; a **Jammer** beacon sends its units cloaked. Destroy every beacon on the map to win. See §36.
 
 ## G. Revision History
+
+**Version 3.2 — 29 November 2026.**
+
+- **New:** converters are last in line for energy and share what is left over — how that works, the **Converters** figure on the resource bar, and the income line on the upgrade buttons (§14).
+- **Corrected:** converters no longer switch off one by one or cause energy stalls (§14, §17); locked upgrade buttons stay visible.
 
 **Version 3.1 — 29 November 2026.**
 
