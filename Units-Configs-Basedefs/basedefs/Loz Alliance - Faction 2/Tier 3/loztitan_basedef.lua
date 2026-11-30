@@ -198,7 +198,7 @@ unitDef                    = {
 
 
 	customParams                 = {
-		unitguide = [[The Titan is the Loz Alliance's Tier 3 massive transport, capable of carrying far heavier cargo than the Crane and armed with a microwave beam cannon that suppresses ground targets during deployment. At Tier 3 it can lift the Alliance's largest ground units and deliver them directly into the enemy's operational depth. The strategic threat it poses is severe — an enemy that doesn't account for the Titan's reach will find entire armies appearing where they were never expected.]],
+		unitguide = [[The Titan is the Loz Alliance's Tier 3 massive transport, the only one that can lift Tech 3 ground units, and armed with a microwave beam cannon that suppresses ground targets during deployment. Its five cargo slots hold one Tech 3 unit and one Tech 2, or two Tech 2 units and one Tech 1, or five Tech 1 units, delivered directly into the enemy's operational depth; Tech 4 units are beyond any transport. The strategic threat it poses is severe — an enemy that doesn't account for the Titan's reach will find heavy units appearing where they were never expected.]],
 		unittype				 = "air",
 		unitrole				 = "Massive Transport",
 		buildmenucategory        = "Skirmish",

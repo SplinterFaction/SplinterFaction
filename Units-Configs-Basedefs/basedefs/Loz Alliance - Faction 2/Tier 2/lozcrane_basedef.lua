@@ -200,7 +200,7 @@ unitDef                    = {
 
 
 	customParams                 = {
-		unitguide = [[The Crane is the Loz Alliance's Tier 2 combat transport, capable of lifting heavier cargo than the Dragonfly and armed with a downward-firing railgun to suppress ground targets during loading and unloading. It is not a gunship — it exists to deliver an army somewhere unexpected — but the railgun makes approach and extraction far less one-sided than a defenseless transport would permit.]],
+		unitguide = [[The Crane is the Loz Alliance's Tier 2 combat transport, with five cargo slots that lift Tech 1 and Tech 2 ground units — five Tech 1 units, or two Tech 2 units and one Tech 1 — and armed with a downward-firing railgun to suppress ground targets during loading and unloading. It is not a gunship — it exists to deliver a strike group somewhere unexpected — but the railgun makes approach and extraction far less one-sided than a defenseless transport would permit.]],
 		unittype				 = "air",
 		unitrole				 = "Combat Transport",
 		buildmenucategory        = "Skirmish",

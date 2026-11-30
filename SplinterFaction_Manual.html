@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SplinterFaction — Field Manual and Commander's Handbook (v3.0)</title>
-<meta name="version" content="3.0">
-<meta name="date" content="2026-11-26">
+<title>SplinterFaction — Field Manual and Commander's Handbook (v3.1)</title>
+<meta name="version" content="3.1">
+<meta name="date" content="2026-11-29">
 <meta name="description" content="The complete SplinterFaction field manual: how to play, how real-time strategy works, and a full unit reference.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -202,7 +202,7 @@ pre code{background:none;padding:0}
 <aside class="side">
   <div class="side-head">
     <p class="brand">Splinter<span>Faction</span></p>
-    <div class="brand-sub">Field Manual · v3.0</div>
+    <div class="brand-sub">Field Manual · v3.1</div>
   </div>
   <div class="side-tools">
     <input id="filter" type="search" placeholder="Filter sections" aria-label="Filter sections">
@@ -276,10 +276,10 @@ pre code{background:none;padding:0}
     <div class="cover-meta">
       <span>Built on the Recoil Engine</span>
       <span>Federation of Kala / Loz Alliance</span>
-      <span>Manual version 3.0 · 26 November 2026</span>
+      <span>Manual version 3.1 · 29 November 2026</span>
     </div>
   </header>
-<p style="margin:18px 0 26px;padding:12px 16px;border:1px solid var(--rule);font-family:var(--disp);letter-spacing:.06em;font-size:14px"><strong>MANUAL VERSION 3.0</strong> &nbsp;·&nbsp; 26 November 2026 &nbsp;·&nbsp; covers SplinterFaction 0.1.97 and the development build that follows it &nbsp;·&nbsp; <a class="xref" href="#app-g">what changed</a></p>
+<p style="margin:18px 0 26px;padding:12px 16px;border:1px solid var(--rule);font-family:var(--disp);letter-spacing:.06em;font-size:14px"><strong>MANUAL VERSION 3.1</strong> &nbsp;·&nbsp; 29 November 2026 &nbsp;·&nbsp; covers SplinterFaction 0.1.97 and the development build that follows it &nbsp;·&nbsp; <a class="xref" href="#app-g">what changed</a></p>
 <blockquote class="cal cal-note">
 <p><strong>A NOTE TO THE NEW COMMANDER</strong></p>
 <p>If you have never played a real-time strategy game before, you are not behind. You are exactly who this manual was written for.</p>
@@ -1614,13 +1614,48 @@ Loz units carry <strong>personal shields</strong> that absorb damage before the 
 </blockquote>
 <p>Fed's <strong>Condor</strong> and <strong>Eagle</strong>, and Loz's <strong>Crane</strong> and <strong>Titan</strong>, all carry downward-firing weapons — particle cannons, railguns, rocket batteries, microwave beams — specifically so they can <strong>suppress the ground while loading and unloading.</strong> That's the window where a conventional transport is helpless, and here it isn't.</p>
 <p>Loz's <strong>Dragonfly</strong> is the exception: a genuine unarmed Tier 1 transport with no business in contested airspace.</p>
+<h3>How carrying works</h3>
+<p>Every transport has <strong>five cargo slots</strong> and a <strong>tech limit</strong>. A unit takes as many slots as its tech level — a Tech 1 unit takes one slot, a Tech 2 unit two, a Tech 3 unit three — and a transport can only lift units of its own tech level or lower.</p>
+<table>
+<thead>
+<tr>
+<th>Transport</th>
+<th>Carries</th>
+<th>A full load looks like</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dragonfly</strong> (Tech 1, Loz)</td>
+<td>Tech 1</td>
+<td>five Tech 1 units</td>
+</tr>
+<tr>
+<td><strong>Condor</strong>, <strong>Crane</strong> (Tech 2)</td>
+<td>Tech 1 and 2</td>
+<td>two Tech 2 units and one Tech 1, or five Tech 1</td>
+</tr>
+<tr>
+<td><strong>Eagle</strong>, <strong>Titan</strong> (Tech 3)</td>
+<td>Tech 1, 2 and 3</td>
+<td>one Tech 3 and one Tech 2, or one Tech 3 and two Tech 1</td>
+</tr>
+</tbody>
+</table>
+<p>Only ground units can be carried — no aircraft, no structures — and <strong>Tech 4 units cannot be carried by anything.</strong> The Federation has no Tech 1 transport; its first is the Condor.</p>
+<ul>
+<li><strong>Loading.</strong> Select your units and right-click the transport: they walk to it and board, all at the same time, as soon as they are inside its loading radius. Or select the transport and give it a Load order — on one unit, or dragged over an area to take as many of your own units as will fit. The loading radius is drawn as a ring on the ground while the transport is selected, and is larger on the bigger transports. An ally's units can board by right-clicking your transport.</li>
+<li><strong>Unloading.</strong> Give the transport an Unload order at a spot. Everything aboard is set down at once, arranged in a tidy group rather than piled on one point. A transport always unloads its whole cargo.</li>
+<li><strong>What it is carrying.</strong> Small squares under the transport's health bar show its five slots. A unit that takes more than one slot is drawn as one joined bar, so two Tech 2 units and a Tech 1 read as two long bars and a square. <strong>Only your side sees this.</strong> The enemy cannot tell a full transport from an empty one — every transport that crosses their line is a question they have to answer.</li>
+<li><strong>Shot down.</strong> If a transport is destroyed, its passengers fall out where it died and each takes damage equal to half its full health. Units that were already badly hurt do not survive the fall. Escort it.</li>
+</ul>
 <h3>What transports are actually for</h3>
-<p><strong>1. Putting an army where it cannot be expected.</strong> This is the real threat, and it's strategic rather than tactical. A loaded heavy transport in the air means your opponent's rear, their expansions and their undefended converters are all suddenly reachable. Higher-tier transports (<strong>Eagle</strong>, <strong>Titan</strong>) lift the largest ground units — which means the thing appearing behind their line isn't a raiding party, it's the actual army.</p>
+<p><strong>1. Putting an army where it cannot be expected.</strong> This is the real threat, and it's strategic rather than tactical. A loaded heavy transport in the air means your opponent's rear, their expansions and their undefended converters are all suddenly reachable. The Tech 3 transports (<strong>Eagle</strong>, <strong>Titan</strong>) lift Tech 3 units — which means the thing appearing behind their line isn't a raiding party, it's the heavy end of your army.</p>
 <p><strong>2. Reaching places ground units can't get to quickly.</strong> Islands, isolated resource locations, vents across water.</p>
 <p><strong>3. Not crossing water on foot.</strong> Per <a class="xref" href="#s25">§25</a>, ground units can't fire while swimming. A transport turns a defenseless crossing into a fast, armed one.</p>
 <figure class="imgslot"><div class="imgslot-tag">Image</div><figcaption>a transport with a repeat ferry queue drawn on the map</figcaption></figure>
 <h3>Ferry lines — and why Loz need them</h3>
-<p>Set up a transport with a queue — pick up here, drop off there — and turn on <strong>repeat</strong> (<a class="xref" href="#s11">§11</a>). It will run that loop indefinitely, ferrying units from your factory to wherever you're fighting, unsupervised, until you tell it to stop.</p>
+<p>Set up a transport with a queue — pick up here, drop off there — and turn on <strong>repeat</strong> (<a class="xref" href="#s11">§11</a>). It will run that loop indefinitely, ferrying units from your factory to wherever you're fighting, unsupervised, until you tell it to stop. Each trip carries one load — five slots — so a busy factory may want two transports on the line.</p>
 <p><strong>This is disproportionately valuable to the Loz Alliance.</strong> Loz units are slow. On a large map, a Loz tank built at your factory may spend an appreciable stretch of the game simply <em>walking</em> to the front — during which it contributes nothing, and during which it can be picked off alone.</p>
 <p>A ferry line fixes that structurally. Loz production comes off the line and gets <em>delivered</em>, arriving as reinforcements rather than as a trickle of stragglers. If you're playing Loz on anything bigger than a small map, set one up early. It is one of the highest-value things a Loz commander can do, and it costs one transport and thirty seconds of setup.</p>
 <p><strong>Cautions:</strong> a ferry line flying through contested airspace is a delivery service for your opponent. Route it around known anti-air, and check on it occasionally — a repeat loop will happily keep flying into a Rattlesnake forever.</p>
@@ -3018,9 +3053,9 @@ The Crow is a heavy-payload bomber that delivers clusters of explosive submuniti
 <p><strong>Falcon</strong> — <em>Strategic nuclear bomber</em>
 The Falcon is the Federation's strategic bomber, delivering a single nuclear payload capable of erasing everything within a substantial blast radius in one strike. It is not a precision weapon and it is not a cheap one — it exists to end conversations, not start them. A Falcon committed to a target is a statement of intent. Keep it escorted and keep it away from anti-air until the moment it matters, because it only needs to get through once.</p>
 <p><strong>Condor</strong> — <em>Combat transport gunship</em>
-The Condor is a heavy combat transport capable of lifting and deploying large numbers of ground units directly into contested territory. Unlike a standard transport, it carries a downward-firing particle cannon that allows it to suppress ground targets while loading or unloading its cargo. It is a gunship and should be treated as one. It's ability to project force during the deployment window makes it far more survivable than a transport that arrives defenseless. The real threat the Condor poses is strategic — it can put a full army somewhere the enemy did not expect.</p>
+The Condor is the Federation's Tech 2 combat transport. Its five cargo slots lift Tech 1 and Tech 2 ground units — five Tech 1 units, or two Tech 2 units and one Tech 1 — and set them down together, directly into contested territory. Unlike a standard transport, it carries a downward-firing particle cannon that allows it to suppress ground targets while loading or unloading its cargo. It is a gunship and should be treated as one. Its ability to project force during the deployment window makes it far more survivable than a transport that arrives defenseless. The real threat the Condor poses is strategic — it can put a strike group somewhere the enemy did not expect.</p>
 <p><strong>Eagle</strong> — <em>Tier 3 heavy transport</em>
-The Eagle is a massive Tier 3 transport capable of lifting far heavier cargo than the Condor it complements, including the Federation's largest ground units. It carries a burst rocket battery to suppress ground targets during deployment, though like all transports its survival depends on what it delivers, not what it fights. The strategic threat the Eagle poses is difficult to overstate — an Eagle in the air means an army could appear anywhere on the map without warning.</p>
+The Eagle is the Federation's Tech 3 transport, and the only one that can lift Tech 3 ground units. Its five cargo slots hold one Tech 3 unit and one Tech 2, or two Tech 2 units and one Tech 1, or five Tech 1 units; Tech 4 units are beyond any transport. It carries a burst rocket battery to suppress ground targets during deployment, though like all transports its survival depends on what it delivers, not what it fights. The strategic threat the Eagle poses is difficult to overstate — an Eagle in the air means heavy units could appear anywhere on the map without warning.</p>
 <h3>Naval</h3>
 <p><strong>Piranha</strong> — <em>Torpedo corvette</em>
 The Piranha is a fast torpedo corvette built for aggressive naval raiding. Its unguided torpedo deals heavy damage per hit and reloads quickly, relying on the projectile's raw speed to intercept moving targets without any tracking system. Cheap relative to larger warships and quick enough to dictate engagement range, it excels at harassing enemy fleets and picking off isolated vessels before they can respond.</p>
@@ -3104,11 +3139,11 @@ The Bumblebee is the Loz Alliance's Tier 1 assault bomber, delivering napalm-lac
 <p><strong>Locust</strong> — <em>T3 heavy bomber</em>
 The Locust is a Tier 3 heavy bomber that drops massive incendiary bomb clusters and defends itself in every direction with six lightning cannons covering all approach angles simultaneously. The bombs set large areas ablaze and deal devastating damage to anything caught beneath the drop pattern, while the omnidirectional lightning coverage makes intercept attempts extremely costly. It is not fast, but aircraft that try to shoot it down from any direction face immediate return fire.</p>
 <p><strong>Dragonfly</strong> — <em>T1 light transport</em>
-The Dragonfly is the Loz Alliance's basic Tier 1 air transport, capable of lifting small ground units and repositioning them anywhere on the map. It carries no weapons and has no business in contested airspace — its value is entirely in the strategic flexibility it provides. Keep it behind friendly air cover and use it to exploit gaps in the enemy's positioning.</p>
+The Dragonfly is the Loz Alliance's basic Tier 1 air transport, with five cargo slots that carry up to five Tech 1 ground units — and nothing heavier — anywhere on the map. It carries no weapons and has no business in contested airspace — its value is entirely in the strategic flexibility it provides. Keep it behind friendly air cover and use it to exploit gaps in the enemy's positioning.</p>
 <p><strong>Crane</strong> — <em>T2 combat transport</em>
-The Crane is the Loz Alliance's Tier 2 combat transport, capable of lifting heavier cargo than the Dragonfly and armed with a downward-firing railgun to suppress ground targets during loading and unloading. It is not a gunship — it exists to deliver an army somewhere unexpected — but the railgun makes approach and extraction far less one-sided than a defenseless transport would permit.</p>
+The Crane is the Loz Alliance's Tier 2 combat transport, with five cargo slots that lift Tech 1 and Tech 2 ground units — five Tech 1 units, or two Tech 2 units and one Tech 1 — and armed with a downward-firing railgun to suppress ground targets during loading and unloading. It is not a gunship — it exists to deliver a strike group somewhere unexpected — but the railgun makes approach and extraction far less one-sided than a defenseless transport would permit.</p>
 <p><strong>Titan</strong> — <em>T3 massive transport</em>
-The Titan is the Loz Alliance's Tier 3 massive transport, capable of carrying far heavier cargo than the Crane and armed with a microwave beam cannon that suppresses ground targets during deployment. At Tier 3 it can lift the Alliance's largest ground units and deliver them directly into the enemy's operational depth. The strategic threat it poses is severe — an enemy that doesn't account for the Titan's reach will find entire armies appearing where they were never expected.</p>
+The Titan is the Loz Alliance's Tier 3 massive transport, the only one that can lift Tech 3 ground units, and armed with a microwave beam cannon that suppresses ground targets during deployment. Its five cargo slots hold one Tech 3 unit and one Tech 2, or two Tech 2 units and one Tech 1, or five Tech 1 units, delivered directly into the enemy's operational depth; Tech 4 units are beyond any transport. The strategic threat it poses is severe — an enemy that doesn't account for the Titan's reach will find heavy units appearing where they were never expected.</p>
 <h3>Naval</h3>
 <p><strong>Snake</strong> — <em>Torpedo corvette</em>
 The Snake is the Loz Alliance's Tier 1 torpedo corvette — fast, cheap, and armed with a rapid-cycling torpedo launcher that deals substantial damage per hit. Its unguided torpedo relies on raw speed to intercept moving targets, and its quick reload keeps pressure sustained. Best used in packs to overwhelm heavier vessels before they can respond.</p>
@@ -3179,6 +3214,11 @@ The spawn beacon is very tough to kill, but doing so will push back the invasion
 <p><strong>Beacon kinds</strong>
 Beacons are not all alike. A <strong>Forge</strong> beacon sends tougher, harder-hitting waves; an <strong>Accelerator</strong> shortens the time between waves; a <strong>Shield</strong> beacon gives its units an overshield; a <strong>Jammer</strong> beacon sends its units cloaked. Destroy every beacon on the map to win. See <a class="xref" href="#s36">§36</a>.</p>
 <h2 id="app-g" class="sec app" data-p="0"><span class="sec-num">G</span><span class="sec-name">Revision History</span></h2>
+<p><strong>Version 3.1 — 29 November 2026.</strong></p>
+<ul>
+<li><strong>New:</strong> how transports carry units — five slots, a tech limit, loading by right-click, unloading in a group, the slot display, and what happens when one is shot down (<a class="xref" href="#s27">§27</a>).</li>
+<li><strong>Corrected:</strong> the Dragonfly, Condor, Crane, Eagle and Titan entries in the unit reference, which described the old carrying rules.</li>
+</ul>
 <p><strong>Version 3.0 — 26 November 2026.</strong> Covers SplinterFaction 0.1.97 and the development build that follows it.</p>
 <ul>
 <li><strong>New:</strong> Global Build and board mode, sharing a queue between several constructors, and linked factories (<a class="xref" href="#s19">§19</a>, <a class="xref" href="#s20">§20</a>).</li>
