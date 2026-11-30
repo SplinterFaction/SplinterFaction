@@ -46,6 +46,7 @@ end
 local CMD_MORPH_FIRST = 31410
 local CMD_MORPH_LAST  = 32409
 local CMD_MORPH_QUEUE = 34410
+local CMD_MORPH_STOP  = 32410   -- also takes a waiting unit out of the queue
 
 local RP_RULES_PARAM  = "researchPoints"   -- game_researchpoints_ledger.lua
 
@@ -402,7 +403,11 @@ local function ScanUnit(unitID, unitDefID)
 			if not inMorph then
 				yieldText, yieldColor = YieldLine(info.name, into)
 			end
+			-- place in the team's upgrade queue, published by the gadget
+			local queued = Spring.GetUnitRulesParam(unitID, "morph_queue")
+			queued = tonumber(queued) or 0
 			return {
+				queued     = (queued > 0) and queued or nil,
 				locked     = locked,
 				yieldText  = yieldText,
 				yieldColor = yieldColor,
@@ -480,8 +485,13 @@ end
 local function IssueUpgrade(unitID, queue)
 	local entry = mexes[unitID]
 	if not entry or entry.morphing then return false end
-	local cmd = queue and CMD_MORPH_QUEUE or entry.cmdID
-	spGiveOrderToUnit(unitID, cmd, {}, 0)
+	if queue then
+		-- Shift-click toggles: a unit already waiting is taken out again.
+		-- The button stays up either way; the next rescan shows its place.
+		spGiveOrderToUnit(unitID, entry.queued and CMD_MORPH_STOP or CMD_MORPH_QUEUE, {}, 0)
+		return true
+	end
+	spGiveOrderToUnit(unitID, entry.cmdID, {}, 0)
 	-- Optimistic removal; the next rescan re-adds it if the gadget refused.
 	entry.hidden = true
 	return true
@@ -646,7 +656,8 @@ local function DrawLabels()
 			if e.locked and not e.morphing then
 				font:SetTextColor(COL_YIELD_BAD[1], COL_YIELD_BAD[2], COL_YIELD_BAD[3], 0.85)
 			end
-			font:Print(e.morphing and "UPGRADING" or e.locked or "UPGRADE", tx, capY, CAPTION_SIZE, "vo")
+			font:Print(e.morphing and "UPGRADING" or e.locked
+			           or (e.queued and ("QUEUED #" .. e.queued)) or "UPGRADE", tx, capY, CAPTION_SIZE, "vo")
 
 			local c = active and COL_RP or COL_RP_GREY
 			font:SetTextColor(c[1], c[2], c[3], c[4])

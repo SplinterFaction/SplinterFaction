@@ -1032,54 +1032,74 @@ if (gadgetHandler:IsSyncedCode()) then
     SendToUnsynced("unit_morph_start", unitID, spGetUnitDefID(unitID), morphDef.cmd)
   end
 
+  -- Tells the interface where each waiting unit stands in its team's queue
+  -- ("morph_queue" = position, allies only), and clears it for units that left.
+  local queuePublished = {}   -- [unitID] = position last published
+  local function PublishQueue(teamID)
+    local queuedUnits = teamQueuedUnits[teamID] or {}
+    local seen = {}
+    for i = 1, #queuedUnits do
+      local unitID = queuedUnits[i].unitID
+      seen[unitID] = true
+      if queuePublished[unitID] ~= i then
+        queuePublished[unitID] = i
+        spSetUnitRulesParam(unitID, "morph_queue", i, { allied = true })
+      end
+    end
+    for unitID in pairs(queuePublished) do
+      if not seen[unitID] then
+        local stillQueued = false
+        for _, other in pairs(teamQueuedUnits) do
+          if ipairs_containsElement(other, "unitID", unitID) then stillQueued = true; break end
+        end
+        if not stillQueued then
+          queuePublished[unitID] = nil
+          if spGetUnitDefID(unitID) then
+            spSetUnitRulesParam(unitID, "morph_queue", 0, { allied = true })
+          end
+        end
+      end
+    end
+  end
+
+  -- Starts the unit at the head of the team's queue, unless it is already
+  -- upgrading or the team cannot pay for it yet. Entries that can no longer
+  -- start (dead unit, nothing left to upgrade into, refused) are dropped so
+  -- one bad entry cannot hold up everything behind it.
   local function StartQueue(teamID)
     local prevWaitingUnit = rpWaiting[teamID]   -- for the once-per-head message throttle
     rpWaiting[teamID] = nil                     -- always re-derived below; never goes stale
     local queuedUnits = teamQueuedUnits[teamID]
-    if queuedUnits and #queuedUnits > 0 then
-      -- TODO: => Next Morph Set
-      local nextMorph = queuedUnits[1]  -- Takes first in line
-      -- Safe check. It shouldn't ever fall in here, but this is quite finicky so..
-      --while not nextMorph.unitID and #queuedUnits > 1 do
-      --  table.remove(queuedUnits, 1)
-      --  nextMorph = queuedUnits[1]
-      --end
-      if not nextMorph.unitID or not spGetUnitDefID(nextMorph.unitID) then
-        local idx = 1
-        local element = queuedUnits[idx].unitID
-        while not element and idx <= #queuedUnits do
-          element = queuedUnits[idx]
-          idx = idx +1
+    while queuedUnits and #queuedUnits > 0 do
+      local nextMorph = queuedUnits[1]
+      local unitID = nextMorph.unitID
+      local unitDefID = unitID and spGetUnitDefID(unitID)
+      local morphDef = unitDefID and (morphDefs[UnitDefs[unitDefID].name] or {})[nextMorph.cmdID]
+
+      if unitID and morphingUnits[unitID] then
+        break                                   -- the head is already under way
+      end
+      if morphDef then
+        -- Research-point gate for the queue: if the head can't afford its RP cost,
+        -- leave it at the head and mark the team as waiting; GameFrame retries once
+        -- per second until the balance catches up. StartMorph's Spend stays the
+        -- single atomic deduction point, so nothing can double-spend.
+        local researchCost = morphDef.research or 0
+        if researchCost > 0 and GG.Research and not GG.Research.CanAfford(teamID, researchCost) then
+          rpWaiting[teamID] = unitID
+          if prevWaitingUnit ~= unitID then     -- announce once per head unit, not per retry
+            spSendMessageToTeam(teamID, "Upgrade queued: waiting for " .. researchCost .. " research points")
+          end
+          break
         end
-        spSendMessageToTeam(teamID, "Morph Queue error for team: "..teamID..". Queued units count: "..#queuedUnits.." First valid Idx: "..idx)
-        return
-      end
-      while not nextMorph.unitID and #queuedUnits > 1 do
-        table.remove(queuedUnits, 1)
-        nextMorph = queuedUnits[1]
-      end
-      if not nextMorph.unitID then
-        return
-      end
-
-      local unitDefName = UnitDefs[spGetUnitDefID(nextMorph.unitID)].name
-      local morphDef = morphDefs[unitDefName][nextMorph.cmdID]
-
-      -- Research-point gate for the queue: if the head can't afford its RP cost,
-      -- leave it at the head and mark the team as waiting; GameFrame retries once
-      -- per second until the balance catches up. StartMorph's Spend stays the
-      -- single atomic deduction point, so nothing can double-spend.
-      local researchCost = (morphDef and morphDef.research) or 0
-      if researchCost > 0 and GG.Research and not GG.Research.CanAfford(teamID, researchCost) then
-        rpWaiting[teamID] = nextMorph.unitID
-        if prevWaitingUnit ~= nextMorph.unitID then   -- announce once per head unit, not per retry
-          spSendMessageToTeam(teamID, "Upgrade queued: waiting for " .. researchCost .. " research points")
+        StartMorph(unitID, morphDef, nextMorph.teamID)
+        if morphingUnits[unitID] then
+          break
         end
-        return
       end
-
-      StartMorph(nextMorph.unitID, morphDef, nextMorph.teamID) --nextMorph.teamID, cmdID, unitID
+      table.remove(queuedUnits, 1)              -- could not start: drop it, try the next
     end
+    PublishQueue(teamID)
   end
 
   local function PauseMorph(unitID, morphData, cmdID)
@@ -1120,24 +1140,18 @@ if (gadgetHandler:IsSyncedCode()) then
       lastMorphQueueFrame = spGetGameFrame()
     end
 
-    -- Disable start and queue buttons
-    --local morphDef = (morphDefs[unitDefID] or {})[cmdID or 1] or extraUnitMorphDefs[unitID]
-    local cmdDescID = spFindUnitCmdDesc(unitID, startCmdID)
-    if cmdDescID then -- At this point, it's a morph_stop command
-      spEditUnitCmdDesc(unitID, cmdDescID, {disabled=false}) --id=morphDef.cmd,
+    -- Settle the buttons: the queue button goes grey (already queued), the
+    -- start button follows requirements and research points as usual, and
+    -- Stop is live so the unit can be taken out of the queue again.
+    local unitDefID = spGetUnitDefID(unitID)
+    if unitDefID then
+      ApplyUnitMorphButtons(unitID, unitDefID, teamID)
     end
-
-    local queueDescID = spFindUnitCmdDesc(unitID, CMD_MORPH_QUEUE)
-    if queueDescID then
-      spEditUnitCmdDesc(unitID, queueDescID, {disabled=true})
+    local stopDescID = spFindUnitCmdDesc(unitID, CMD_MORPH_STOP)
+    if stopDescID then
+      spEditUnitCmdDesc(unitID, stopDescID, {disabled=false})
     end
-
-    local pauseDescID = spFindUnitCmdDesc(unitID, CMD_MORPH_PAUSE)
-    if pauseDescID then
-      spEditUnitCmdDesc(unitID, pauseDescID, {disabled=true}) -- id=CMD_MORPH_PAUSE,
-    end
-
-    --SendToUnsynced("unit_morph_start", unitID, unitDefID, morphDef.cmd)
+    PublishQueue(teamID)
   end
 
   -- This fires only after UnitDestroyed (or morph_stop), to resume morph queue
@@ -1160,6 +1174,7 @@ if (gadgetHandler:IsSyncedCode()) then
       --  Spring.Echo("Check Queue: unit wasn't found: "..unitID.." on team: "..teamID)
       idx = ipairs_containsElement(queuedUnits, 'unitID', unitID)
     end
+    PublishQueue(teamID)
   end
 
   local function StopMorph(unitID, morphData)
@@ -1406,13 +1421,18 @@ if (gadgetHandler:IsSyncedCode()) then
     --Spring.Echo("currentLevel, storage, pull, income, expense: ",currentM, storage, pullM, income, expense)
 
     local deficitFactor = 1
-    -- If we're below 2% of metal, or energy, apply deficit to slow down morphs
-    if currentM / storageM < 0.02 then
+    -- If we're below 2% of metal, or energy, apply deficit to slow down morphs.
+    -- Only a resource this upgrade actually costs can slow it: one that is
+    -- paid for in research points alone must not crawl because the team is
+    -- spending all its metal.
+    local needM = (morphData.def.resTable.m or 0) > 0
+    local needE = (morphData.def.resTable.e or 0) > 0
+    if needM and storageM > 0 and currentM / storageM < 0.02 then
       local pullM = pullM - currentM
       local deficitMin, deficitMax = 0, 300
       -- First we make sure pullM is in the desired range, then we find the deficitFactor interpolator, from 0.01 to 1
       deficitFactor = lerp(1, 0.01, inverselerp(deficitMin, deficitMax, math_clamp(deficitMin, deficitMax, pullM)))
-    elseif currentE / storageE < 0.02 then
+    elseif needE and storageE > 0 and currentE / storageE < 0.02 then
       local pullE = pullE - currentE
       local deficitMin, deficitMax = 0, 3000
       deficitFactor = lerp(1, 0.01, inverselerp(deficitMin, deficitMax, math_clamp(deficitMin, deficitMax, pullE)))
@@ -1864,6 +1884,17 @@ if (gadgetHandler:IsSyncedCode()) then
         --else --// disallow ANY command to units in morph
         --  return false
       end
+    elseif cmdID == CMD_MORPH_STOP then
+      -- not upgrading yet, only waiting in the queue: take it out again
+      if ipairs_containsElement(teamQueuedUnits[teamID] or {}, "unitID", unitID) then
+        checkQueue(unitID, teamID)
+        local stopDescID = spFindUnitCmdDesc(unitID, CMD_MORPH_STOP)
+        if stopDescID then
+          spEditUnitCmdDesc(unitID, stopDescID, {disabled=true})
+        end
+        ApplyUnitMorphButtons(unitID, unitDefID, teamID)
+      end
+      return false
     elseif cmdID >= CMD_MORPH and cmdID < CMD_MORPH + MAX_MORPH then
       -- Valid MORPH command, allow it to go through (actually processed in gadget:commandfallback)
       --Spring.Echo(" Has Tech: "..hasTech(unitID, unitDefID, teamID, cmdID))
@@ -2253,6 +2284,27 @@ else
       teamQueuedUnits = SYNCED.teamQUnits[localTeam]
     end
 
+    --- [BEGIN] Draw MorphQueue indexes
+    -- Drawn first, and whether or not anything is upgrading right now: a
+    -- queue that is waiting for research points has nothing in progress.
+    if teamQueuedUnits then
+      for i = 1, #teamQueuedUnits do
+        local unit = teamQueuedUnits[i]["unitID"]
+        if unit and spIsUnitInView(unit) then
+          local ux, uy, uz = spGetUnitViewPosition(unit)
+          if ux then
+            glPushMatrix()
+            glTranslate(ux, uy, uz)
+            glBillboard()
+            glColor(UItextColor)
+            glText("[" .. i.."]", 20.0, -25.0, UItextSize, "cno")
+            glPopMatrix()
+          end
+        end
+      end
+    end
+    --- [END] Draw MorphQueue indexes
+
     if not morphUnits or (not next(morphUnits)) then
       return --//no morphs to draw
     end
@@ -2260,27 +2312,9 @@ else
     glBlending(GL_SRC_ALPHA, GL_ONE)
     glDepthTest(GL_LEQUAL)
 
-
     local spec, specFullView = GetSpectatingState()
     local readTeam = specFullView
             and Script.ALL_ACCESS_TEAM or localTeam
-
-    --- [BEGIN] Draw MorphQueue indexes
-    --glBeginText()
-    for i = 1, #teamQueuedUnits do
-      local unit = teamQueuedUnits[i]["unitID"]
-      if spIsUnitInView(unit) then
-        local ux, uy, uz = spGetUnitViewPosition(unit)
-        glPushMatrix()
-        glTranslate(ux, uy, uz)
-        glBillboard()
-        glColor(UItextColor)
-        glText("[" .. i.."]", 20.0, -25.0, UItextSize, "cno")
-        glPopMatrix()
-      end
-    end
-    --glEndText()
-    --- [END] Draw MorphQueue indexes
 
     cachedReadTeamTable.read = readTeam
     CallAsTeam(cachedReadTeamTable, DrawMorphUnits, readTeam)
