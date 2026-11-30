@@ -1,7 +1,7 @@
 function widget:GetInfo()
 	return {
 		name    = "Transport Slots",
-		desc    = "Shows what a transport is carrying as a row of squares under its health bar, and its loading radius when selected",
+		desc    = "Shows what a transport is carrying as a row of squares under the unit, and its loading radius when selected",
 		author  = "",
 		date    = "2026-11-29",
 		license = "GNU GPL, v2 or later",
@@ -18,6 +18,10 @@ end
 --  many squares joined into one bar, so "3 + 2" reads as a long bar and a
 --  shorter one. Empty slots are dim outlines.
 --
+--  The row sits under the unit and is sized in world units from the health
+--  bar's own dimensions (as long as the bar, as thick as the bar), so it grows,
+--  shrinks and fades with zoom exactly as the bar does.
+--
 --  The row is shown for a transport that is carrying something, or that is
 --  selected. What is aboard comes from the unit rules param "transport_cargo",
 --  which the gadget publishes to allies only: an enemy transport has no row.
@@ -25,10 +29,9 @@ end
 --------------------------------------------------------------------------------
 
 local TUNE = {
-	square       = 11,    -- px, at 1080p
-	gap          = 2,     -- px between slots
-	below        = 3,     -- px under the health bar
-	maxCamHeight = 4200,  -- no rows when the camera is higher than this above the ground
+	gap          = 0.18,  -- space between slots, as a fraction of a slot's width
+	below        = 0.55,  -- how far under the unit's centre the row sits, in unit radii
+	minSquare    = 2.5,   -- px; a row whose slots would be smaller than this is not drawn
 	rescanFrames = 6,     -- how often the list of transports on screen is rebuilt
 	ringColor    = {1, 1, 1, 0.22},
 }
@@ -37,6 +40,9 @@ local COL_FULL    = {0.96, 0.97, 1.00, 0.95}
 local COL_EMPTY   = {0.05, 0.06, 0.08, 0.55}
 local COL_OUTLINE = {0.80, 0.84, 0.90, 0.55}
 local COL_SHADOW  = {0.00, 0.00, 0.00, 0.70}
+
+-- what the row is sized from when the health bar widget is not running
+local FALLBACK_HALFWIDTH, FALLBACK_HEIGHT, FALLBACK_FADESTART, FALLBACK_FADEEND = 20.5, 7.2, 3200, 3800
 
 local spGetVisibleUnits     = Spring.GetVisibleUnits
 local spGetUnitDefID        = Spring.GetUnitDefID
@@ -47,8 +53,9 @@ local spIsUnitSelected      = Spring.IsUnitSelected
 local spGetCameraPosition   = Spring.GetCameraPosition
 local spGetGroundHeight     = Spring.GetGroundHeight
 local spGetSelectedUnits    = Spring.GetSelectedUnits
+local spGetCameraVectors    = Spring.GetCameraVectors
 
-local floor, max = math.floor, math.max
+local max, min, sqrt = math.max, math.min, math.sqrt
 
 --------------------------------------------------------------------------------
 -- Transport types: the same reading of the definitions as the gadget's
@@ -64,7 +71,7 @@ for unitDefID, ud in pairs(UnitDefs) do
 		transportDefs[unitDefID] = {
 			slots  = tonumber(cp.transportslots) or DEFAULT_SLOTS,
 			radius = tonumber(cp.transportradius) or (RADIUS_BASE + RADIUS_PER_TECH * (tech - 1)),
-			height = ud.height or 30,
+			radius2 = ud.radius or 30, -- model radius, for placing the row under the unit
 		}
 	end
 end
@@ -75,10 +82,11 @@ end
 
 local SG
 local vsx, vsy = Spring.GetViewGeometry()
-local scale = 1
 local shown = {}     -- array of { unitID, def, costs = {..} }
 local lastScan = -100
-local tooHigh = false
+local camX, camY, camZ = 0, 0, 0
+local camUp, camRight
+local colFull, colEmpty, colOutline, colShadow = {}, {}, {}, {}
 
 local function ParseCargo(text)
 	local costs = {}
@@ -91,10 +99,8 @@ local function ParseCargo(text)
 end
 
 local function Rescan()
-	local cx, cy, cz = spGetCameraPosition()
-	tooHigh = (cy - (spGetGroundHeight(cx, cz) or 0)) > TUNE.maxCamHeight
 	local n = 0
-	if not tooHigh then
+	do
 		local visible = spGetVisibleUnits(-1, nil, false)
 		for i = 1, #visible do
 			local unitID = visible[i]
@@ -120,39 +126,66 @@ end
 -- Drawing
 --------------------------------------------------------------------------------
 
+local function Faded(dst, src, alpha)
+	dst[1], dst[2], dst[3], dst[4] = src[1], src[2], src[3], src[4] * alpha
+	return dst
+end
+
 local function DrawRow(e)
 	local unitID, def = e.unitID, e.def
-	local sx, sy, sz
+	local x, y, z = spGetUnitPosition(unitID)
+	if not x then return end
+
+	local halfWidth, height, fadeStart, fadeEnd, rise = FALLBACK_HALFWIDTH, FALLBACK_HEIGHT, FALLBACK_FADESTART, FALLBACK_FADEEND, 80
 	local hb = WG.healthbars
-	if hb and hb.getBarBottomScreenPos then
-		sx, sy, sz = hb.getBarBottomScreenPos(unitID)
+	if hb and hb.getBarWorldSize then
+		halfWidth, height, fadeStart, fadeEnd, rise = hb.getBarWorldSize(spGetUnitDefID(unitID))
 	end
-	if not sx then
-		local x, y, z = spGetUnitPosition(unitID)
-		if not x then return end
-		sx, sy, sz = spWorldToScreenCoords(x, y + def.height + 20, z)
-	end
+
+	-- fades out with distance over the same range as the health bar
+	local dx, dy, dz = x - camX, y - camY, z - camZ
+	local dist = sqrt(dx * dx + dy * dy + dz * dz)
+	local alpha = 1 - (dist - fadeStart) / (fadeEnd - fadeStart)
+	if alpha <= 0 then return end
+	alpha = min(1, alpha)
+
+	-- the top edge of the row, under the unit as the camera sees it
+	local drop = def.radius2 * TUNE.below
+	local px, py, pz = x - camUp[1] * drop, y - camUp[2] * drop, z - camUp[3] * drop
+	local sx, sy, sz = spWorldToScreenCoords(px, py, pz)
 	if (sz and sz > 1) or sx < -100 or sx > vsx + 100 or sy < -100 or sy > vsy + 100 then
 		return
 	end
+	-- world size to pixels, measured where the health bar floats so that the
+	-- row comes out exactly as long as the bar (the bar is nearer the camera
+	-- than the unit's feet, so measuring down here would make the row shorter)
+	local by = y + rise
+	local bx1 = spWorldToScreenCoords(x, by, z)
+	local bx2 = spWorldToScreenCoords(x + camRight[1] * halfWidth, by + camRight[2] * halfWidth, z + camRight[3] * halfWidth)
+	local halfPx = bx2 - bx1
+	local width = 2 * halfPx
+	local sq  = width / (def.slots + (def.slots - 1) * TUNE.gap)
+	if sq < TUNE.minSquare then return end
+	local gap = sq * TUNE.gap
+	local tall = height * halfPx / halfWidth
+	local edge = max(0.5, min(1, tall * 0.12))
+	local x = sx - halfPx
+	local y2 = sy
+	local y1 = y2 - tall
 
-	local sq  = max(4, floor(TUNE.square * scale + 0.5))
-	local gap = max(1, floor(TUNE.gap * scale + 0.5))
-	local width = def.slots * sq + (def.slots - 1) * gap
-	local x = floor(sx - width * 0.5)
-	local y2 = floor(sy - TUNE.below * scale)
-	local y1 = y2 - sq
+	local cFull, cEmpty = Faded(colFull, COL_FULL, alpha), Faded(colEmpty, COL_EMPTY, alpha)
+	local cOutline, cShadow = Faded(colOutline, COL_OUTLINE, alpha), Faded(colShadow, COL_SHADOW, alpha)
 
 	local slot = 0
 	local function Advance(count, filled)
 		local x1 = x + slot * (sq + gap)
 		local x2 = x1 + count * sq + (count - 1) * gap
-		SG.RoundedRect(x1 - 1, y1 - 1, x2 + 1, y2 + 1, 1, COL_SHADOW)
+		SG.RoundedRect(x1 - edge, y1 - edge, x2 + edge, y2 + edge, edge, cShadow)
 		if filled then
-			SG.RoundedRect(x1, y1, x2, y2, 1, COL_FULL)
+			SG.RoundedRect(x1, y1, x2, y2, edge, cFull)
 		else
-			SG.RoundedRect(x1, y1, x2, y2, 1, COL_EMPTY)
-			SG.RoundedOutline(x1, y1, x2, y2, 1, COL_OUTLINE, 1)
+			SG.RoundedRect(x1, y1, x2, y2, edge, cEmpty)
+			SG.RoundedOutline(x1, y1, x2, y2, edge, cOutline, edge)
 		end
 		slot = slot + count
 	end
@@ -182,6 +215,10 @@ function widget:DrawScreen()
 		Rescan()
 	end
 	if #shown == 0 then return end
+
+	camX, camY, camZ = spGetCameraPosition()
+	local vectors = spGetCameraVectors()
+	camUp, camRight = vectors.up, vectors.right
 
 	for i = 1, #shown do
 		DrawRow(shown[i])
@@ -222,7 +259,6 @@ end
 
 function widget:ViewResize(nx, ny)
 	vsx, vsy = nx, ny
-	scale = max(0.75, vsy / 1080)
 end
 
 function widget:Initialize()

@@ -1458,6 +1458,18 @@ local function GetBarBottomScreenPos(unitID)
 	return sx, sy, sz
 end
 
+-- The size of a unit type's bar in elmos (half its length, its thickness), the
+-- camera distances between which bars fade out, and how far above the unit's
+-- base the bar floats. Something that has to
+-- scale with zoom exactly as the bars do (the transport slot squares) is
+-- sized from these.
+local function GetBarWorldSize(unitDefID)
+	local effScale = ((variableBarSizes and unitDefSizeMultipliers[unitDefID]) or 1.0) * barScale
+	local unit = shaderConfig.BARSCALE * effScale
+	local rise = shaderConfig.HEIGHTOFFSET + (unitDefHeights[unitDefID] or 32) + additionalheightaboveunit * effScale
+	return shaderConfig.BARWIDTH * unit, shaderConfig.BARHEIGHT * unit, shaderConfig.BARFADESTART, shaderConfig.BARFADEEND, rise
+end
+
 function widget:Initialize()
 	if not gl.CreateShader or not gl.SetUnitBufferUniforms then
 		spEcho("Health Bars GL4: engine lacks required GL4 API (gl.SetUnitBufferUniforms), removing widget")
@@ -1514,6 +1526,7 @@ function widget:Initialize()
 	end
 	WG['healthbars'].getBarTopScreenPos = GetBarTopScreenPos
 	WG['healthbars'].getBarBottomScreenPos = GetBarBottomScreenPos
+	WG['healthbars'].getBarWorldSize = GetBarWorldSize
 	-- Morph event relay (see morphListeners above). `handlers` is a table of
 	-- MorphStart / MorphStop / MorphFinished / MorphUpdate functions, any of
 	-- which may be omitted. getMorphs returns the live progress table.
