@@ -50,7 +50,30 @@ local CMD_SF_LOAD   = 36510 -- transport: load a unit {unitID} or an area {x, y,
 local CMD_SF_UNLOAD = 36511 -- transport: unload everything at {x, y, z}
 local CMD_SF_BOARD  = 36512 -- passenger: get aboard transport {unitID}
 
+-- Loading and unloading each have a sound. It is played on this side, and
+-- only for the transport's own side (and spectators who see everything), so
+-- that an enemy cannot hear what he is not allowed to see.
+local SOUND = {
+	load   = "sounds/misc/transport_load.wav",
+	unload = "sounds/misc/transport_unload.wav",
+	volume = 1.0,
+}
+
 if not gadgetHandler:IsSyncedCode() then
+	local function PlayTransportSound(_, kind, allyTeam, x, y, z)
+		local _, fullView = Spring.GetSpectatingState()
+		if fullView or allyTeam == Spring.GetLocalAllyTeamID() then
+			Spring.PlaySoundFile(SOUND[kind], SOUND.volume, x, y, z, "sfx")
+		end
+	end
+
+	function gadget:Initialize()
+		gadgetHandler:AddSyncAction("sf_transport_sound", PlayTransportSound)
+	end
+
+	function gadget:Shutdown()
+		gadgetHandler:RemoveSyncAction("sf_transport_sound")
+	end
 	return
 end
 
@@ -63,6 +86,7 @@ local TUNE = {
 	spotRadius     = 340,  -- how far from the spot a unit may be set down
 	spotGap        = 6,    -- clear space kept between two units set down
 	shootdownDamage = 0.5, -- share of full health a passenger loses when its transport is destroyed
+	soundGap       = 10,   -- frames: several units loading together make one sound, not one each
 	tick           = 4,    -- frames between updates of units that are loading or unloading
 }
 
@@ -136,6 +160,29 @@ end
 local dying  = {} -- transportID -> true from the moment it is destroyed
 local cargo  = {} -- transportID -> { used = slots in use, list = { {id, cost}, ... } }
 local riding = {} -- passengerID -> transportID
+
+local lastSound = {} -- transportID -> { load = frame, unload = frame }
+local quiet = false  -- true while what is already aboard is read back in
+
+local function PlaySound(transportID, kind)
+	if quiet then
+		return
+	end
+	local frame = Spring.GetGameFrame()
+	local last = lastSound[transportID]
+	if not last then
+		last = {}
+		lastSound[transportID] = last
+	end
+	if last[kind] and frame - last[kind] < TUNE.soundGap then
+		return
+	end
+	last[kind] = frame
+	local x, y, z = spGetUnitPosition(transportID)
+	if x then
+		SendToUnsynced("sf_transport_sound", kind, spGetUnitAllyTeam(transportID), x, y, z)
+	end
+end
 
 local function PublishCargo(transportID)
 	local c = cargo[transportID]
@@ -223,6 +270,7 @@ function gadget:UnitLoaded(unitID, unitDefID, unitTeam, transportID, transportTe
 	riding[unitID] = transportID
 	SetAboard(unitID, true)
 	PublishCargo(transportID)
+	PlaySound(transportID, "load")
 end
 
 local function Forget(passengerID)
@@ -263,6 +311,8 @@ function gadget:UnitUnloaded(unitID, unitDefID, unitTeam, transportID, transport
 		if maxHealth and TUNE.shootdownDamage > 0 then
 			Spring.AddUnitDamage(unitID, maxHealth * TUNE.shootdownDamage)
 		end
+	elseif transportID then
+		PlaySound(transportID, "unload")
 	end
 end
 
@@ -594,6 +644,7 @@ end
 
 function gadget:UnitDestroyed(unitID, unitDefID, teamID)
 	active[unitID] = nil
+	lastSound[unitID] = nil
 	if cargo[unitID] then
 		-- its passengers are let go after this; UnitUnloaded looks here
 		dying[unitID] = true
@@ -622,6 +673,7 @@ function gadget:Initialize()
 		local unitID = units[i]
 		AddCommands(unitID, spGetUnitDefID(unitID))
 	end
+	quiet = true
 	for i = 1, #units do
 		local unitID = units[i]
 		local transportID = spGetUnitTransporter(unitID)
@@ -629,4 +681,5 @@ function gadget:Initialize()
 			gadget:UnitLoaded(unitID, spGetUnitDefID(unitID), spGetUnitTeam(unitID), transportID, spGetUnitTeam(transportID))
 		end
 	end
+	quiet = false
 end
