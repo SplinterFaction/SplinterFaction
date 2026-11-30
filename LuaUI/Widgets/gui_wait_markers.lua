@@ -2,7 +2,7 @@ function widget:GetInfo()
 	return {
 		name    = "Wait Markers",
 		desc    = "Draws the wait cursor, large, over every unit that is on Wait",
-		author  = "ForbodingAngel, Claude",
+		author  = "",
 		date    = "2026-11-26",
 		license = "GNU GPL, v2 or later",
 		layer   = 0,

@@ -22,7 +22,7 @@ function widget:GetInfo()
 	return {
 		name    = "Bastion Gadget Profiler",
 		desc    = "Shows which gadgets cost the most time and memory (RmlUi)",
-		author  = "ForbodingAngel, Claude",
+		author  = "",
 		date    = "2026-11-23",
 		license = "GNU GPL, v2 or later",
 		layer   = -math.huge + 1,

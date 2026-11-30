@@ -2,7 +2,7 @@ function widget:GetInfo()
 	return {
 		name    = "Grab Pan",
 		desc    = "Hold the middle mouse button and drag: the map is pulled along under the cursor",
-		author  = "ForbodingAngel, Claude",
+		author  = "",
 		date    = "2026-11-26",
 		license = "GNU GPL, v2 or later",
 		layer   = -20, -- before anything else that would take a middle click

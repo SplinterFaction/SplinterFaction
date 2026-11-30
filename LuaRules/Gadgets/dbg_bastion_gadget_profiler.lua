@@ -35,7 +35,7 @@ function gadget:GetInfo()
 	return {
 		name    = "Bastion Gadget Profiler",
 		desc    = "Measures gadget call-ins for the gadget profiler panel",
-		author  = "ForbodingAngel, Claude",
+		author  = "",
 		date    = "2026-11-23",
 		license = "GNU GPL, v2 or later",
 		layer   = math.huge,

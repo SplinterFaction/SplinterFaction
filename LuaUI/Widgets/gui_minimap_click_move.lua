@@ -2,7 +2,7 @@ function widget:GetInfo()
 	return {
 		name    = "Minimap Click Move",
 		desc    = "With nothing selected, a left click on the minimap centres the view there",
-		author  = "ForbodingAngel, Claude",
+		author  = "",
 		date    = "2026-11-26",
 		license = "GNU GPL, v2 or later",
 		layer   = -10, -- before anything that would take the click for itself
