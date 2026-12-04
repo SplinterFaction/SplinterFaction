@@ -65,7 +65,7 @@ local PANEL_BOTTOM = 28 -- gap to the bottom of the screen
 -- pin); a spot this far off screen still has its marker shown
 local MARKER_REACH = 160
 
-local MMARK_SIZE     = 8    -- half-size of a minimap marker, in dp
+local MMARK_SIZE     = 11   -- half-size of a minimap marker, in dp
 local MMARK_PICK_PAD = 1.75 -- click and hover reach on the minimap, as a multiple of that
 
 local COUNTDOWN_BEEP_AT = 10
@@ -116,15 +116,34 @@ local STRIP_CALLINS = {
 -- minimap marker colors, by the same states as the markers over the ground
 --------------------------------------------------------------------------------
 
-local MINIMAP_COLOR = {
-	free = {0.31, 0.74, 0.42, 0.95},
-	hot  = {0.61, 0.94, 0.69, 1.00},
-	mine = {0.37, 0.82, 0.91, 1.00},
-	done = {0.44, 0.86, 0.55, 1.00},
-	mate = {0.52, 0.58, 0.63, 0.80},
-	foe  = {1.00, 0.35, 0.31, 0.45},
+-- Each minimap marker is the ground marker's panel in small: a dark square
+-- with a 1px border, ember corner brackets, a coloured line along its foot
+-- and the spot's number. Colours are the Bastion palette, as in placement.rml:
+--   bracket  the corner brackets       accent  the line (the status colour)
+--   border   the square's edge         fill    the square
+--   alpha    the whole marker's opacity (the other side's spots are faded)
+local function Hex(hex, a)
+	return {
+		tonumber(hex:sub(2, 3), 16) / 255,
+		tonumber(hex:sub(4, 5), 16) / 255,
+		tonumber(hex:sub(6, 7), 16) / 255,
+		a or 1,
+	}
+end
+
+local MM_FILL       = Hex("#0b0e12", 0.88)
+local MM_FILL_HOT   = Hex("#1a222b", 0.94)
+local MM_BORDER     = Hex("#232d38")
+local MM_NUMBER     = Hex("#f0f4f8")
+
+local MINIMAP_STYLE = {
+	free = {bracket = Hex("#ff9b21"), accent = Hex("#6fdc8c")},
+	mate = {bracket = Hex("#8593a1"), accent = Hex("#8593a1")},
+	mine = {bracket = Hex("#5fd0e8"), accent = Hex("#5fd0e8")},
+	done = {bracket = Hex("#6fdc8c"), accent = Hex("#6fdc8c"), border = Hex("#2c5a3b"), thick = true},
+	foe  = {bracket = Hex("#ff5a4f"), accent = Hex("#ff5a4f"), alpha = 0.6},
+	hot  = {bracket = Hex("#ffb04d"), accent = Hex("#ff9b21"), border = Hex("#ff9b21"), fill = MM_FILL_HOT, thick = true},
 }
-local MINIMAP_INNER = {0.02, 0.03, 0.04, 0.80}
 
 --------------------------------------------------------------------------------
 -- speedups and state
@@ -167,6 +186,7 @@ local claimCount   = {}   -- i -> number of allied teams claiming spot i (0/nil 
 local claimMine    = {}   -- i -> true if my own team claims spot i
 local spotNames    = {}   -- i -> RML of the names of the teams that picked spot i (nil = none visible)
 local pickCount    = {}   -- i -> number of teams seen picking spot i (allies, or all for a spectator)
+local spotNameCount = {}  -- i -> number of names listed on spot i's marker (nil = none)
 local hoveredSpot  = nil  -- index or nil; under the mouse over the ground or on the minimap
 local markerHover  = nil  -- index of the ground marker under the mouse (told by RmlUi)
 local lastHoveredSpot = nil
@@ -283,8 +303,10 @@ local function UpdateSpotNames()
 			end
 		end
 	end
+	spotNameCount = {}
 	for si, list in pairs(lines) do
 		spotNames[si] = table.concat(list)
+		spotNameCount[si] = #list
 	end
 end
 
@@ -497,14 +519,56 @@ local function SpotsRML()
 	return table.concat(parts)
 end
 
+-- The marker's box on screen, in dp from its pin (must follow .card, .pin and
+-- .who in placement.rml): the panel is CARD_HALF_W either side of the pin and
+-- stands CARD_LIFT above it; its height is CARD_BASE_H plus CARD_NAMES_H and
+-- NAME_LINE_H a name when it lists names.
+local CARD_HALF_W  = 75
+local CARD_LIFT    = 20
+local CARD_BASE_H  = 39
+local CARD_NAMES_H = 4
+local NAME_LINE_H  = 17
+local PIN_HALF     = 6
+local MINIMAP_PAD  = 6  -- keep this clear around the minimap too (its frame)
+
+-- The engine minimap's rectangle in top-down screen pixels, or nil when it is
+-- not shown. (GetMiniMapGeometry measures y from the bottom of the screen.)
+local function MinimapRect()
+	if not spGetMiniMapGeometry then return nil end
+	local x, y, w, h, minimized = spGetMiniMapGeometry()
+	if not x or minimized or w <= 0 or h <= 0 then return nil end
+	local pad = MINIMAP_PAD * widgetScale
+	return x - pad, vsy - (y + h) - pad, x + w + pad, vsy - y + pad
+end
+
+-- True when the marker of spot i, with its pin at (px, py) top-down, would
+-- cover any part of the minimap. RmlUi draws over the engine minimap, so such
+-- a marker is hidden; the spot is still shown on the minimap itself.
+local function MarkerOverMinimap(i, px, py, mm)
+	if not mm then return false end
+	local s = widgetScale
+	local height = CARD_BASE_H
+	if spotNameCount[i] then
+		height = height + CARD_NAMES_H + NAME_LINE_H * spotNameCount[i]
+	end
+	local left   = px - CARD_HALF_W * s
+	local right  = px + CARD_HALF_W * s
+	local top    = py - (CARD_LIFT + height) * s
+	local bottom = py + PIN_HALF * s
+	return right > mm[1] and left < mm[3] and bottom > mm[2] and top < mm[4]
+end
+
 local function RefreshSpots()
 	local canPick = not confirmed and not isSpectator
 	local margin = MARKER_REACH * widgetScale
+	local mmLeft, mmTop, mmRight, mmBottom = MinimapRect()
+	local mm = mmLeft and {mmLeft, mmTop, mmRight, mmBottom} or nil
 	for i, spot in pairs(spots) do
 		local id = "s" .. i
 		local gy = spGetGroundHeight(spot.x, spot.z) or 0
 		local sx, sy = spWorldToScreenCoords(spot.x, gy, spot.z)
 		local visible = sx and sx > -margin and sx < vsx + margin and sy > -margin and sy < vsy + margin
+			and not MarkerOverMinimap(i, sx, vsy - sy, mm)
 		view.SetClass(id, "hidden", not visible)
 		if visible then
 			view.SetStyle(id, "left", math.floor(sx) .. "px")
@@ -784,21 +848,40 @@ function widget:DrawInMiniMap(sx, sy)
 	if not active or not gameStarted then return end
 
 	local ms = math.max(4, math.floor(MMARK_SIZE * widgetScale))
+	local bt = math.max(1, math.floor(ms * 0.2))      -- bracket thickness
+	local bl = math.max(3, math.floor(ms * 0.75))     -- bracket arm length
+	local rh = math.max(1, math.floor(ms * 0.2))      -- the foot line's height
+	local markers = {} -- what the numbers need, in the same order
 	for i, spot in pairs(spots) do
 		local px, py = WorldToMinimapPx(spot.x, spot.z, sx, sy)
 		local state, hot = SpotState(i)
-		local col = MINIMAP_COLOR[hot and "hot" or state]
-		if state == "done" then
-			-- outer ring, as on the marker over the ground
-			local r = ms + math.max(2, math.floor(ms * 0.35))
-			gl.Color(col[1], col[2], col[3], 0.55)
-			gl.Rect(px - r, py - r, px + r, py + r)
-		end
-		gl.Color(col[1], col[2], col[3], col[4])
-		gl.Rect(px - ms, py - ms, px + ms, py + ms)
-		local inr = math.max(1, math.floor(ms * 0.3))
-		gl.Color(MINIMAP_INNER[1], MINIMAP_INNER[2], MINIMAP_INNER[3], MINIMAP_INNER[4])
-		gl.Rect(px - ms + inr, py - ms + inr, px + ms - inr, py + ms - inr)
+		local st = MINIMAP_STYLE[hot and "hot" or state]
+		local a = st.alpha or 1
+		local x0, y0, x1, y1 = px - ms, py - ms, px + ms, py + ms
+
+		-- the square: border, then fill inside it
+		local border = st.border or MM_BORDER
+		gl.Color(border[1], border[2], border[3], border[4] * a)
+		gl.Rect(x0, y0, x1, y1)
+		local fill = st.fill or MM_FILL
+		gl.Color(fill[1], fill[2], fill[3], fill[4] * a)
+		gl.Rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1)
+
+		-- the foot line (minimap y runs up, so the foot is at y0)
+		local lh = st.thick and rh * 2 or rh
+		local ac = st.accent
+		gl.Color(ac[1], ac[2], ac[3], ac[4] * a)
+		gl.Rect(x0 + 2, y0 + 2, x1 - 2, y0 + 2 + lh)
+
+		-- corner brackets, top left and bottom right, 1px outside the square
+		local bc = st.bracket
+		gl.Color(bc[1], bc[2], bc[3], bc[4] * a)
+		gl.Rect(x0 - 1, y1 + 1 - bt, x0 - 1 + bl, y1 + 1)
+		gl.Rect(x0 - 1, y1 + 1 - bl, x0 - 1 + bt, y1 + 1)
+		gl.Rect(x1 + 1 - bl, y0 - 1, x1 + 1, y0 - 1 + bt)
+		gl.Rect(x1 + 1 - bt, y0 - 1, x1 + 1, y0 - 1 + bl)
+
+		markers[#markers + 1] = {i, px, py + math.floor(lh * 0.5), a}
 	end
 	gl.Color(1, 1, 1, 1)
 
@@ -806,9 +889,9 @@ function widget:DrawInMiniMap(sx, sy)
 	if minimapFont and ms >= 7 then
 		local lsz = math.floor(ms * 1.15)
 		minimapFont:Begin()
-		for i, spot in pairs(spots) do
-			local px, py = WorldToMinimapPx(spot.x, spot.z, sx, sy)
-			minimapFont:Print("\255\244\244\244" .. i, px, py - math.floor(lsz * 0.35), lsz, "con")
+		for _, m in ipairs(markers) do
+			minimapFont:SetTextColor(MM_NUMBER[1], MM_NUMBER[2], MM_NUMBER[3], m[4])
+			minimapFont:Print(tostring(m[1]), m[2], m[3] - math.floor(lsz * 0.35), lsz, "con")
 		end
 		minimapFont:End()
 	end
