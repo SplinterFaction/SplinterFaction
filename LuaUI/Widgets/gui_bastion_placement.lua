@@ -61,7 +61,9 @@ local PANEL_WIDTH  = 560
 local PANEL_HEIGHT = 96
 local PANEL_BOTTOM = 28 -- gap to the bottom of the screen
 
-local MARKER_SIZE = 56 -- must match .spot in placement.rml
+-- how far a marker reaches from its spot, in dp (the panel stands above the
+-- pin); a spot this far off screen still has its marker shown
+local MARKER_REACH = 160
 
 local MMARK_SIZE     = 8    -- half-size of a minimap marker, in dp
 local MMARK_PICK_PAD = 1.75 -- click and hover reach on the minimap, as a multiple of that
@@ -164,6 +166,7 @@ local spotCount = 0
 local claimCount   = {}   -- i -> number of allied teams claiming spot i (0/nil = none visible)
 local claimMine    = {}   -- i -> true if my own team claims spot i
 local spotNames    = {}   -- i -> RML of the names of the teams that picked spot i (nil = none visible)
+local pickCount    = {}   -- i -> number of teams seen picking spot i (allies, or all for a spectator)
 local hoveredSpot  = nil  -- index or nil; under the mouse over the ground or on the minimap
 local markerHover  = nil  -- index of the ground marker under the mouse (told by RmlUi)
 local lastHoveredSpot = nil
@@ -253,8 +256,11 @@ end
 -- team's color. A player sees allies' picks only (the claim params are
 -- allied-only, so enemy picks could not be read anyway); a spectator sees
 -- every team's.
+local NAME_MAX_CHARS = 20 -- longer names are cut so the marker keeps its width
+
 local function UpdateSpotNames()
 	spotNames = {}
+	pickCount = {}
 	local teams = isSpectator and Spring.GetTeamList() or Spring.GetTeamList(myAllyTeamID) or {}
 	local gaia = Spring.GetGaiaTeamID()
 	local lines = {}
@@ -262,12 +268,16 @@ local function UpdateSpotNames()
 		if tID ~= gaia then
 			local claimed = spGetTeamRulesParam(tID, "claimedSpot")
 			if claimed and claimed ~= -1 then
+				local si = math.floor(claimed)
+				pickCount[si] = (pickCount[si] or 0) + 1
 				local name = TeamName(tID)
 				if name then
-					local si = math.floor(claimed)
+					if #name > NAME_MAX_CHARS then
+						name = name:sub(1, NAME_MAX_CHARS - 2) .. ".."
+					end
 					local r, g, b = Spring.GetTeamColor(tID)
 					lines[si] = lines[si] or {}
-					lines[si][#lines[si] + 1] = string.format('<div style="color: %s;">%s</div>',
+					lines[si][#lines[si] + 1] = string.format('<div class="who" style="color: %s;">%s</div>',
 						hud.ReadableColor(r, g, b), hud.Escape(name))
 				end
 			end
@@ -429,6 +439,10 @@ end
 -- "foe", and whether it is lit by the mouse. Shared by the markers over the
 -- ground and the ones on the minimap.
 local function SpotState(i)
+	if isSpectator then
+		-- a spectator has no side: a spot is just open or taken
+		return ((pickCount[i] or 0) > 0) and "mate" or "free", false
+	end
 	local spot   = spots[i]
 	local count  = claimCount[i] or 0
 	local mySide = isFFA or spot.allyteam == myAllyTeamID
@@ -450,13 +464,34 @@ end
 
 local STATES = {"done", "mine", "mate", "free", "foe"}
 
+-- The small capitals on a marker's head, by state. A spot that is lit can be
+-- clicked, so it says what a click does.
+local function SpotStatus(state, hot)
+	if state == "done" then return "Confirmed"
+	elseif state == "mine" then return "Your pick"
+	elseif state == "mate" then return hot and "Share" or "Taken"
+	elseif state == "free" then return hot and "Select" or "Open"
+	end
+	return "Enemy"
+end
+
+-- Each marker: a pin on the ground, a stem, and above them a small panel with
+-- the spot's number, its status and the names of whoever picked it.
 local function SpotsRML()
 	local parts = {}
 	for i = 1, spotCount do
 		if spots[i] then
 			parts[#parts + 1] = string.format(
-				'<div id="s%d" class="spot hidden" data-spot="%d">%d<div id="s%d-ring" class="ring hidden"/><div id="s%d-n" class="count hidden"/><div id="s%d-names" class="names hidden"/></div>',
-				i, i, i, i, i, i)
+				'<div id="s%d" class="spot hidden" data-spot="%d">' ..
+					'<div class="card">' ..
+						'<div class="bracket tl"/><div class="bracket br"/>' ..
+						'<div class="head"><div class="num">%d</div><div id="s%d-status" class="status"/></div>' ..
+						'<div class="rule"/>' ..
+						'<div id="s%d-names" class="names hidden"/>' ..
+					'</div>' ..
+					'<div class="stem"/><div class="pin"/>' ..
+				'</div>',
+				i, i, i, i, i)
 		end
 	end
 	return table.concat(parts)
@@ -464,11 +499,11 @@ end
 
 local function RefreshSpots()
 	local canPick = not confirmed and not isSpectator
-	local margin = MARKER_SIZE * widgetScale
+	local margin = MARKER_REACH * widgetScale
 	for i, spot in pairs(spots) do
 		local id = "s" .. i
 		local gy = spGetGroundHeight(spot.x, spot.z) or 0
-		local sx, sy = spWorldToScreenCoords(spot.x, gy + 8, spot.z)
+		local sx, sy = spWorldToScreenCoords(spot.x, gy, spot.z)
 		local visible = sx and sx > -margin and sx < vsx + margin and sy > -margin and sy < vsy + margin
 		view.SetClass(id, "hidden", not visible)
 		if visible then
@@ -480,12 +515,7 @@ local function RefreshSpots()
 			end
 			view.SetClass(id, "hot", hot)
 			view.SetClass(id, "can", canPick and SpotSelectable(i))
-			view.SetClass(id .. "-ring", "hidden", state ~= "done")
-			local count = claimCount[i] or 0
-			view.SetClass(id .. "-n", "hidden", count < 2)
-			if count >= 2 then
-				view.SetText(id .. "-n", "x" .. count)
-			end
+			view.SetText(id .. "-status", SpotStatus(state, hot))
 			local names = spotNames[i]
 			view.SetClass(id .. "-names", "hidden", names == nil)
 			if names then

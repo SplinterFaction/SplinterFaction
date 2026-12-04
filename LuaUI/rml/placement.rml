@@ -4,82 +4,125 @@
 	<link type="text/rcss" href="theme.rcss"/>
 	<style>
 		/* ---- the start spots, over the map ----------------------------------
-		   Each marker is moved from Lua to follow its spot on the ground (left
-		   and top are the spot's center; the margins pull the square onto
-		   it). The size here must match MARKER_SIZE in gui_bastion_placement.lua.
+		   Each marker is moved from Lua to follow its spot on the ground: left
+		   and top put the zero-size .spot on the ground point. A pin marks the
+		   point, a stem rises from it, and a small Bastion panel stands on the
+		   stem with the spot's number, its status and who picked it. The panel's
+		   reach must stay within MARKER_REACH in gui_bastion_placement.lua.
 
 		   free  open, on the player's side      mine  the player's pick
 		   done  the player's confirmed pick     mate  taken by an ally
 		   foe   the other side's (shown for reference only)
-		   can   may be clicked                  hot   under the mouse */
+		   can   may be clicked                  hot   under the mouse
+		   A spectator sees only free (open) and mate (taken). */
 		.spot {
 			position: absolute;
-			width: 56dp;
-			height: 56dp;
-			margin: -28dp 0dp 0dp -28dp;
-			box-sizing: border-box;
-			text-align: center;
-			font-weight: bold;
-			font-size: 20dp;
-			line-height: 46dp;
-			color: #f0f4f8;
-			background-color: rgba(5, 7, 10, 205);
-			border: 4dp #5c6875;
+			width: 0dp;
+			height: 0dp;
 		}
 		.spot.can {
 			pointer-events: auto;
 		}
-		.spot.free { border-color: #4fbd6c; }
-		.spot.mate { border-color: #8593a1; color: #c2ccd6; }
-		.spot.foe {
-			border-color: rgba(255, 90, 79, 120);
-			background-color: rgba(5, 7, 10, 120);
+		.spot.mine, .spot.done { z-index: 2; }
+		.spot.hot { z-index: 3; }
+
+		.card {
+			position: absolute;
+			left: -75dp;
+			bottom: 20dp;
+			width: 150dp;
+			box-sizing: border-box;
+			padding: 4dp 8dp 6dp 8dp;
+			background-color: rgba(11, 14, 18, 225);
+			border: 1dp #232d38;
+		}
+		.head {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			height: 22dp;
+		}
+		.num {
+			font-weight: bold;
+			font-size: 19dp;
+			line-height: 22dp;
+			color: #f0f4f8;
+		}
+		.status {
+			flex: 1;
+			text-align: right;
+			font-size: 10dp;
+			line-height: 22dp;
+			letter-spacing: 1.5dp;
+			text-transform: uppercase;
+			white-space: nowrap;
 			color: #8593a1;
 		}
-		.spot.hot {
-			border-color: #9bf0b0;
-			background-color: rgba(26, 52, 34, 225);
+		.rule {
+			height: 2dp;
+			margin-top: 3dp;
+			background-color: #35434f;
 		}
-		.spot.mine { border-color: #5fd0e8; }
-		.spot.done { border-color: #6fdc8c; }
-		/* a second square around a confirmed pick */
-		.ring {
+		/* who picked the spot, one name a line in the team's color (set from
+		   Lua). Allies' picks for a player, every team's for a spectator. */
+		.names {
+			margin-top: 4dp;
+		}
+		.who {
+			font-size: 13dp;
+			line-height: 17dp;
+			white-space: nowrap;
+			overflow: hidden;
+		}
+		.stem {
 			position: absolute;
-			left: -12dp;
-			top: -12dp;
-			width: 72dp;
-			height: 72dp;
+			left: -1dp;
+			top: -20dp;
+			width: 2dp;
+			height: 14dp;
+			background-color: #35434f;
+		}
+		.pin {
+			position: absolute;
+			left: -6dp;
+			top: -6dp;
+			width: 12dp;
+			height: 12dp;
 			box-sizing: border-box;
-			border: 3dp rgba(111, 220, 140, 150);
-		}
-		/* how many allied teams share the spot, when more than one */
-		.count {
-			position: absolute;
-			right: -10dp;
-			top: -10dp;
-			padding: 0dp 4dp;
-			font-size: 12dp;
-			line-height: 15dp;
-			color: #f2d64b;
 			background-color: #0b0e12;
-			border: 1dp #35434f;
+			border: 2dp #35434f;
 		}
 
-		/* who picked the spot, one name a line in the team's color, under the
-		   marker. Allies' picks for a player, every team's for a spectator.
-		   (left: centers the 240dp box under the marker's 48dp padding box) */
-		.names {
-			position: absolute;
-			left: -96dp;
-			top: 56dp;
-			width: 240dp;
-			text-align: center;
-			font-size: 13dp;
-			line-height: 16dp;
-			white-space: nowrap;
-			font-effect: shadow(1dp 1dp #000000);
-			pointer-events: none;
-		}
+		/* states: one colour per state for brackets, rule, status, stem and pin */
+		.spot.free .status { color: #6fdc8c; }
+		.spot.free .pin { border-color: #6fdc8c; }
+
+		.spot.mate .bracket { border-color: #8593a1; }
+		.spot.mate .status { color: #c2ccd6; }
+		.spot.mate .pin { border-color: #8593a1; }
+
+		.spot.mine .bracket { border-color: #5fd0e8; }
+		.spot.mine .rule, .spot.mine .stem { background-color: #5fd0e8; }
+		.spot.mine .status { color: #5fd0e8; }
+		.spot.mine .pin { border-color: #5fd0e8; }
+
+		.spot.done .card { border-color: #2c5a3b; }
+		.spot.done .bracket { border-color: #6fdc8c; }
+		.spot.done .rule, .spot.done .stem { background-color: #6fdc8c; }
+		.spot.done .status { color: #6fdc8c; }
+		.spot.done .pin { border-color: #6fdc8c; background-color: #6fdc8c; }
+
+		.spot.foe { opacity: 0.6; }
+		.spot.foe .bracket { border-color: #ff5a4f; }
+		.spot.foe .status { color: #ff5a4f; }
+		.spot.foe .pin { border-color: #ff5a4f; }
+
+		/* under the mouse and clickable: ember, as the HUD's other hovers */
+		.spot.hot .card { background-color: rgba(26, 34, 43, 240); border-color: #ff9b21; }
+		.spot.hot .bracket { border-color: #ffb04d; }
+		.spot.hot .rule, .spot.hot .stem { background-color: #ff9b21; }
+		.spot.hot .status { color: #ff9b21; }
+		.spot.hot .pin { border-color: #ff9b21; background-color: #ff9b21; }
 
 		/* ---- the panel at the bottom -----------------------------------------
 		   Its position is set from Lua (hud.PlacePanel); its size here must
