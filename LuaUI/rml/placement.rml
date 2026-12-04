@@ -65,6 +65,22 @@
 			border: 1dp #35434f;
 		}
 
+		/* who picked the spot, one name a line in the team's color, under the
+		   marker. Allies' picks for a player, every team's for a spectator.
+		   (left: centers the 240dp box under the marker's 48dp padding box) */
+		.names {
+			position: absolute;
+			left: -96dp;
+			top: 56dp;
+			width: 240dp;
+			text-align: center;
+			font-size: 13dp;
+			line-height: 16dp;
+			white-space: nowrap;
+			font-effect: shadow(1dp 1dp #000000);
+			pointer-events: none;
+		}
+
 		/* ---- the panel at the bottom -----------------------------------------
 		   Its position is set from Lua (hud.PlacePanel); its size here must
 		   match PANEL_WIDTH and PANEL_HEIGHT in gui_bastion_placement.lua. */

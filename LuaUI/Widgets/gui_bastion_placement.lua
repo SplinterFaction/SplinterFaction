@@ -163,6 +163,7 @@ local spotCount = 0
 
 local claimCount   = {}   -- i -> number of allied teams claiming spot i (0/nil = none visible)
 local claimMine    = {}   -- i -> true if my own team claims spot i
+local spotNames    = {}   -- i -> RML of the names of the teams that picked spot i (nil = none visible)
 local hoveredSpot  = nil  -- index or nil; under the mouse over the ground or on the minimap
 local markerHover  = nil  -- index of the ground marker under the mouse (told by RmlUi)
 local lastHoveredSpot = nil
@@ -232,6 +233,48 @@ local function UpdateClaimCache()
 			end
 		end
 		shareMode = (free == 0)
+	end
+end
+
+-- The name shown for a team: its leader's, or the AI's for an AI team.
+local function TeamName(teamID)
+	local _, leader, _, isAI = Spring.GetTeamInfo(teamID, false)
+	if isAI then
+		local _, aiName, _, shortName = Spring.GetAIInfo(teamID)
+		return aiName or shortName or "AI"
+	end
+	if leader and leader >= 0 then
+		return (Spring.GetPlayerInfo(leader, false))
+	end
+	return nil
+end
+
+-- Who picked each spot, as RML ready for the marker: one name a line in the
+-- team's color. A player sees allies' picks only (the claim params are
+-- allied-only, so enemy picks could not be read anyway); a spectator sees
+-- every team's.
+local function UpdateSpotNames()
+	spotNames = {}
+	local teams = isSpectator and Spring.GetTeamList() or Spring.GetTeamList(myAllyTeamID) or {}
+	local gaia = Spring.GetGaiaTeamID()
+	local lines = {}
+	for _, tID in ipairs(teams) do
+		if tID ~= gaia then
+			local claimed = spGetTeamRulesParam(tID, "claimedSpot")
+			if claimed and claimed ~= -1 then
+				local name = TeamName(tID)
+				if name then
+					local si = math.floor(claimed)
+					local r, g, b = Spring.GetTeamColor(tID)
+					lines[si] = lines[si] or {}
+					lines[si][#lines[si] + 1] = string.format('<div style="color: %s;">%s</div>',
+						hud.ReadableColor(r, g, b), hud.Escape(name))
+				end
+			end
+		end
+	end
+	for si, list in pairs(lines) do
+		spotNames[si] = table.concat(list)
 	end
 end
 
@@ -412,8 +455,8 @@ local function SpotsRML()
 	for i = 1, spotCount do
 		if spots[i] then
 			parts[#parts + 1] = string.format(
-				'<div id="s%d" class="spot hidden" data-spot="%d">%d<div id="s%d-ring" class="ring hidden"/><div id="s%d-n" class="count hidden"/></div>',
-				i, i, i, i, i)
+				'<div id="s%d" class="spot hidden" data-spot="%d">%d<div id="s%d-ring" class="ring hidden"/><div id="s%d-n" class="count hidden"/><div id="s%d-names" class="names hidden"/></div>',
+				i, i, i, i, i, i)
 		end
 	end
 	return table.concat(parts)
@@ -442,6 +485,11 @@ local function RefreshSpots()
 			view.SetClass(id .. "-n", "hidden", count < 2)
 			if count >= 2 then
 				view.SetText(id .. "-n", "x" .. count)
+			end
+			local names = spotNames[i]
+			view.SetClass(id .. "-names", "hidden", names == nil)
+			if names then
+				view.SetText(id .. "-names", names)
 			end
 		end
 	end
@@ -642,6 +690,7 @@ function widget:Update()
 	-- the server acknowledges our selection; allies' claims change too
 	UpdateServerState()
 	UpdateClaimCache()
+	UpdateSpotNames()
 
 	-- The spot under the mouse: a marker over the ground (RmlUi says which),
 	-- or else one on the minimap. Either lights up both.
