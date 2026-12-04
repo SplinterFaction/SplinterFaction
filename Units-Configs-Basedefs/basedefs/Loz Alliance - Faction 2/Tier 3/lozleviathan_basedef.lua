@@ -193,8 +193,6 @@ weaponDefs                 = {
 		collideFeature           = false,
 		craterBoost              = 0,
 		craterMult               = 0,
-		burst                    = 20,
-		burstrate                = 0.01,
 		beamTTL					 = 1,
 		duration                 = 1,
 		explosionGenerator       = "custom:genericshellexplosion-electric-small",
@@ -221,14 +219,14 @@ weaponDefs                 = {
 		turret                   = true,
 		weaponVelocity           = 400,
 		customparams             = {
-			weaponguide = [[Twin forward-firing electrical strike cannons that fire sustained bursts of chained lightning at surface targets. Together they provide formidable direct-fire capability at the Leviathan's considerable engagement range.]],
+			weaponguide = [[Twin forward-firing electrical strike cannons that each fire a devastating bolt of chained lightning at surface targets. Together they provide formidable direct-fire capability at the Leviathan's considerable engagement range.]],
 			expl_light_color	= green, -- As a string, RGB
 			expl_light_radius	= largeExplosion, -- In Elmos
 			expl_light_life		= smallExplosionTTL, -- In frames I.E. 30 frames = 1 second
 			expl_light_opacity  = 0.25, -- Use this sparingly
 		},
 		damage                   = {
-			default              = 260,
+			default              = 5200,
 		},
 	},
 }

@@ -407,6 +407,25 @@ function WeaponDef_Post(name, wDef)
 		wDef.name = wDef.weapontype .. [[ <-- Weapontype - Damage --> ]] .. wDef.damage.default
 	end
 
+	--------------------------------------------------------------------------------
+	----- Lightning bolts are drawn by LuaUI (gfx_lightning_gl4.lua)
+	--------------------------------------------------------------------------------
+	-- The engine builds the bolt quads as (displacement +/- thickness), so a
+	-- thickness of 0 collapses them to nothing while the minimap line, the
+	-- impact CEG and all gameplay stay untouched. The authored thickness is
+	-- kept in customparams.bolt_width for the widget; rgbColor stays the bolt
+	-- tint. Optional per-weapon customparams (all read by the widget):
+	--   bolt_color = "r g b", bolt_width, bolt_life (frames), bolt_strikes,
+	--   bolt_jitter, bolt_forks, bolt_chain (hops), bolt_chain_range (elmos)
+	-- Set customparams.bolt_engine = true to keep the engine bolt for a weapon.
+	if wDef.weapontype == "LightningCannon" then
+		wDef.customparams = wDef.customparams or {}
+		if not wDef.customparams.bolt_engine and wDef.customparams.bolt_width == nil then
+			wDef.customparams.bolt_width = tonumber(wDef.thickness) or 2
+			wDef.thickness = 0
+		end
+	end
+
 	-- True will prevent a unit's own weapon from hurting itself
 	if wDef.noselfdamage == nil then
 		wDef.noselfdamage = true

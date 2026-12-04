@@ -156,8 +156,6 @@ weaponDefs                 = {
 		canattackground          = false,
 		craterBoost              = 0,
 		craterMult               = 0,
-		burst                    = 10,
-		burstrate                = 0.01,
 		beamTTL					 = 1,
 		duration                 = 1,
 		explosionGenerator       = "custom:genericshellexplosion-electric-small",
@@ -184,14 +182,14 @@ weaponDefs                 = {
 		turret                   = true,
 		weaponVelocity           = 400,
 		customparams             = {
-			weaponguide = [[An electrical strike cannon that arcs bursts of lightning at nearby aircraft. The rapid multi-arc burst makes it difficult for aircraft to pass through without absorbing significant accumulated damage.]],
+			weaponguide = [[An electrical strike cannon that lashes nearby aircraft with bolts of lightning. Each strike lands its full charge at once, making it costly for aircraft to linger overhead.]],
 			expl_light_color	= blue, -- As a string, RGB
 			expl_light_radius	= mediumExplosion, -- In Elmos
 			expl_light_life		= smallExplosionTTL, -- In frames I.E. 30 frames = 1 second
 			expl_light_opacity  = 0.25, -- Use this sparingly
 		},
 		damage                   = {
-			default              = 12.5,
+			default              = 125,
 		},
 	},
 }

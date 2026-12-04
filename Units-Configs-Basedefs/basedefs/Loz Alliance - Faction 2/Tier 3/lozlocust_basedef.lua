@@ -237,8 +237,6 @@ weaponDefs                 = {
 		collideFeature           = false,
 		craterBoost              = 0,
 		craterMult               = 0,
-		burst                    = 20,
-		burstrate                = 0.01,
 		beamTTL					 = 1,
 		duration                 = 1,
 		explosionGenerator       = "custom:genericshellexplosion-electric-small",
@@ -272,7 +270,7 @@ weaponDefs                 = {
 			expl_light_opacity  = 0.25, -- Use this sparingly
 		},
 		damage                   = {
-			default              = 2.5,
+			default              = 50,
 		},
 	},
 }

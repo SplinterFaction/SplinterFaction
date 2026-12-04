@@ -218,8 +218,6 @@ weaponDefs                 = {
 		collideFeature           = false,
 		craterBoost              = 0,
 		craterMult               = 0,
-		burst                    = 10,
-		burstrate                = 0.01,
 		beamTTL					 = 1,
 		duration                 = 1,
 		explosionGenerator       = "custom:genericshellexplosion-electric-small",
@@ -246,14 +244,14 @@ weaponDefs                 = {
 		turret                   = true,
 		weaponVelocity           = 400,
 		customparams             = {
-			weaponguide = [[An electrical strike cannon with dual coverage — capable of engaging both aircraft and surface targets. The sustained arc damage makes it difficult for aircraft to approach and provides supplemental ground fire support.]],
+			weaponguide = [[An electrical strike cannon with dual coverage, capable of engaging both aircraft and surface targets. The arcing bolts make it difficult for aircraft to approach and provide supplemental ground fire support.]],
 			expl_light_color	= blue, -- As a string, RGB
 			expl_light_radius	= mediumExplosion, -- In Elmos
 			expl_light_life		= smallExplosionTTL, -- In frames I.E. 30 frames = 1 second
 			expl_light_opacity  = 0.25, -- Use this sparingly
 		},
 		damage                   = {
-			default              = 2.5,
+			default              = 25,
 		},
 	},
 }

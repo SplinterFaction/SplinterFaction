@@ -114,8 +114,6 @@ weaponDefs                 = {
 		collideFeature           = false,
 		craterBoost              = 0,
 		craterMult               = 0,
-		burst                    = 10,
-		burstrate                = 0.01,
 		beamTTL					 = 1,
 		duration                 = 1,
 		explosionGenerator       = "custom:genericshellexplosion-electric-small",
@@ -142,14 +140,14 @@ weaponDefs                 = {
 		turret                   = true,
 		weaponVelocity           = 400,
 		customparams             = {
-			weaponguide = [[An electrical strike cannon capable of engaging both ground and air targets. Its long range and burst arc make it effective harassment fire against lightly armored threats approaching from any angle.]],
+			weaponguide = [[An electrical strike cannon capable of engaging both ground and air targets. Its long range and arcing bolt make it effective harassment fire against lightly armored threats approaching from any angle.]],
 			expl_light_color	= purple, -- As a string, RGB
 			expl_light_radius	= mediumExplosion, -- In Elmos
 			expl_light_life		= smallExplosionTTL, -- In frames I.E. 30 frames = 1 second
 			expl_light_opacity  = 0.25, -- Use this sparingly
 		},
 		damage                   = {
-			default              = 30,
+			default              = 300,
 		},
 	},
 
