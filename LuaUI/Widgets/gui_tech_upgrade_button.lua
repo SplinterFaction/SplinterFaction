@@ -374,6 +374,12 @@ local function ScanUnit(unitID, unitDefID)
 		local id = d.id
 		if id and id >= CMD_MORPH_FIRST and id <= CMD_MORPH_LAST then
 			local inMorph = morphing[unitID] ~= nil
+			-- An upgrade a Coilbox mission forbids (unit_morph.lua says so in
+			-- the tooltip) has no button at all: there is nothing to work toward.
+			if d.disabled and not inMorph and d.tooltip
+					and string.find(d.tooltip, "Not available in this mission", 1, true) then
+				return nil
+			end
 			-- A unit that can still be upgraded always has its button. When
 			-- the upgrade is locked (tech level or another requirement, which
 			-- the gadget's tooltip spells out after "Requires:") the button

@@ -625,6 +625,22 @@ if (gadgetHandler:IsSyncedCode()) then
     return math.min (MaxMorphTimeBonus, bonus) -- max MaxMorphTimeBonus
   end
 
+  -- A Coilbox mission's build list (the scenario's restrictions.buildable, with
+  -- whatever unlock_unit has lifted since) covers upgrades too: a unit may not
+  -- be upgraded into something its team may not build. Outside a mission, and
+  -- for a team the mission says nothing about, nothing is forbidden.
+  -- gui_tech_upgrade_button.lua looks for MISSION_LOCK_TEXT in the tooltip.
+  local MISSION_LOCK_TEXT = "Not available in this mission"
+
+  local function MissionForbids(teamID, morphDef)
+    local mission = GG.CoilboxMission
+    local restrictions = mission and mission.restrictions
+    if not (restrictions and restrictions.allowsBuild and morphDef and morphDef.into) then
+      return false
+    end
+    return not restrictions.allowsBuild(morphDef.into, teamID)
+  end
+
   local function GetMorphTooltip(unitID, unitDefID, teamID, morphDef, teamTech, unitXP, unitRank, unreachedTechs, rpShort)
     local ud = UnitDefs[morphDef.into]
     local tt = ''
@@ -695,6 +711,9 @@ if (gadgetHandler:IsSyncedCode()) then
     if rpShort then
       tt = tt .. RedStr .. '\nNot enough research points (needs ' .. morphDef.research .. ')'
     end
+    if MissionForbids(teamID, morphDef) then
+      tt = tt .. RedStr .. '\n' .. MISSION_LOCK_TEXT
+    end
     return tt
   end
 
@@ -735,6 +754,7 @@ if (gadgetHandler:IsSyncedCode()) then
 
     local reqLocked = (morphDef.tech > teamTech) or (morphDef.rank > unitRank)
             or (morphDef.xp > unitXP) or (#unreachedTechs > 0)
+            or MissionForbids(teamID, morphDef)
     local rpShort = IsResearchShort(teamID, morphDef)
     local disabled = reqLocked or rpShort
 
@@ -820,6 +840,43 @@ if (gadgetHandler:IsSyncedCode()) then
     end
   end
 
+  -- Called once a second in a Coilbox mission: re-applies a mission team's
+  -- upgrade buttons when what the mission forbids has changed (unlock_unit), and
+  -- once at the start, for units made before the runtime published its list.
+  local missionLockState = {}   -- [teamID] = { [into defID] = forbidden } as last applied
+
+  local function RefreshMissionLocks()
+    local mission = GG.CoilboxMission
+    if not (mission and mission.restrictions and mission.restrictions.allowsBuild) then
+      return
+    end
+    for _, team in ipairs(mission.teams or {}) do
+      local teamID = team.team
+      if teamID then
+        local states = missionLockState[teamID]
+        if not states then
+          states = {}
+          missionLockState[teamID] = states
+        end
+        local changed = false
+        for _, morphDefSet in pairs(morphDefs) do
+          for _, morphDef in pairs(morphDefSet) do
+            if type(morphDef) == "table" and morphDef.into then
+              local forbidden = MissionForbids(teamID, morphDef)
+              if states[morphDef.into] ~= forbidden then
+                states[morphDef.into] = forbidden
+                changed = true
+              end
+            end
+          end
+        end
+        if changed then
+          UpdateMorphReqs(teamID)
+        end
+      end
+    end
+  end
+
   local function AddMorphButtons(unitID, unitDefID, teamID, morphDef, teamTech)
     local unitXP   = spGetUnitExperience(unitID)
     local unitRank = GetUnitRank(unitID)
@@ -837,6 +894,7 @@ if (gadgetHandler:IsSyncedCode()) then
     -- Sets initial state of command buttons to be added to the unit
     morphCmdDesc.disabled = morphDef.tech > teamTech or morphDef.rank > unitRank
             or morphDef.xp > unitXP or not teamHasTechs
+            or MissionForbids(teamID, morphDef)
     morphStopCmdDesc.disabled = true
     morphQueueCmdDesc.disabled = morphCmdDesc.disabled
     morphQueueCmdDesc.tooltip = "Queue "..morphCmdDesc.tooltip
@@ -980,6 +1038,10 @@ if (gadgetHandler:IsSyncedCode()) then
 
     -- do not allow morph for unfinished units
     if not isDone(unitID) or not morphDef then
+      return true end
+
+    -- nor into something a Coilbox mission forbids this team
+    if MissionForbids(teamID, morphDef) then
       return true end
 
     -- Research point gate: pay the full RP cost up front. If the ledger is present
@@ -1782,6 +1844,10 @@ if (gadgetHandler:IsSyncedCode()) then
       RefreshResearchGates()
     end
 
+    if n % 30 == 11 and GG.CoilboxMission then
+      RefreshMissionLocks()
+    end
+
     if n % 30 == 0 and next(rpWaiting) then
       local waiting = {}
       for teamID in pairs(rpWaiting) do
@@ -1855,6 +1921,7 @@ if (gadgetHandler:IsSyncedCode()) then
             and morphDef.rank <= GetUnitRank(unitID)
             and morphDef.xp <= spGetUnitExperience(unitID)
             and TechReqCheck(teamID, morphDef.require)
+            and not MissionForbids(teamID, morphDef)
     then
       return true end
     return false

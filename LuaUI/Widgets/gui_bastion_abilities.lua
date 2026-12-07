@@ -479,10 +479,23 @@ local function RefreshTip()
 	view.SetClass("tip", "hidden", false)
 end
 
+-- A Coilbox mission switches the whole panel off with a mission var named
+-- "noabilities": any value but 0 hides it, and a trigger that sets the var back
+-- to 0 brings it back. The runtime mirrors every var into a game rules param.
+local MISSION_OFF_PARAM = "coilbox_mission_var_noabilities"
+
+local function MissionOff()
+	return (tonumber(Spring.GetGameRulesParam(MISSION_OFF_PARAM)) or 0) ~= 0
+end
+
 local function Refresh()
-	view.SetClass("abilities", "hidden", isSpec)
-	if isSpec then
+	local off = isSpec or MissionOff()
+	view.SetClass("abilities", "hidden", off)
+	if off then
 		view.SetClass("tip", "hidden", true)
+		if targetingIndex then
+			targetingIndex = nil -- an ability being placed goes with the panel
+		end
 		return
 	end
 	FollowAnchor()
