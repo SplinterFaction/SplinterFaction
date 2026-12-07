@@ -313,9 +313,10 @@ end
 function updatePosition(force)
 	prevPos = parentPos
 	if (WG['advplayerlist_api'] ~= nil) then
-		if WG['displayinfo'] ~= nil then
+		-- (a widget may publish WG.displayinfo or WG.music without a GetPosition)
+		if WG['displayinfo'] ~= nil and WG['displayinfo'].GetPosition then
 			parentPos = WG['displayinfo'].GetPosition()		-- returns {top,left,bottom,right,widgetScale}
-		elseif WG['music'] ~= nil then
+		elseif WG['music'] ~= nil and WG['music'].GetPosition then
 			parentPos = WG['music'].GetPosition()		-- returns {top,left,bottom,right,widgetScale}
 		else
 			parentPos = WG['advplayerlist_api'].GetPosition()		-- returns {top,left,bottom,right,widgetScale}

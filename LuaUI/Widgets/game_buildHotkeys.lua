@@ -39,7 +39,9 @@ local function GetCommands()
 			if (
 					(not hiddencmds[cmd.id]) and
 							(cmd.action ~= nil) and
-							(not widgetHandler.commands[index].hidden) and
+							-- (widgetHandler.commands can lag a frame behind the
+							-- active command list, e.g. when a build menu changes)
+							(widgetHandler.commands[index] and not widgetHandler.commands[index].hidden) and
 							(cmd.type ~= 21) and
 							(cmd.type ~= 18) and
 							(cmd.type ~= 17)
