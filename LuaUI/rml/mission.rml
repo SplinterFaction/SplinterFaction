@@ -1,0 +1,171 @@
+<rml>
+<head>
+	<title>SplinterFaction mission panels</title>
+	<link type="text/rcss" href="theme.rcss"/>
+	<style>
+		/* The three panels of a Coilbox mission: objectives, dialogue and the
+		   debrief. Positions are set from Lua (hud.PlacePanel). The widths
+		   here must match the ones in gui_bastion_mission.lua; the heights
+		   follow the text, and the widget reads them back once RmlUi has
+		   laid a panel out. */
+
+		/* ---- objectives: top right, under the menu button ---- */
+		#objectives {
+			position: absolute;
+			left: 0px;
+			top: 0px;
+			width: 300dp;
+			box-sizing: border-box;
+			padding: 9dp 12dp 6dp 12dp;
+		}
+		#obj-head {
+			height: 22dp;
+			font-size: 13dp;
+		}
+		.obj-section {
+			margin-top: 4dp;
+			margin-bottom: 4dp;
+		}
+		.obj {
+			display: flex;
+			flex-direction: row;
+			align-items: flex-start;
+			margin-bottom: 5dp;
+			font-size: 14dp;
+			line-height: 18dp;
+			color: #f0f4f8;
+		}
+		/* an open box while the objective stands, filled once it is decided */
+		.mark {
+			width: 9dp;
+			height: 9dp;
+			margin-top: 5dp;
+			margin-right: 9dp;
+			box-sizing: border-box;
+			border: 1dp #8593a1;
+		}
+		.obj-text {
+			flex: 1;
+		}
+		.obj.complete { color: #6fdc8c; }
+		.obj.complete .mark { background-color: #6fdc8c; border-color: #6fdc8c; }
+		.obj.failed { color: #ff5a4f; }
+		.obj.failed .mark { background-color: #ff5a4f; border-color: #ff5a4f; }
+
+		/* ---- dialogue: one radio message, above the chat box ---- */
+		#dialogue {
+			position: absolute;
+			left: 0px;
+			top: 0px;
+			width: 720dp;
+			box-sizing: border-box;
+			padding: 12dp 14dp 12dp 14dp;
+		}
+		/* a line that waits to be clicked away takes the mouse; any other
+		   line lets clicks through to the game */
+		#dialogue.held {
+			pointer-events: auto;
+			border-color: #c9761a;
+		}
+		#dlg-row {
+			display: flex;
+			flex-direction: row;
+			align-items: flex-start;
+		}
+		#dlg-portrait {
+			width: 96dp;
+			height: 96dp;
+			margin-right: 14dp;
+			box-sizing: border-box;
+			border: 1dp #35434f;
+			background-color: #131920;
+		}
+		#dlg-portrait img {
+			display: block;
+			width: 94dp;
+			height: 94dp;
+		}
+		#dlg-body {
+			flex: 1;
+		}
+		#dlg-speaker {
+			font-size: 14dp;
+			color: #ff9b21;
+			margin-bottom: 4dp;
+		}
+		#dlg-text {
+			font-size: 15dp;
+			line-height: 20dp;
+			color: #f0f4f8;
+		}
+		#dlg-hint {
+			margin-top: 8dp;
+			text-align: right;
+			color: #ff9b21;
+		}
+
+		/* ---- debrief: how the mission ended ---- */
+		#debrief {
+			position: absolute;
+			left: 0px;
+			top: 0px;
+			width: 560dp;
+			box-sizing: border-box;
+			padding: 14dp 18dp 12dp 18dp;
+			pointer-events: auto;
+		}
+		#deb-head {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			padding-bottom: 10dp;
+		}
+		#deb-outcome {
+			flex: 1;
+			font-family: Saira SemiCondensed;
+			font-weight: bold;
+			font-size: 26dp;
+			letter-spacing: 2dp;
+			text-transform: uppercase;
+			color: #f0f4f8;
+		}
+		#deb-outcome.victory { color: #6fdc8c; }
+		#deb-outcome.defeat { color: #ff5a4f; }
+		#deb-list {
+			margin-top: 12dp;
+		}
+	</style>
+</head>
+<body>
+	<div id="objectives" class="panel hidden">
+		<div class="bracket tl"/>
+		<div class="bracket br"/>
+		<div id="obj-head" class="title"/>
+		<div id="obj-list"/>
+	</div>
+
+	<div id="dialogue" class="panel hidden">
+		<div class="bracket tl"/>
+		<div class="bracket br"/>
+		<div id="dlg-row">
+			<div id="dlg-portrait" class="hidden"/>
+			<div id="dlg-body">
+				<div id="dlg-speaker" class="title"/>
+				<div id="dlg-text"/>
+				<div id="dlg-hint" class="label hidden"/>
+			</div>
+		</div>
+	</div>
+
+	<div id="debrief" class="panel hidden">
+		<div class="bracket tl"/>
+		<div class="bracket br"/>
+		<div id="deb-head">
+			<div id="deb-outcome"/>
+			<div id="deb-close" class="close">X</div>
+		</div>
+		<div class="accent-line"/>
+		<div id="deb-list"/>
+	</div>
+</body>
+</rml>
