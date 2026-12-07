@@ -249,7 +249,7 @@ if gadgetHandler:IsSyncedCode() then
 			for _, name in ipairs({ "PlayerRemoved", "PlayerChanged", "TeamChanged", "TeamDied",
 			                        "UnitCreated", "UnitGiven", "UnitDestroyed", "UnitTaken",
 			                        "RecvLuaMsg" }) do
-				gadgetHandler:RemoveGadgetCallIn(name, self)
+				gadgetHandler:RemoveCallIn(name)
 			end
 			return
 		end
