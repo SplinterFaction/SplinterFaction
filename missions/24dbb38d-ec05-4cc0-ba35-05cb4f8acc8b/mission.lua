@@ -2,7 +2,7 @@
 -- Do not edit: change the scenario and compile again.
 return {
   schemaVersion = 1,
-  runtimeVersion = 1,
+  runtimeVersion = 21,
   id = "24dbb38d-ec05-4cc0-ba35-05cb4f8acc8b",
   name = "Mission 1: Forward Base",
   description = "Briefing, Marshal Vaul:\nWelcome to Nu-Gua, Commander. I asked for you by name.\nThe Loz have dug a forward base into this valley, shields up, waiting for us to tire. We do not tire. Their armour is slow and their damage does not heal. Ours does. Keep moving, strike, fall back, strike again.\nRemember why we are here. The Celestial Maiden came in peace and was burned out of the sky. Every traitor on this world chose the side that fired.\n• Objective: destroy the Loz base.\n• Lose: the Commander is destroyed.",
@@ -85,34 +85,6 @@ return {
       facing = 0,
     },
     {
-      id = "fc9baa79-210f-453f-adc6-fb2f2abe3964",
-      unitDef = "fedimmolator",
-      team = "pc0346cf6",
-      pos = { x = 1657, z = 371 },
-      facing = 0,
-    },
-    {
-      id = "b726c8fe-987a-4350-99d3-fd6ad0e66322",
-      unitDef = "fedimmolator",
-      team = "pc0346cf6",
-      pos = { x = 1875, z = 478 },
-      facing = 0,
-    },
-    {
-      id = "3cb701bd-fed9-4cee-b5da-7d2980c99e1b",
-      unitDef = "fedimmolator",
-      team = "pc0346cf6",
-      pos = { x = 2130, z = 566 },
-      facing = 0,
-    },
-    {
-      id = "593bc907-65a0-450d-887f-12ca6c6e5d32",
-      unitDef = "fedimmolator",
-      team = "pc0346cf6",
-      pos = { x = 2264, z = 330 },
-      facing = 0,
-    },
-    {
       id = "319f36c0-c02a-447d-9965-3e4d3928c842",
       unitDef = "lozjericho",
       team = "pc0346cf6",
@@ -145,6 +117,34 @@ return {
       unitDef = "mediumsupplydepot",
       team = "pc0346cf6",
       pos = { x = 2228, z = 121 },
+      facing = 0,
+    },
+    {
+      id = "cb4f925b-b74c-4c98-bb70-f0b48b7a27a1",
+      unitDef = "lozinferno",
+      team = "pc0346cf6",
+      pos = { x = 1659, z = 327 },
+      facing = 0,
+    },
+    {
+      id = "46a020d0-bdb7-432b-bdf4-9a7ad61ae9b4",
+      unitDef = "lozinferno",
+      team = "pc0346cf6",
+      pos = { x = 1858, z = 509 },
+      facing = 0,
+    },
+    {
+      id = "3462bab3-cb17-48df-820b-936f05e0a693",
+      unitDef = "lozinferno",
+      team = "pc0346cf6",
+      pos = { x = 2144, z = 577 },
+      facing = 0,
+    },
+    {
+      id = "f9260fea-b8c0-4629-91a1-bd8d40bceed4",
+      unitDef = "lozinferno",
+      team = "pc0346cf6",
+      pos = { x = 2266, z = 353 },
       facing = 0,
     },
   },
@@ -286,14 +286,15 @@ return {
       },
     },
   },
-  vars = {},
+  vars = { noabilities = 1 },
+  persistentVars = { "noabilities" },
   triggers = {
     {
       id = "trigger-1",
       enabled = true,
-      ["repeat"] = true,
+      ["repeat"] = false,
       conditions = {
-        op = "all",
+        op = "any",
         conditions = {
           {
             type = "time_elapsed",
@@ -312,6 +313,18 @@ return {
         },
         {
           type = "spawn_group",
+          params = { group = "5caeecaa-63af-4e38-b724-f67d5ce53b6f" },
+        },
+        {
+          type = "wake_group",
+          params = { group = "3c844f27-d852-46e3-b3db-cbd3e9d2d801" },
+        },
+        {
+          type = "wake_group",
+          params = { group = "7b031951-8be7-4cc8-8788-a139ce5c5712" },
+        },
+        {
+          type = "wake_group",
           params = { group = "5caeecaa-63af-4e38-b724-f67d5ce53b6f" },
         },
       },
@@ -376,6 +389,21 @@ return {
         },
       },
     },
+    {
+      id = "trigger-4",
+      enabled = true,
+      ["repeat"] = false,
+      conditions = {
+        op = "all",
+        conditions = {},
+      },
+      actions = {
+        {
+          type = "dialogue",
+          params = { hold = true, line = "line-1" },
+        },
+      },
+    },
   },
   objectives = {
     {
@@ -385,5 +413,13 @@ return {
       hidden = false,
     },
   },
-  dialogue = {},
+  dialogue = {
+    {
+      id = "line-1",
+      speaker = "Marshal Vaul",
+      text = "Commander. I am Marshal Vaul. I command every Federation soldier on Nu-Gua, and as of this morning that includes you.\n\nI have held this front longer than some of your crews have been alive. I was a junior officer at Kala Command the day the Celestial Maiden went silent. I have been fighting that day ever since.\nWelcome to Nu-Gua. I asked for you by name. I have read your record, and I need officers who finish what they start.\n\nYou know the history, but you will hear it from me once. The Maiden came to this world in peace. The Xenos burned her out of the sky without a word. We answered, as any people would. And when the answer was nearly complete, Rohini and Mot turned their guns on their own kin to protect the ones who fired first. They call themselves the Loz Alliance. I call them what they are.\n\nThey are still here. They hold half this world behind their shields, and they believe that if they sit long enough, we will tire and go home.\n\nWe do not tire.\n\nThere is a Loz forward base in the valley ahead of you. Learn how they fight, because you will see it again. Their armour is heavy and slow. Their shields recover. What lies under the shields does not. Every wound you put in a Loz hull stays there. Ours close on their own.\nSo do not trade blows with them. Keep moving. Break a shield, hurt what is under it, and pull back before they can answer. Then do it again.\n\nTake the valley, Commander. Show me I asked for the right name.",
+      portrait = "0b35f869-91a4-4ca4-8e5b-16f2c7124614.png",
+      audio = "24e10851-ddb5-42e1-bdbe-510f959bee9f.mp3",
+    },
+  },
 }

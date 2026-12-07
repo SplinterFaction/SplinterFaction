@@ -1,0 +1,32 @@
+Prompt for Vaul
+
+Realistic portrait of an aging reptilian alien military officer, head and shoulders, facing the viewer with a slight three-quarter turn. Fine overlapping scales in muted grey-green, paler and worn smooth along the jaw and brow, an old healed scar crossing one cheek. Heavy brow ridge, narrow amber eyes with vertical pupils, calm and appraising expression, the hint of a patient smile. No hair. Dark high-collared uniform in deep blue-grey with restrained silver rank insignia at the collar, no medals. Dim command bunker behind, out of focus, with cool blue light from display screens on one side of the face and a faint warm light on the other. Cinematic lighting, shallow depth of field, photorealistic skin and scale detail, serious science fiction tone, square format.
+
+
+
+Prompt for Warden Kesh
+
+Realistic portrait of a reptilian alien field commander in middle age, head and shoulders, facing the viewer with a slight three-quarter turn. Coarse overlapping scales in dark slate and rust-brown, chipped along one brow ridge, a burn mark healed across the side of the neck. Broad jaw, deep-set pale green eyes with vertical pupils, guarded and unsmiling expression, sizing the viewer up. No hair. Heavy plain armour collar in dull bronze and charcoal, scuffed and field-repaired, a single simple unit mark on the shoulder, no decoration. Dim field command post behind, out of focus, with warm amber light from a shield emitter on one side of the face and faint cool light on the other. Cinematic lighting, shallow depth of field, photorealistic skin and scale detail, serious science fiction tone, square format.
+
+
+Prompt for Captain Ashe
+
+Realistic portrait of a reptilian alien starship captain in late middle age, head and shoulders, facing the viewer with a slight three-quarter turn. Fine overlapping scales in soft sand and olive tones, lighter around the eyes, well kept. Narrow face, large dark gold eyes with vertical pupils, thoughtful and attentive expression, slightly tired, kind. No hair. Clean older-style ship uniform in cream and dark teal with a high soft collar and a small ship crest at the chest, no armour. Quiet starship bridge behind, out of focus, with warm golden light from a console on one side of the face and the faint blue-green glow of a planet on the other. Cinematic lighting, shallow depth of field, photorealistic skin and scale detail, hopeful science fiction tone, square format.
+
+
+
+Exclusions for both: helmets, weapons, text, logos, human skin, cartoon or painted style, exaggerated monster features.
+
+How the three differ on purpose
++------------+----------------------+---------------------------+--------------------------+
+|            | Vaul                 | Kesh                      | Ashe                     |
++------------+----------------------+---------------------------+--------------------------+
+| Colours    | Blue-grey and silver | Bronze and charcoal       | Cream and teal           |
+| Light      | Cool, from screens   | Warm amber, from a shield | Golden, with planet glow |
+| Expression | Calm, appraising     | Guarded, unsmiling        | Thoughtful, kind         |
+| Dress      | Formal uniform       | Worn field armour         | Older ship uniform       |
++------------+----------------------+---------------------------+--------------------------+
+
+Vaul's cool light and Kesh's warm light also tell the player which side is speaking before a word is read, which helps in missions 7 to 10 when both appear in one briefing.
+
+Ashe is only ever heard in the log, so that portrait is optional. If you use it, a slightly degraded treatment, such as scan lines or a faded tint, would mark it as a recording of someone long dead.
