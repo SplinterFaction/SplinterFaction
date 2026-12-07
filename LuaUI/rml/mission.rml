@@ -9,7 +9,7 @@
 		   follow the text, and the widget reads them back once RmlUi has
 		   laid a panel out. */
 
-		/* ---- objectives: top right, under the menu button ---- */
+		/* ---- objectives: top right, under the achievements strip ---- */
 		#objectives {
 			position: absolute;
 			left: 0px;

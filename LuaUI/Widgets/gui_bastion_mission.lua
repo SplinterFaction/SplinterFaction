@@ -58,7 +58,9 @@ local DEBRIEF_WIDTH    = 560
 
 -- default places, in dp
 local EDGE_MARGIN     = 10  -- the menu button's own margin
-local MENU_CLEARANCE  = 50  -- objectives start under the menu button
+-- Objectives start under the achievements strip (gui_bastion_ranks.lua), which
+-- hangs under the menu button: margin 10 + button 30 + gap 8 + strip 160 + gap 8.
+local RANKS_CLEARANCE = 216
 local CHAT_BOTTOM     = 0.10 -- the chat box: this far up the screen...
 local CHAT_CLEARANCE  = 212 -- ...and this tall, with a gap; dialogue sits on it
 local DEBRIEF_CENTER  = 0.62 -- up the screen, clear of the end-of-game graph
@@ -166,7 +168,7 @@ local panels = {
 		id = "objectives", layout = "mission_objectives", label = "Mission Objectives",
 		width = OBJECTIVES_WIDTH,
 		origin = function(vsx, vsy, w, h, scale)
-			return vsx - w - EDGE_MARGIN * scale, vsy - MENU_CLEARANCE * scale - h
+			return vsx - w - EDGE_MARGIN * scale, vsy - RANKS_CLEARANCE * scale - h
 		end,
 	},
 	dialogue = {
