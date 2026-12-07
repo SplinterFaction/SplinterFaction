@@ -170,6 +170,26 @@ end
 local skipFaction   = IsTruthy(modOptions.skipfactionchooser)
 local skipPlacement = IsTruthy(modOptions.skipplacement)
 
+-- A Coilbox scenario: Coilbox writes the scenario id into the start script as
+-- the modoption "coilbox_mission".  The mission decides sides and positions,
+-- so both phases are skipped, as if the two modoptions above were set.
+local isMission = type(modOptions.coilbox_mission) == "string" and modOptions.coilbox_mission:match("%S") ~= nil
+if isMission then
+	skipFaction   = true
+	skipPlacement = true
+end
+
+-- Whether the mission places this team's opening units itself ("no commander"
+-- in the scenario), so the game must not spawn any.  GG.CoilboxMission is
+-- Coilbox's published contract; its runtime gadget (layer 1000) sets it in
+-- Initialize, after this gadget's, so it is read when the spawn happens.
+-- (Start resources are still set: the runtime overwrites the bank of every
+-- mission team itself, and the storage set here is what lets that bank fit.)
+local function MissionSuppressesStart(teamID)
+	local m = GG.CoilboxMission
+	return isMission and m and m.suppressesStart and m.suppressesStart(teamID) == true
+end
+
 local function IsTeamAI(teamID)
 	local players = Spring.GetPlayerList(teamID, true)
 	return not players or #players == 0
@@ -420,6 +440,12 @@ local function SpawnStartUnit(teamID, spawnX, spawnZ)
 			and ((x > Game.mapSizeX / 2) and "west" or "east")
 			or  ((z > Game.mapSizeZ / 2) and "north" or "south")
 
+	if MissionSuppressesStart(teamID) then
+		-- the scenario places this team's units; the faction is set above
+		Spring.Echo("[Game Spawn] TeamID " .. teamID .. ": start units placed by the Coilbox mission")
+		return
+	end
+
 	Spring.CreateUnit(newStartUnit, x, y, z, facing, teamID)
 end
 
@@ -508,7 +534,8 @@ function gadget:GameStart()
 			            "  AI teams=" .. (#allNonGaiaTeams - #humanTeams) ..
 			            "  usePlacement=" .. tostring(usePlacement) ..
 			            "  skipFaction=" .. tostring(skipFaction) ..
-			            "  skipPlacement=" .. tostring(skipPlacement))
+			            "  skipPlacement=" .. tostring(skipPlacement) ..
+			            (isMission and ("  Coilbox mission=" .. modOptions.coilbox_mission) or ""))
 
 	-- Edge case: all-AI game, advance faction immediately
 	if #humanTeams == 0 then

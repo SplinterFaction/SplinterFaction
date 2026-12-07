@@ -121,6 +121,15 @@ function gadget:Initialize()
 	-- disable gadget when deathmode is "killall" or "none", or scoremode isnt regular
 	if Spring.GetModOptions().deathmode ~= 'com' and Spring.GetModOptions().deathmode ~= 'own_com' and Spring.GetModOptions().deathmode ~= 'builders' then
 		gadgetHandler:RemoveGadget(self)
+		return
+	end
+
+	-- A Coilbox scenario ("coilbox_mission" modoption, written by Coilbox) ends
+	-- through its own victory and defeat triggers: losing a commander ends nothing.
+	local mission = Spring.GetModOptions().coilbox_mission
+	if type(mission) == "string" and mission:match("%S") then
+		gadgetHandler:RemoveGadget(self)
+		return
 	end
 
 	for _,allyTeamID in ipairs(Spring.GetAllyTeamList()) do

@@ -178,9 +178,79 @@ if gadgetHandler:IsSyncedCode() then
 	end
 
 
+	-- A Coilbox scenario (modoption "coilbox_mission", written by Coilbox) ends
+	-- only through its own victory and defeat triggers, which call
+	-- Spring.GameOver themselves.  So in a mission no team is killed for having
+	-- no units and no last-allyteam-standing victory is declared.  The one rule
+	-- left is that a side whose players have all resigned or left loses the
+	-- mission (through the runtime's GG.CoilboxMission.gameOver); if the runtime
+	-- offers no way to do that, the team is removed instead.
+	local missionID = Spring.GetModOptions().coilbox_mission
+	local isMission = type(missionID) == "string" and missionID:match("%S") ~= nil
+
+	-- Returns true when the runtime took care of the resigned team.
+	local function MissionResign(teamID)
+		local m = GG.CoilboxMission
+		local over = m and m.gameOver
+		if not (over and over.defeat and over.isOver) then
+			return false
+		end
+		if over.isOver() then
+			return true -- the mission has ended; nothing more to decide
+		end
+		local participant
+		for _, team in ipairs(m.teams or {}) do
+			if team.team == teamID then
+				participant = team.id
+				break
+			end
+		end
+		if not participant then
+			return false
+		end
+		-- an ally still playing keeps the side in the mission
+		local allyTeamID = select(6, GetTeamInfo(teamID, false))
+		for _, other in ipairs(GetTeamList(allyTeamID) or {}) do
+			if other ~= teamID and select(2, GetTeamInfo(other, false)) >= 0 and not select(3, GetTeamInfo(other, false)) then
+				return false
+			end
+		end
+		over.defeat(participant)
+		return true
+	end
+
+	-- every 30 frames: a team with no leader left (all its players resigned or
+	-- left) and not yet dead
+	local function MissionGameFrame(gf)
+		if gf % 30 ~= 1 then
+			return
+		end
+		for _, teamID in ipairs(GetTeamList()) do
+			if teamID ~= gaiaTeamID then
+				local _, leader, isDead = GetTeamInfo(teamID, false)
+				if leader < 0 and not isDead and not MissionResign(teamID) then
+					KillTeam(teamID)
+				end
+			end
+		end
+	end
+
+
 	function gadget:Initialize()
-		if Spring.GetModOptions().deathmode == 'neverend' then
+		if Spring.GetModOptions().deathmode == 'neverend' and not isMission then
 			gadgetHandler:RemoveGadget(self)
+			return
+		end
+
+		if isMission then
+			-- none of the normal bookkeeping: only GameFrame (the resign check)
+			-- and GameOver stay
+			Spring.Echo("[Game End] Coilbox mission " .. missionID .. ": the mission's own triggers end the game")
+			for _, name in ipairs({ "PlayerRemoved", "PlayerChanged", "TeamChanged", "TeamDied",
+			                        "UnitCreated", "UnitGiven", "UnitDestroyed", "UnitTaken",
+			                        "RecvLuaMsg" }) do
+				gadgetHandler:RemoveGadgetCallIn(name, self)
+			end
 			return
 		end
 
@@ -316,6 +386,10 @@ if gadgetHandler:IsSyncedCode() then
 	end
 
 	function gadget:GameFrame(gf)
+		if isMission then
+			MissionGameFrame(gf)
+			return
+		end
 		if gameoverFrame then
 			if gf == gameoverFrame then
 				GameOver(gameoverWinners)

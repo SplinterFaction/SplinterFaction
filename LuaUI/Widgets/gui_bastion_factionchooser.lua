@@ -173,9 +173,13 @@ local function Place()
 end
 
 function widget:Initialize()
-	-- "skipfactionchooser" modoption: the gadget uses the lobby's factions
-	local skip = (Spring.GetModOptions() or {}).skipfactionchooser
-	if skip == true or skip == 1 or skip == "1" or skip == "true" then
+	-- "skipfactionchooser" modoption: the gadget uses the lobby's factions.
+	-- A Coilbox scenario ("coilbox_mission" modoption) skips the choice too.
+	local modOptions = Spring.GetModOptions() or {}
+	local skip = modOptions.skipfactionchooser
+	local mission = modOptions.coilbox_mission
+	if skip == true or skip == 1 or skip == "1" or skip == "true"
+			or (type(mission) == "string" and mission:match("%S")) then
 		widgetHandler:RemoveWidget(self)
 		return
 	end
