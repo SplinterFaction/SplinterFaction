@@ -23,7 +23,8 @@ end
 -- When the game ends this gadget:
 --   * tells every unit to stop and hold fire,
 --   * pins every mobile unit where it is (aircraft included, so nothing lands
---     or circles),
+--     or circles), and tells its script that it has stopped moving, so walk
+--     cycles, tracks and the like wind down,
 --   * refuses every further order, build step, capture step and new unit.
 -- Shots already in the air still land, and animations and effects carry on,
 -- so the scene settles rather than snapping to a still picture.
@@ -33,6 +34,22 @@ local frozen = false
 
 local CMD_STOP       = CMD.STOP
 local CMD_FIRE_STATE = CMD.FIRE_STATE
+
+-- A pinned unit never comes to rest as far as the engine is concerned (its
+-- move type is swapped out from under the stop order), so the engine never
+-- calls the script's StopMoving and a walker would stride on the spot for
+-- good. The call is made here instead.
+local function StopMovingAnimation(unitID)
+	local env = Spring.UnitScript.GetScriptEnv(unitID)
+	if env then
+		local StopMoving = env.script and env.script.StopMoving
+		if StopMoving then
+			Spring.UnitScript.CallAsUnit(unitID, StopMoving)
+		end
+	elseif Spring.GetCOBScriptID(unitID, "StopMoving") then
+		Spring.CallCOBScript(unitID, "StopMoving", 0)
+	end
+end
 
 local function FreezeUnit(unitID)
 	Spring.GiveOrderToUnit(unitID, CMD_FIRE_STATE, {0}, 0)
@@ -46,6 +63,7 @@ local function FreezeUnit(unitID)
 		Spring.MoveCtrl.Enable(unitID)
 		Spring.MoveCtrl.SetVelocity(unitID, 0, 0, 0)
 		Spring.MoveCtrl.SetRotationVelocity(unitID, 0, 0, 0)
+		pcall(StopMovingAnimation, unitID) -- a broken unit script must not leave the rest unfrozen
 	end
 end
 
