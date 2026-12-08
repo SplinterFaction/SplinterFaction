@@ -3,7 +3,10 @@
 --
 --  Pause screen of the RmlUi HUD: while the game is paused the picture is
 --  washed out to grey and a "Game Paused" banner stands in the middle of the
---  screen. Both fade in and out.
+--  screen, with a button on it that unpauses. Both fade in and out.
+--
+--  The banner sits behind every other HUD document, so a dialog that is up
+--  while the game is paused (a mission briefing, the menu) is never covered.
 --
 --  The banner is RmlUi. The wash is a screen shader, drawn with gl in
 --  DrawScreenEffects (under the whole interface), as before.
@@ -34,7 +37,7 @@ local DOCUMENT_PATH = "LuaUI/rml/pause.rml"
 
 -- must match #pause in pause.rml
 local BANNER_WIDTH  = 360
-local BANNER_HEIGHT = 70
+local BANNER_HEIGHT = 116
 
 local LAYOUT_NAME = "pausebanner"
 
@@ -101,6 +104,8 @@ local function Refresh()
 	end
 	local shown = progress > 0 and not Spring.IsGUIHidden()
 	view.SetClass("pause", "hidden", not shown)
+	-- a spectator of a live game cannot unpause it
+	view.SetClass("pause-resume", "hidden", Spring.GetSpectatingState() and not Spring.IsReplay())
 	if shown then
 		view.SetStyle("pause", "opacity", string.format("%.2f", math.ceil(progress * FADE_STEPS) / FADE_STEPS))
 	end
@@ -109,6 +114,14 @@ end
 --------------------------------------------------------------------------------
 -- widget api
 --------------------------------------------------------------------------------
+
+-- Behind the other HUD documents. This widget loads last (its layer), which
+-- would otherwise leave its document on top of them.
+local function SendToBack()
+	if document then
+		pcall(function() document:PushToBack() end)
+	end
+end
 
 local function DefaultOrigin(sizeX, sizeY, w, h, scale)
 	return (sizeX - w) * 0.5, (sizeY - h) * 0.5
@@ -161,8 +174,11 @@ function widget:Initialize()
 
 	hud.RegisterPanel(LAYOUT_NAME, "Pause Banner", Place, function() return progress > 0 end)
 	Place()
+	hud.OnClick(view, "pause-resume", function()
+		Spring.SendCommands("pause 0")
+	end)
 	hud.ShowPassive(document)
-	pcall(function() document:PullToFront() end)
+	SendToBack()
 	Refresh()
 end
 
@@ -207,8 +223,8 @@ function widget:Update(dt)
 	local _, _, isPaused = Spring.GetGameSpeed()
 	local wasPaused = paused
 	paused = (not gameover and isPaused) and true or false
-	if paused and not wasPaused and document then
-		pcall(function() document:PullToFront() end)
+	if paused and not wasPaused then
+		SendToBack()
 	end
 
 	-- idle cost stops here: not paused and fully faded out
