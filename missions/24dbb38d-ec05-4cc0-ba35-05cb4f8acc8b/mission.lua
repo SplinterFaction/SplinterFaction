@@ -399,6 +399,10 @@ return {
       },
       actions = {
         {
+          type = "pause_game",
+          params = {},
+        },
+        {
           type = "dialogue",
           params = { hold = true, line = "line-1" },
         },
@@ -419,7 +423,7 @@ return {
       speaker = "Marshal Vaul",
       text = "Commander. I am Marshal Vaul. I command every Federation soldier on Nu-Gua, and as of this morning that includes you.\n\nI have held this front longer than some of your crews have been alive. I was a junior officer at Kala Command the day the Celestial Maiden went silent. I have been fighting that day ever since.\nWelcome to Nu-Gua. I asked for you by name. I have read your record, and I need officers who finish what they start.\n\nYou know the history, but you will hear it from me once. The Maiden came to this world in peace. The Xenos burned her out of the sky without a word. We answered, as any people would. And when the answer was nearly complete, Rohini and Mot turned their guns on their own kin to protect the ones who fired first. They call themselves the Loz Alliance. I call them what they are.\n\nThey are still here. They hold half this world behind their shields, and they believe that if they sit long enough, we will tire and go home.\n\nWe do not tire.\n\nThere is a Loz forward base in the valley ahead of you. Learn how they fight, because you will see it again. Their armour is heavy and slow. Their shields recover. What lies under the shields does not. Every wound you put in a Loz hull stays there. Ours close on their own.\nSo do not trade blows with them. Keep moving. Break a shield, hurt what is under it, and pull back before they can answer. Then do it again.\n\nTake the valley, Commander. Show me I asked for the right name.",
       portrait = "0b35f869-91a4-4ca4-8e5b-16f2c7124614.png",
-      audio = "24e10851-ddb5-42e1-bdbe-510f959bee9f.mp3",
+      audio = "4e90c755-f0ec-41a1-bb07-8a7ac0c9f3cf.mp3",
     },
   },
 }
