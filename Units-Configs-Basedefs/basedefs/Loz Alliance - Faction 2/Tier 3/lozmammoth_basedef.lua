@@ -82,17 +82,23 @@ unitDef                    = {
 			badTargetCategory     = "BUILDING",
 			onlyTargetCategory    = "GROUND BUILDING SHIP",
 		},
+		-- The two front pulse lasers: one weapon each, so each aims and fires on its own.
 		[2]                      = {
+			def                  = "lasercannon",
+			badTargetCategory     = "BUILDING",
+			onlyTargetCategory    = "GROUND BUILDING SHIP",
+		},
+		[3]                      = {
 			def                  = "lasercannon",
 			badTargetCategory     = "BUILDING",
 			onlyTargetCategory    = "GROUND BUILDING SHIP",
 		},
 		-- The two side guns: one weapon each, so each picks its own target.
 		-- No category limits: they shoot at whatever is in range.
-		[3]                      = {
+		[4]                      = {
 			def                  = "lightningcannon",
 		},
-		[4]                      = {
+		[5]                      = {
 			def                  = "lightningcannon",
 		},
 	},
@@ -223,7 +229,7 @@ weaponDefs                 = {
 		interceptedByShieldType  = 4,
 		name                   = "Electromagnetic Pulse Laser",
 		range                  = 800,
-		reloadtime             = 0.5,
+		reloadtime             = 1, -- was 0.5 as one weapon firing from both barrels in turn; two weapons at 1 is the same damage
 		--projectiles			   = 5,
 		weaponType		       = "LaserCannon",
 		soundStart             = "lozmammoth-sideguns",
@@ -236,6 +242,7 @@ weaponDefs                 = {
 		weaponTimer            = 1,
 		weaponVelocity         = 800,
 		customparams             = {
+			light_targeting = "1", -- picks its own targets, light units first
 			weaponguide = [[A rapid-fire electromagnetic pulse laser that maintains constant suppression fire at range. Low individual damage accumulates quickly under a sustained cadence that leaves targets little breathing room.]],
 			expl_light_color	= red, -- As a string, RGB
 			expl_light_radius	= smallExplosion, -- In Elmos

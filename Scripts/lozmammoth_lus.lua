@@ -10,6 +10,7 @@ local SIG_AIM = {}
 local SIG_AIM2 = {}
 local SIG_AIM3 = {}
 local SIG_AIM4 = {}
+local SIG_AIM5 = {}
 
 -- state variables
 isMoving = "isMoving"
@@ -33,17 +34,19 @@ function script.StopMoving()
 	common.WheelStopSpin6()
 end
 
--- Each weapon has its own turret(s) and its own signal, so one weapon taking
+-- Each weapon has its own turret and its own signal, so one weapon taking
 -- aim never interrupts or turns another:
 --   1  railgun            railturret1
---   2  pulse lasers       burstturret1 + burstturret2 (one weapon, alternating barrels)
---   3  lightning cannon   missileturret1
---   4  lightning cannon   missileturret2
+--   2  pulse laser        burstturret1
+--   3  pulse laser        burstturret2
+--   4  lightning cannon   missileturret1
+--   5  lightning cannon   missileturret2
 local weaponParts = {
-	[1] = { signal = SIG_AIM,  turrets = {railturret1},                barrels = {railbarrel1},                turnSpeed = 2, pitchSpeed = 10 },
-	[2] = { signal = SIG_AIM2, turrets = {burstturret1, burstturret2}, barrels = {burstbarrel1, burstbarrel2}, turnSpeed = 2, pitchSpeed = 10 },
-	[3] = { signal = SIG_AIM3, turrets = {missileturret1},             barrels = {missilebarrel1},             turnSpeed = 6, pitchSpeed = 10 },
-	[4] = { signal = SIG_AIM4, turrets = {missileturret2},             barrels = {missilebarrel2},             turnSpeed = 6, pitchSpeed = 10 },
+	[1] = { signal = SIG_AIM,  turrets = {railturret1},    barrels = {railbarrel1},    firepoint = railfirepoint1,    turnSpeed = 2, pitchSpeed = 10, flash = true },
+	[2] = { signal = SIG_AIM2, turrets = {burstturret1},   barrels = {burstbarrel1},   firepoint = burstfirepoint1,   turnSpeed = 4, pitchSpeed = 10, flash = true },
+	[3] = { signal = SIG_AIM3, turrets = {burstturret2},   barrels = {burstbarrel2},   firepoint = burstfirepoint2,   turnSpeed = 4, pitchSpeed = 10, flash = true },
+	[4] = { signal = SIG_AIM4, turrets = {missileturret1}, barrels = {missilebarrel1}, firepoint = missilefirepoint1, turnSpeed = 6, pitchSpeed = 10 },
+	[5] = { signal = SIG_AIM5, turrets = {missileturret2}, barrels = {missilebarrel2}, firepoint = missilefirepoint2, turnSpeed = 6, pitchSpeed = 10 },
 }
 
 -- Runs under the weapon's own aim signal, so aiming again cancels it.
@@ -59,32 +62,14 @@ function script.AimFromWeapon(WeaponID)
 	return weaponParts[WeaponID].turrets[1]
 end
 
-local firepoints1 = {burstfirepoint1, burstfirepoint2}
-local currentFirepoint1 = 1
-local totalNumberofFirepoints1 = 2
-
 function script.QueryWeapon(WeaponID)
-	if WeaponID == 1 then
-		return railfirepoint1
-	elseif WeaponID == 2 then
-		return firepoints1[currentFirepoint1]
-	elseif WeaponID == 3 then
-		return missilefirepoint1
-	elseif WeaponID == 4 then
-		return missilefirepoint2
-	end
+	return weaponParts[WeaponID].firepoint
 end
 
 function script.FireWeapon(WeaponID)
-	if WeaponID == 1 then
-		EmitSfx (railfirepoint1, 1024)
-	elseif WeaponID == 2 then
-		currentFirepoint1 = currentFirepoint1 + 1
-		if currentFirepoint1 == (totalNumberofFirepoints1 + 1) then -- when currentFirepoint gets to one more than the total number of firepoints, reset it to 1
-			currentFirepoint1 = 1
-		end
-		-- Spring.Echo(currentFirepoint)
-		EmitSfx (firepoints1[currentFirepoint1], 1024)
+	local parts = weaponParts[WeaponID]
+	if parts.flash then
+		EmitSfx(parts.firepoint, 1024)
 	end
 end
 
