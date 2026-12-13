@@ -886,23 +886,24 @@ local function Listen(containerId, attribute, cards)
 		end
 		ApplyCommand(cmd, button)
 	end)
-	container:AddEventListener("mouseover", function(event)
-		local index = hud.EventAttribute(event, attribute)
+	-- which card the mouse is on
+	hud.TrackHover(container, attribute, function(index)
 		local list = cards()
 		local cmd = index and list[index]
 		if not cmd then
 			hovered = nil
 			return
 		end
-		hovered = {cards = list, index = index}
-		-- moving within one card leaves and re-enters it: one sound per card
-		if not cmd.disabled and cmd.id ~= lastHoverSound then
-			spPlaySoundFile("hover", 1.0, "ui")
+		if not hovered or hovered.cards ~= list or hovered.index ~= index then
+			hovered = {cards = list, index = index}
 		end
-		lastHoverSound = cmd.id
-	end)
-	container:AddEventListener("mouseout", function()
-		hovered = nil
+		-- one sound per card, however often it is entered
+		if cmd.id ~= lastHoverSound then
+			if not cmd.disabled then
+				spPlaySoundFile("hover", 1.0, "ui")
+			end
+			lastHoverSound = cmd.id
+		end
 	end)
 end
 

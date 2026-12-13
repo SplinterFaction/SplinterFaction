@@ -744,23 +744,24 @@ local function OnListMouseDown(event)
 	end
 end
 
-local function OnListMouseOver(event)
-	local previous = hover
-	local index = hud.EventAttribute(event, "data-ally")
-	if index and rows[index] then
-		hover = {kind = "ally", index = index, name = rows[index].name}
-	else
-		index = hud.EventAttribute(event, "data-net")
-		hover = (index and rows[index]) and {kind = "net", index = index, name = rows[index].name} or nil
+-- The mouse is on the ally button ("ally") or the network figures ("net") of
+-- row index, or has left the ones of that kind (index nil).
+local function OnListHover(kind, index)
+	local row = index and rows[index]
+	if not row then
+		if hover and hover.kind == kind then
+			hover = nil
+			ShowPopup()
+		end
+		return
 	end
-	if hover and hover.kind == "ally" and not (previous and previous.kind == "ally" and previous.index == hover.index) then
+	if hover and hover.kind == kind and hover.index == index and hover.name == row.name then
+		return
+	end
+	hover = {kind = kind, index = index, name = row.name}
+	if kind == "ally" then
 		spPlaySoundFile("hover", 1.0, "ui")
 	end
-	ShowPopup()
-end
-
-local function OnListMouseOut()
-	hover = nil
 	ShowPopup()
 end
 
@@ -823,8 +824,8 @@ function widget:Initialize()
 
 	local list = view.Element("list")
 	list:AddEventListener("mousedown", OnListMouseDown)
-	list:AddEventListener("mouseover", OnListMouseOver)
-	list:AddEventListener("mouseout", OnListMouseOut)
+	hud.TrackHover(list, "data-ally", function(index) OnListHover("ally", index) end)
+	hud.TrackHover(list, "data-net", function(index) OnListHover("net", index) end)
 	hud.OnClick(view, "spechdr", function()
 		specsExpanded = not specsExpanded
 		spPlaySoundFile("leftclick", 1.0, "ui")

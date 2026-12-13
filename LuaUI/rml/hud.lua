@@ -347,6 +347,58 @@ function hud.EventAttribute(event, attribute)
 	return nil
 end
 
+-- Which item of a container the mouse is on, for items marked with a numeric
+-- attribute (as for hud.EventAttribute). onHover is called with the item's
+-- number, or with nil when the mouse is on none; it may be called again with
+-- what it was last told.
+--
+-- RmlUi sends "mouseover" to every element the mouse has newly come onto and
+-- "mouseout" to every one it has left, each on its own and in no particular
+-- order, and all of them bubble up to the container. So a "mouseover" for
+-- the row an item sits in can arrive after the item's own, and a part of an
+-- item (a picture, a label) can be left while the mouse stays on the item.
+-- Hence: a "mouseover" counts only when it names an item, and a "mouseout"
+-- only when the item itself, or the whole container, was left. "mousemove"
+-- goes to the one element under the mouse, so it always tells the truth.
+function hud.TrackHover(container, attribute, onHover)
+	local containerId = container.id
+	container:AddEventListener("mouseover", function(event)
+		local index = hud.EventAttribute(event, attribute)
+		if index then
+			onHover(index)
+		end
+	end)
+	container:AddEventListener("mousemove", function(event)
+		onHover(hud.EventAttribute(event, attribute))
+	end)
+	container:AddEventListener("mouseout", function(event)
+		local element = event.target_element
+		if element and (element:HasAttribute(attribute)
+				or (containerId ~= "" and element.id == containerId)) then
+			onHover(nil)
+		end
+	end)
+end
+
+-- Whether the mouse is on an element (which needs an id) or on anything
+-- inside it. onInside is called with true or false, possibly repeatedly.
+-- Leaving something inside the element is not leaving the element: see
+-- hud.TrackHover.
+function hud.TrackInside(element, onInside)
+	local id = element.id
+	local function Inside()
+		onInside(true)
+	end
+	element:AddEventListener("mouseover", Inside)
+	element:AddEventListener("mousemove", Inside)
+	element:AddEventListener("mouseout", function(event)
+		local target = event.target_element
+		if target and target.id == id then
+			onInside(false)
+		end
+	end)
+end
+
 -- Dragging. The engine cannot say whether a button is held once RmlUi has
 -- taken the press: Spring.GetMouseState reports it as up from the start. So a
 -- widget learns of the release from RmlUi instead. onPress is called when the

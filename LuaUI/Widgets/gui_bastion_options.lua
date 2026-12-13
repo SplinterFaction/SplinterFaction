@@ -1040,13 +1040,11 @@ function widget:Initialize()
 	-- here and the sliders get "drag: drag" from options.rml
 	list:AddEventListener("mouseup", EndDrag)
 	list:AddEventListener("dragend", EndDrag)
-	list:AddEventListener("mouseover", function(event)
-		hoverRow = hud.EventAttribute(event, "data-row")
-		ShowFooter()
-	end)
-	list:AddEventListener("mouseout", function()
-		hoverRow = nil
-		ShowFooter()
+	hud.TrackHover(list, "data-row", function(index)
+		if index ~= hoverRow then
+			hoverRow = index
+			ShowFooter()
+		end
 	end)
 	view.Element("drop"):AddEventListener("mousedown", function(event)
 		local choice = hud.EventAttribute(event, "data-choice")

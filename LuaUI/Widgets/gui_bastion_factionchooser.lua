@@ -210,19 +210,12 @@ function widget:Initialize()
 			Refresh()
 		end
 	end)
-	cards:AddEventListener("mouseover", function(event)
-		local index = hud.EventAttribute(event, "data-card")
+	hud.TrackHover(cards, "data-card", function(index)
 		if index ~= hovered then
 			hovered = index
 			if index and not chosen then
 				spPlaySoundFile("hover", 1.0, "ui")
 			end
-			Refresh()
-		end
-	end)
-	cards:AddEventListener("mouseout", function()
-		if hovered then
-			hovered = nil
 			Refresh()
 		end
 	end)

@@ -967,8 +967,7 @@ function widget:Initialize()
 		end
 	end)
 	local plotElement = page.Element("plot")
-	plotElement:AddEventListener("mouseover", function() plotHover = true end)
-	plotElement:AddEventListener("mouseout", function() plotHover = false end)
+	hud.TrackInside(plotElement, function(inside) plotHover = inside end)
 
 	widgetHandler:RegisterGlobal('ResearchSampleEvent', ResearchSampleEvent)
 

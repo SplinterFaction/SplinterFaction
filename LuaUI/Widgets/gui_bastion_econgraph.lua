@@ -991,17 +991,19 @@ function widget:Initialize()
 	end)
 	-- what the mouse is on: the plot, or a segment of one of the bars
 	local plotElement = page.Element("plot")
-	plotElement:AddEventListener("mouseover", function() plotHover = true end)
-	plotElement:AddEventListener("mouseout", function() plotHover = false end)
+	hud.TrackInside(plotElement, function(inside) plotHover = inside end)
 	for bar = 1, 2 do
-		local element = page.Element("bar" .. bar)
-		element:AddEventListener("mouseover", function(event)
-			local index = hud.EventAttribute(event, "data-s")
-			hoverSeg = index and { bar = bar, index = index } or nil
-			RefreshTip()
-		end)
-		element:AddEventListener("mouseout", function()
-			hoverSeg = nil
+		hud.TrackHover(page.Element("bar" .. bar), "data-s", function(index)
+			if index then
+				if hoverSeg and hoverSeg.bar == bar and hoverSeg.index == index then
+					return
+				end
+				hoverSeg = { bar = bar, index = index }
+			elseif hoverSeg and hoverSeg.bar == bar then
+				hoverSeg = nil
+			else
+				return
+			end
 			RefreshTip()
 		end)
 	end

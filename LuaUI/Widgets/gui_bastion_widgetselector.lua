@@ -308,16 +308,9 @@ function widget:Initialize()
 
 	local list = view.Element("list")
 	list:AddEventListener("mousedown", OnListMouseDown)
-	list:AddEventListener("mouseover", function(event)
-		local index = hud.EventAttribute(event, "data-w")
+	hud.TrackHover(list, "data-w", function(index)
 		if index ~= hovered then
 			hovered = index
-			Refresh()
-		end
-	end)
-	list:AddEventListener("mouseout", function()
-		if hovered then
-			hovered = nil
 			Refresh()
 		end
 	end)

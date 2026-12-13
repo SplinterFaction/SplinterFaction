@@ -485,7 +485,9 @@ end
 local MISSION_OFF_PARAM = "coilbox_mission_var_noabilities"
 
 local function MissionOff()
-	return (tonumber(Spring.GetGameRulesParam(MISSION_OFF_PARAM)) or 0) ~= 0
+	-- in parentheses: an unset param comes back as no value at all on some
+	-- engine versions, and tonumber() refuses to be called with nothing
+	return (tonumber((Spring.GetGameRulesParam(MISSION_OFF_PARAM))) or 0) ~= 0
 end
 
 local function Refresh()
@@ -628,16 +630,14 @@ function widget:Initialize()
 			Refresh()
 		end
 	end)
-	list:AddEventListener("mouseover", function(event)
-		local i = hud.EventAttribute(event, "data-a")
-		if i ~= hoverIndex and i and ABILITIES[i] and AbilityReady(i) then
+	hud.TrackHover(list, "data-a", function(i)
+		if i == hoverIndex then
+			return
+		end
+		if i and ABILITIES[i] and AbilityReady(i) then
 			spPlaySoundFile("hover", 1.0, "ui")
 		end
 		hoverIndex = i
-		RefreshTip()
-	end)
-	list:AddEventListener("mouseout", function()
-		hoverIndex = nil
 		RefreshTip()
 	end)
 
