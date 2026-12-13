@@ -180,17 +180,8 @@ function widget:CommandNotify(cmdID, cmdParams, cmdOptions)
 		spGiveOrderToUnit(immobiles[i], cmdID, cmdParams, cmdOptions.coded)
 	end
 
-	-- Ctrl: the line arrives together. The engine's own group move would do
-	-- this, but this widget has taken the order; unit_group_pace.lua holds the
-	-- units to the speed of the slowest instead. Sent after the orders: a new
-	-- order is what ends the pace a unit was held to before.
-	if cmdOptions.ctrl then
-		local ids = {}
-		for i = 1, n do
-			ids[i] = movers[i].id
-		end
-		Spring.SendLuaRulesMsg("grouppace:" .. table.concat(ids, ","))
-	end
+	-- Ctrl: the line arrives together. Nothing to do for it here: the orders
+	-- above carry the Ctrl option, and unit_group_pace.lua reads it from them.
 
 	return true -- consumed; the engine's own group order is not issued
 end
