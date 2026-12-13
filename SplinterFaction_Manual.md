@@ -3,7 +3,7 @@
 
 *Built on the Recoil Engine*
 
-**MANUAL VERSION 3.2** · 29 November 2026 · covers SplinterFaction 0.1.97 and the development build that follows it
+**MANUAL VERSION 3.3** · 13 December 2026 · covers SplinterFaction 0.1.97 and the development build that follows it
 
 ---
 
@@ -1353,7 +1353,7 @@ Heat weapons do no hull damage at all — the heat *is* the damage. This is a ki
 
 The escalation is what makes it nasty. Past the halfway mark the target is slowed, which means **it can no longer escape the weapon that's heating it.** Heat is self-reinforcing: the longer you hold the beam on something, the less able it is to leave.
 
-**Loz are the heat faction.** The **Flashpoint** (T1) and **Cauterizer** (T2) are built around it, the **Mammoth** carries it as one of three systems, and the **Loz Commander's** own weapon is a heat ray.
+**Loz are the heat faction.** The **Flashpoint** (T1) and **Cauterizer** (T2) are built around it, and the **Loz Commander's** own weapon is a heat ray.
 
 **Playing with heat:** stay on one target. Switching targets wastes accumulated heat. Pick something, cook it, kill it, move on.
 
@@ -1547,7 +1547,7 @@ Loz field **slow heavy tanks** built around **energy shields at every scale**, w
 
 - **Personal shields.** Every Loz unit carries its own regenerating barrier that absorbs damage before the hull takes any. Shields recharge quickly out of combat. **Hull damage underneath is permanent** (§21) — so the shield is the only healing Loz has.
 - **Projected shields.** The **Protector** is a mobile shield tank that bubbles nearby friendlies. **Small and Large Shield Generators** do the same for a fixed area — the Large fields 10,000 shield power with 300/sec regeneration and a 25-second recharge delay once collapsed.
-- **Heat weapons.** The Flashpoint, Cauterizer, Mammoth and the Loz Commander all cook their targets toward detonation (§24).
+- **Heat weapons.** The Flashpoint, Cauterizer and the Loz Commander all cook their targets toward detonation (§24).
 - **Heavy firepower.** Loz win direct exchanges. A Loz line that gets into position and stays there is very hard to move.
 - **Slow.** You will not catch anything and you will not run away. Every engagement you enter, you are committed to.
 
@@ -2693,7 +2693,7 @@ The Scorpion is the Loz Alliance's Tier 1 artillery tank, firing long-range ligh
 ### Ground — Tier 2
 
 **Reaper** — *Main battle tank*
-The Reaper is the Loz Alliance's Tier 2 main battle tank, pairing a pulse beam with a rapid-fire pulse laser that adds consistent suppression fire alongside the primary weapon. The beam delivers heavy per-shot damage while the pulse laser fills the gaps between reloads with a stream of lighter hits. Together they make the Reaper a persistent and punishing threat across the full engagement range.
+The Reaper is the Loz Alliance's Tier 2 main battle tank, pairing a pulse beam with two rapid-fire pulse lasers, one on each side of the hull. The beam delivers heavy per-shot damage to the main target, while each pulse laser aims on its own and goes for the lightest enemy in range first, so scouts and raiders are picked off without the main gun having to turn. Given an attack order or a Set Target, all three weapons fire at that target.
 
 **Cauterizer** — *Heat tank*
 The Cauterizer is the Loz Alliance's Tier 2 heat ray tank, carrying a significantly upgraded wave laser that burns through targets with greater intensity than its Flashpoint predecessor. The heat accumulation mechanic remains — each burst stacks thermal stress until the target malfunctions — but the Cauterizer hits harder and reaches further, making it far more threatening against armored Tier 2 opposition.
@@ -2710,7 +2710,7 @@ The Protector is the Loz Alliance's dedicated shield tank, projecting a wide pro
 ### Ground — Tier 3
 
 **Mammoth** — *Main battle tank*
-The Mammoth is the Loz Alliance's Tier 3 main battle tank, bringing three simultaneous weapon systems to bear: a heavy beam railgun for long-range precision damage, a rapid-fire electromagnetic pulse laser for sustained suppression, and a heat-accumulating wave laser that thermally degrades any target that holds in range. The combination means the Mammoth applies escalating pressure across multiple damage types simultaneously — no single defense handles all three. It is slow and massive, but it fights like three units at once.
+The Mammoth is the Loz Alliance's Tier 3 main battle tank, bringing three weapon systems to bear: a heavy beam railgun for long-range precision damage, a rapid-fire electromagnetic pulse laser for sustained suppression, and a pair of lightning cannons on its flanks. Each lightning cannon picks its own target and fires quickly, so light units that try to swarm it are burned down one bolt at a time, while against a single heavy target both guns add their fire to the railgun. It is slow and massive, but it fights like three units at once.
 
 **Emperor Scorpion** — *Heavy artillery*
 The Emperor Scorpion is a massive Tier 3 artillery vehicle that fires enormous bolts of chain lightning across a range that most units cannot answer. Its electrical strike cannon fires twenty-arc bursts that jump between targets in the impact zone, and a single volley delivers damage that would destroy most units outright. Slow, fragile for its cost, and incapable of defending itself — it must be heavily screened — but positioned behind a solid line it can devastate entire formations before they reach engagement range.
@@ -2851,6 +2851,11 @@ The spawn beacon is very tough to kill, but doing so will push back the invasion
 Beacons are not all alike. A **Forge** beacon sends tougher, harder-hitting waves; an **Accelerator** shortens the time between waves; a **Shield** beacon gives its units an overshield; a **Jammer** beacon sends its units cloaked. Destroy every beacon on the map to win. See §36.
 
 ## G. Revision History
+
+**Version 3.3 — 13 December 2026.**
+
+- **Corrected:** the Mammoth no longer carries a heat weapon. Its side guns are lightning cannons that each pick their own target, lightest first (§24, unit reference).
+- **Corrected:** the Reaper's two pulse lasers are separate weapons that aim on their own and go for light units first (unit reference).
 
 **Version 3.2 — 29 November 2026.**
 
