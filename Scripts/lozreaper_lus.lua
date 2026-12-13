@@ -28,71 +28,55 @@ function script.StopMoving()
 	common.WheelStopSpin4()
 end
 
-local function RestoreAfterDelay()
-	Sleep(2000)
-	Turn(railgunturret1, y_axis, 0, 1)
-	Turn(laserturret1, y_axis, 0, 1)
-	Turn(laserturret2, y_axis, 0, 1)
-	Turn(railgunbarrel1, x_axis, 0, 1)
-	Turn(laserbarrel1, x_axis, 0, 1)
-	Turn(laserbarrel2, x_axis, 0, 1)
-end		
+-- Each weapon has its own turret and its own signal, so each side laser can
+-- shoot at something else than the main gun, and than the other laser:
+--   1  main gun      railgunturret1
+--   2  pulse laser   laserturret1
+--   3  pulse laser   laserturret2
+local weaponParts = {
+	[1] = { signal = SIG_AIM,  turrets = {railgunturret1}, barrels = {railgunbarrel1}, firepoint = railgunfirepoint1 },
+	[2] = { signal = SIG_AIM2, turrets = {laserturret1},   barrels = {laserbarrel1},   firepoint = laserfirepoint1 },
+	[3] = { signal = SIG_AIM3, turrets = {laserturret2},   barrels = {laserbarrel2},   firepoint = laserfirepoint2 },
+}
 
-function script.AimFromWeapon(WeaponID)
-	--Spring.Echo("AimFromWeapon: FireWeapon")
-	return railgunturret1
+-- Runs under the weapon's own aim signal, so aiming again cancels it.
+local function RestoreAfterDelay(parts)
+	Sleep(2000)
+	for i = 1, #parts.turrets do
+		Turn(parts.turrets[i], y_axis, 0, 1)
+		Turn(parts.barrels[i], x_axis, 0, 1)
+	end
 end
 
-local firepoints = {laserfirepoint1, laserfirepoint2}
-local currentFirepoint = 1
+function script.AimFromWeapon(WeaponID)
+	return weaponParts[WeaponID].turrets[1]
+end
 
 function script.QueryWeapon(WeaponID)
-	if WeaponID == 1 then
-		return railgunfirepoint1
-	elseif WeaponID == 2 then
-		return firepoints[currentFirepoint]
-	end
+	return weaponParts[WeaponID].firepoint
 end
 
 function script.FireWeapon(WeaponID)
-	if WeaponID == 1 then
-		EmitSfx (railgunfirepoint1, 1024)
-	elseif WeaponID == 2 then
-		currentFirepoint = 3 - currentFirepoint
-		EmitSfx (firepoints[currentFirepoint], 1024)
-	end
+	EmitSfx(weaponParts[WeaponID].firepoint, 1024)
 end
 
 function script.AimWeapon(WeaponID, heading, pitch)
 	-- Spring.SetUnitWeaponState(unitID, WeaponID, {reaimTime = 5}) -- Only use this if the turret is glitchy
+	local parts = weaponParts[WeaponID]
+	Signal(parts.signal)
+	SetSignalMask(parts.signal)
 
-	Turn(railgunturret1, y_axis, heading, 5)
-	Turn(laserturret1, y_axis, heading, 5)
-	Turn(laserturret2, y_axis, heading, 5)
-
-	WaitForTurn(railgunturret1, y_axis)
-	WaitForTurn(laserturret1, y_axis)
-	WaitForTurn(laserturret2, y_axis)
-
-	if WeaponID == 1 then
-		Signal(SIG_AIM)
-		SetSignalMask(SIG_AIM)
-		Turn(railgunbarrel1, x_axis, -pitch, 5)
-		WaitForTurn(railgunbarrel1, x_axis)
-		--Spring.Echo("AimWeapon: FireWeapon")
-		StartThread(RestoreAfterDelay)
-		return true
-	elseif WeaponID == 2 then
-		Signal(SIG_AIM2)
-		SetSignalMask(SIG_AIM2)
-		Turn(laserbarrel1, x_axis, -pitch, 5)
-		WaitForTurn(laserbarrel1, x_axis)
-		Turn(laserbarrel2, x_axis, -pitch, 5)
-		WaitForTurn(laserbarrel2, x_axis)
-		--Spring.Echo("AimWeapon: FireWeapon")
-		StartThread(RestoreAfterDelay)
-		return true
+	for i = 1, #parts.turrets do
+		Turn(parts.turrets[i], y_axis, heading, 5)
+		Turn(parts.barrels[i], x_axis, -pitch, 5)
 	end
+	for i = 1, #parts.turrets do
+		WaitForTurn(parts.turrets[i], y_axis)
+		WaitForTurn(parts.barrels[i], x_axis)
+	end
+
+	StartThread(RestoreAfterDelay, parts)
+	return true
 end
 
 function script.Killed()

@@ -10,7 +10,6 @@ local SIG_AIM = {}
 local SIG_AIM2 = {}
 local SIG_AIM3 = {}
 local SIG_AIM4 = {}
-local SIG_AIM5 = {}
 
 -- state variables
 isMoving = "isMoving"
@@ -34,32 +33,35 @@ function script.StopMoving()
 	common.WheelStopSpin6()
 end
 
-local function RestoreAfterDelay()
+-- Each weapon has its own turret(s) and its own signal, so one weapon taking
+-- aim never interrupts or turns another:
+--   1  railgun            railturret1
+--   2  pulse lasers       burstturret1 + burstturret2 (one weapon, alternating barrels)
+--   3  lightning cannon   missileturret1
+--   4  lightning cannon   missileturret2
+local weaponParts = {
+	[1] = { signal = SIG_AIM,  turrets = {railturret1},                barrels = {railbarrel1},                turnSpeed = 2, pitchSpeed = 10 },
+	[2] = { signal = SIG_AIM2, turrets = {burstturret1, burstturret2}, barrels = {burstbarrel1, burstbarrel2}, turnSpeed = 2, pitchSpeed = 10 },
+	[3] = { signal = SIG_AIM3, turrets = {missileturret1},             barrels = {missilebarrel1},             turnSpeed = 6, pitchSpeed = 10 },
+	[4] = { signal = SIG_AIM4, turrets = {missileturret2},             barrels = {missilebarrel2},             turnSpeed = 6, pitchSpeed = 10 },
+}
+
+-- Runs under the weapon's own aim signal, so aiming again cancels it.
+local function RestoreAfterDelay(parts)
 	Sleep(2000)
-	Turn(railturret1, y_axis, 0, 1)
-	Turn(burstturret1, y_axis, 0, 1)
-	Turn(burstturret2, y_axis, 0, 1)
-	Turn(missileturret1, y_axis, 0, 1)
-	Turn(missileturret2, y_axis, 0, 1)
-	Turn(railbarrel1, x_axis, 0, 1)
-	Turn(burstbarrel1, x_axis, 0, 1)
-	Turn(burstbarrel2, x_axis, 0, 1)
-	Turn(missilebarrel1, x_axis, 0, 1)
-	Turn(missilebarrel2, x_axis, 0, 1)
-end		
+	for i = 1, #parts.turrets do
+		Turn(parts.turrets[i], y_axis, 0, 1)
+		Turn(parts.barrels[i], x_axis, 0, 1)
+	end
+end
 
 function script.AimFromWeapon(WeaponID)
-	--Spring.Echo("AimFromWeapon: FireWeapon")
-	return railturret1
+	return weaponParts[WeaponID].turrets[1]
 end
 
 local firepoints1 = {burstfirepoint1, burstfirepoint2}
 local currentFirepoint1 = 1
 local totalNumberofFirepoints1 = 2
-
-local firepoints2 = {missilefirepoint1, missilefirepoint2}
-local currentFirepoint2 = 1
-local totalNumberofFirepoints2 = 2
 
 function script.QueryWeapon(WeaponID)
 	if WeaponID == 1 then
@@ -67,7 +69,9 @@ function script.QueryWeapon(WeaponID)
 	elseif WeaponID == 2 then
 		return firepoints1[currentFirepoint1]
 	elseif WeaponID == 3 then
-		return firepoints2[currentFirepoint2]
+		return missilefirepoint1
+	elseif WeaponID == 4 then
+		return missilefirepoint2
 	end
 end
 
@@ -81,58 +85,26 @@ function script.FireWeapon(WeaponID)
 		end
 		-- Spring.Echo(currentFirepoint)
 		EmitSfx (firepoints1[currentFirepoint1], 1024)
-	elseif WeaponID == 3 then
-		currentFirepoint2 = currentFirepoint2 + 1
-		if currentFirepoint2 == (totalNumberofFirepoints2 + 1) then -- when currentFirepoint gets to one more than the total number of firepoints, reset it to 1
-			currentFirepoint2 = 1
-		end
 	end
 end
 
 function script.AimWeapon(WeaponID, heading, pitch)
 	-- Spring.SetUnitWeaponState(unitID, WeaponID, {reaimTime = 5}) -- Only use this if the turret is glitchy
+	local parts = weaponParts[WeaponID]
+	Signal(parts.signal)
+	SetSignalMask(parts.signal)
 
-	Turn(railturret1, y_axis, heading, 2)
-	Turn(burstturret1, y_axis, heading, 2)
-	Turn(burstturret2, y_axis, heading, 2)
-	Turn(missileturret1, y_axis, heading, 2)
-	Turn(missileturret2, y_axis, heading, 2)
-
-	WaitForTurn(railturret1, y_axis)
-	WaitForTurn(burstturret1, y_axis)
-	WaitForTurn(burstturret2, y_axis)
-	WaitForTurn(missileturret1, y_axis)
-	WaitForTurn(missileturret2, y_axis)
-
-	if WeaponID == 1 then
-		Signal(SIG_AIM)
-		SetSignalMask(SIG_AIM)
-		Turn(railbarrel1, x_axis, -pitch, 10)
-		WaitForTurn(railbarrel1, x_axis)
-		--Spring.Echo("AimWeapon: FireWeapon")
-		StartThread(RestoreAfterDelay)
-		return true
-	elseif WeaponID == 2 then
-		Signal(SIG_AIM2)
-		SetSignalMask(SIG_AIM2)
-		Turn(burstbarrel1, x_axis, -pitch, 10)
-		WaitForTurn(burstbarrel1, x_axis)
-		Turn(burstbarrel2, x_axis, -pitch, 10)
-		WaitForTurn(burstbarrel2, x_axis)
-		--Spring.Echo("AimWeapon: FireWeapon")
-		StartThread(RestoreAfterDelay)
-		return true
-	elseif WeaponID == 3 then
-		Signal(SIG_AIM4)
-		SetSignalMask(SIG_AIM4)
-		Turn(missilebarrel1, x_axis, -pitch, 10)
-		Turn(missilebarrel2, x_axis, -pitch, 10)
-		WaitForTurn(missilebarrel1, x_axis)
-		WaitForTurn(missilebarrel2, x_axis)
-		--Spring.Echo("AimWeapon: FireWeapon")
-		StartThread(RestoreAfterDelay)
-		return true
+	for i = 1, #parts.turrets do
+		Turn(parts.turrets[i], y_axis, heading, parts.turnSpeed)
+		Turn(parts.barrels[i], x_axis, -pitch, parts.pitchSpeed)
 	end
+	for i = 1, #parts.turrets do
+		WaitForTurn(parts.turrets[i], y_axis)
+		WaitForTurn(parts.barrels[i], x_axis)
+	end
+
+	StartThread(RestoreAfterDelay, parts)
+	return true
 end
 
 function script.Killed()

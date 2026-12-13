@@ -87,14 +87,17 @@ unitDef                    = {
 			badTargetCategory     = "BUILDING",
 			onlyTargetCategory    = "GROUND BUILDING SHIP",
 		},
+		-- The two side guns: one weapon each, so each picks its own target.
+		-- No category limits: they shoot at whatever is in range.
 		[3]                      = {
-			def                  = "heatray",
-			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "GROUND BUILDING SHIP",
+			def                  = "lightningcannon",
+		},
+		[4]                      = {
+			def                  = "lightningcannon",
 		},
 	},
 	customParams                 = {
-		unitguide = [[The Mammoth is the Loz Alliance's Tier 3 main battle tank, bringing three simultaneous weapon systems to bear: a heavy beam railgun for long-range precision damage, a rapid-fire electromagnetic pulse laser for sustained suppression, and a heat-accumulating wave laser that thermally degrades any target that holds in range. The combination means the Mammoth applies escalating pressure across multiple damage types simultaneously — no single defense handles all three. It is slow and massive, but it fights like three units at once.]],
+		unitguide = [[The Mammoth is the Loz Alliance's Tier 3 main battle tank, bringing three weapon systems to bear: a heavy beam railgun for long-range precision damage, a rapid-fire electromagnetic pulse laser for sustained suppression, and a pair of lightning cannons on its flanks. Each lightning cannon picks its own target and fires quickly, so light units that try to swarm it are burned down one bolt at a time, while against a single heavy target both guns add their fire to the railgun. It is slow and massive, but it fights like three units at once.]],
 		unittype				 = "mobile",
 		unitrole				 = "Main Battle Tank - Tech 3",
 		buildmenucategory        = "Skirmish",
@@ -287,6 +290,55 @@ weaponDefs                 = {
 		},
 		damage                    = {
 			default               = 37.5,
+		},
+	},
+	-- The side guns. 350 a bolt kills any Federation tech 1 ground unit in one
+	-- hit; two guns at 0.8 s is 875 damage a second between them. With the
+	-- railgun and pulse laser that is about 1350 for the Mammoth against the
+	-- Goliath's 1560: less damage, made up for by more hull and shield.
+	lightningcannon   	             = {
+		avoidFriendly            = false,
+		avoidFeature             = false,
+		collideFriendly          = false,
+		collideFeature           = false,
+		craterBoost              = 0,
+		craterMult               = 0,
+		beamTTL					 = 1,
+		duration                 = 1,
+		explosionGenerator       = "custom:genericshellexplosion-electric-small",
+		energypershot            = 0,
+		edgeeffectiveness		 = 1,
+		impulseBoost             = 0,
+		impulseFactor            = 0,
+		interceptedByShieldType  = 4,
+		intensity                = 24,
+		laserFlareSize           = 1,
+
+		name			         = "Lightning Cannon",
+		noSelfDamage             = true,
+		range                    = 800,
+		reloadtime               = 0.8,
+		WeaponType               = "LightningCannon",
+		rgbColor                 = "0.65 0.2 1",
+		rgbColor2                = "1 1 1",
+		soundStart               = "lozpulverizer-lightning",
+		soundtrigger             = true,
+
+		texture1                 = "lightning",
+		thickness                = 1.5,
+		tolerance                = 1000,
+		turret                   = true,
+		weaponVelocity           = 400,
+		customparams             = {
+			light_targeting = "1", -- picks its own targets, light units first (unit_light_target_weapons.lua)
+			weaponguide = [[A fast-firing lightning cannon mounted on each flank. The two guns aim and fire independently, each bolt strong enough to destroy a light unit outright, and they will engage anything in range.]],
+			expl_light_color	= purple, -- As a string, RGB
+			expl_light_radius	= smallExplosion, -- In Elmos
+			expl_light_life		= smallExplosionTTL, -- In frames I.E. 30 frames = 1 second
+			expl_light_opacity  = 0.25, -- Use this sparingly
+		},
+		damage                   = {
+			default              = 350,
 		},
 	},
 	heatray           = {

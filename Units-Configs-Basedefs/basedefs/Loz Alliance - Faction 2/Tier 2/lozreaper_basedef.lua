@@ -82,14 +82,20 @@ unitDef                    = {
 			badTargetCategory     = "BUILDING",
 			onlyTargetCategory    = "GROUND BUILDING SHIP",
 		},
+		-- The two side lasers: one weapon each, so each aims and fires on its own.
 		[2]                      = {
+			def                  = "pulselaser",
+			badTargetCategory     = "BUILDING",
+			onlyTargetCategory    = "GROUND BUILDING SHIP",
+		},
+		[3]                      = {
 			def                  = "pulselaser",
 			badTargetCategory     = "BUILDING",
 			onlyTargetCategory    = "GROUND BUILDING SHIP",
 		},
 	},
 	customParams                 = {
-		unitguide = [[The Reaper is the Loz Alliance's Tier 2 main battle tank, pairing a pulse beam with a rapid-fire pulse laser that adds consistent suppression fire alongside the primary weapon. The beam delivers heavy per-shot damage while the pulse laser fills the gaps between reloads with a stream of lighter hits. Together they make the Reaper a persistent and punishing threat across the full engagement range.]],
+		unitguide = [[The Reaper is the Loz Alliance's Tier 2 main battle tank, pairing a pulse beam with two rapid-fire pulse lasers, one on each side of the hull. The beam delivers heavy per-shot damage to the main target, while each pulse laser aims on its own and goes for the lightest enemy in range first, so scouts and raiders are picked off without the main gun having to turn. Given an attack order or a Set Target, all three weapons fire at that target.]],
 		unittype				 = "mobile",
 		unitrole				 = "Main Battle Tank - Tech 2",
 		buildmenucategory        = "Skirmish",
@@ -217,7 +223,7 @@ weaponDefs                 = {
 		interceptedByShieldType  = 4,
 		name                   = "Electromagnetic Pulse Laser",
 		range                  = 850,
-		reloadtime             = 0.5,
+		reloadtime             = 1, -- was 0.5 as one weapon firing from both barrels in turn; two weapons at 1 is the same damage
 		--projectiles			   = 5,
 		weaponType		       = "LaserCannon",
 		soundStart             = "lozreaper-sideguns",
@@ -230,6 +236,7 @@ weaponDefs                 = {
 		weaponTimer            = 1,
 		weaponVelocity         = 600,
 		customparams             = {
+			light_targeting = "1", -- picks its own targets, light units first
 			weaponguide = [[A rapid-fire pulse laser that maintains suppression fire between maingun reloads. Low individual damage but consistent enough to chip down targets and deny easy repositioning.]],
 			expl_light_color	= red, -- As a string, RGB
 			expl_light_radius	= smallExplosion, -- In Elmos
