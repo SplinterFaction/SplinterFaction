@@ -73,10 +73,12 @@ local PLACEMENT_TIMEOUT_FRAMES = 900
 -- 3-second advance when all players confirm (30 fps × 3 s = 90)
 local ADVANCE_FRAMES = 90
 
--- Message bytes: \138 = faction choice (existing), \139 = spot select, \140 = confirm
+-- Message bytes: \138 = faction choice (existing), \139 = spot select, \140 = confirm,
+-- \141 = position select in a start box ("\141" .. x .. " " .. z)
 local FACTION_BYTE  = "\138"
 local SELECT_BYTE   = "\139"
 local CONFIRM_BYTE  = "\140"
+local BOX_BYTE      = "\141"
 
 --------------------------------------------------------------------------------
 -- Phase state
@@ -106,8 +108,22 @@ local selectedSpots = {}   -- teamID → spotIdx (this team's one tentative sele
 local confirmedSpots = {}  -- teamID → spotIdx (this team's one confirmed selection)
 
 local mapSpots     = {}    -- spotIdx (1-based) → {x, z, allyteam}  (from GG.StartSpots)
-local usePlacement = false -- true when mapSpots has valid data
+local usePlacement = false -- true when there is a placement phase
 local isFFA        = false
+
+-- How the placement phase works, decided in GameStart from what the lobby set:
+--   "spots"  the lobby gave fixed or random positions: each team picks one of
+--            the map's start spots (everything above)
+--   "boxes"  the lobby gave start boxes ("choose in game"): each team picks any
+--            position inside its allyteam's box
+-- Published as the game rules param "placementMode".
+local placementMode = "spots"
+local startBoxes    = {}   -- allyTeamID → {x1, z1, x2, z2}, for allyteams the lobby gave a box
+local boxPos        = {}   -- teamID → {x, z}: the position picked in box mode
+
+-- Commanders picked closer together than this (two allies clicking the same
+-- place) are moved apart when they spawn.
+local BOX_MIN_SEPARATION = 96
 
 -- ── Claim-set helpers ────────────────────────────────────────────────────────
 
@@ -295,6 +311,101 @@ local function AssignSpot(teamID, spotIdx)
 
 	Spring.Echo("[Game Spawn] Assigned spot " .. spotIdx .. " to team " .. teamID ..
 		" (now " .. ClaimCount(spotIdx) .. " claim(s))")
+end
+
+--------------------------------------------------------------------------------
+-- Start boxes ("boxes" placement mode)
+--------------------------------------------------------------------------------
+
+-- Reads the lobby's start boxes for the allyteams that are playing.  An
+-- allyteam the lobby gave no box has the whole map, which is no box at all.
+-- Returns true when at least one allyteam has a box.
+local function ReadStartBoxes()
+	local found = false
+	local seen = {}
+	for _, teamID in ipairs(allNonGaiaTeams) do
+		local allyID = select(6, Spring.GetTeamInfo(teamID))
+		if allyID and not seen[allyID] then
+			seen[allyID] = true
+			local x1, z1, x2, z2 = Spring.GetAllyTeamStartBox(allyID)
+			if x1 and x2 > x1 and z2 > z1
+					and not (x1 <= 0 and z1 <= 0 and x2 >= Game.mapSizeX and z2 >= Game.mapSizeZ) then
+				startBoxes[allyID] = { x1, z1, x2, z2 }
+				found = true
+			end
+		end
+	end
+	return found
+end
+
+local function TeamStartBox(teamID)
+	return startBoxes[select(6, Spring.GetTeamInfo(teamID))]
+end
+
+-- Whether a team may start at (x, z): inside its allyteam's box, or anywhere
+-- on the map when it has none.
+local function InTeamStartBox(teamID, x, z)
+	local box = TeamStartBox(teamID)
+	if box then
+		return x >= box[1] and x <= box[3] and z >= box[2] and z <= box[4]
+	end
+	return x >= 0 and x <= Game.mapSizeX and z >= 0 and z <= Game.mapSizeZ
+end
+
+-- Allied-only, like the spot claims: the other side cannot read where a team
+-- is going to start.
+local function SetBoxPos(teamID, x, z)
+	boxPos[teamID] = { x, z }
+	Spring.SetTeamRulesParam(teamID, "placeX", x, ALLIED)
+	Spring.SetTeamRulesParam(teamID, "placeZ", z, ALLIED)
+end
+
+local function ConfirmBoxPos(teamID)
+	placementConfirmed[teamID] = true
+	Spring.SetTeamRulesParam(teamID, "placeConfirmed", 1, ALLIED)
+end
+
+-- A position for a team that picks none itself (an AI, or a player who ran
+-- out of time): a random one inside its box, on dry land when a few tries
+-- find some.  Without a box, nil: the team starts where the engine put it.
+local function RandomBoxPos(teamID)
+	local box = TeamStartBox(teamID)
+	if not box then
+		return nil
+	end
+	-- stay off the very edge of the box
+	local padX = math.min(96, (box[3] - box[1]) / 4)
+	local padZ = math.min(96, (box[4] - box[2]) / 4)
+	local x, z
+	for _ = 1, 24 do
+		x = box[1] + padX + math.random() * (box[3] - box[1] - 2 * padX)
+		z = box[2] + padZ + math.random() * (box[4] - box[2] - 2 * padZ)
+		if Spring.GetGroundHeight(x, z) > 0 then
+			break
+		end
+	end
+	return x, z
+end
+
+-- (x, z) moved away from every position in `placed` it is too close to.
+local function SeparateFrom(x, z, placed)
+	for attempt = 1, 12 do
+		local clash
+		for _, p in ipairs(placed) do
+			local dx, dz = x - p[1], z - p[2]
+			if dx * dx + dz * dz < BOX_MIN_SEPARATION * BOX_MIN_SEPARATION then
+				clash = p
+				break
+			end
+		end
+		if not clash then
+			break
+		end
+		local ang = attempt * 2.4
+		x = clash[1] + (BOX_MIN_SEPARATION + 8) * math.cos(ang)
+		z = clash[2] + (BOX_MIN_SEPARATION + 8) * math.sin(ang)
+	end
+	return x, z
 end
 
 --------------------------------------------------------------------------------
@@ -508,6 +619,15 @@ function gadget:GameStart()
 		Spring.Echo("[Game Spawn] GG.StartSpots missing (game_start_spots.lua not loaded?) — skipping placement phase")
 	end
 
+	-- The lobby set start boxes ("choose in game"): the placement phase has
+	-- each team pick a position inside its box instead of one of the spots.
+	-- With fixed or random positions from the lobby, the spots are used.
+	if not skipPlacement and Game.startPosType == 2 and ReadStartBoxes() then
+		placementMode = "boxes"
+		usePlacement  = true
+	end
+	Spring.SetGameRulesParam("placementMode", placementMode)
+
 	-- Faction chooser skipped: lock in the lobby's side for every team (AI
 	-- included) and let the faction phase end on the first game frame.  A team
 	-- with no usable lobby side is left unset and gets a random faction there.
@@ -533,6 +653,7 @@ function gadget:GameStart()
 	Spring.Echo("[Game Spawn] Human teams=" .. #humanTeams ..
 			            "  AI teams=" .. (#allNonGaiaTeams - #humanTeams) ..
 			            "  usePlacement=" .. tostring(usePlacement) ..
+			            "  placementMode=" .. placementMode ..
 			            "  skipFaction=" .. tostring(skipFaction) ..
 			            "  skipPlacement=" .. tostring(skipPlacement) ..
 			            (isMission and ("  Coilbox mission=" .. modOptions.coilbox_mission) or ""))
@@ -576,9 +697,24 @@ function gadget:RecvLuaMsg(msg, playerID)
 			pendingFactionAdvance = true
 		end
 
+		-- ── Position in a start box (tentative) ──────────────────────────────────
+	elseif firstByte == BOX_BYTE then
+		if phase ~= "placement" or placementMode ~= "boxes" then return end
+
+		local sx, sz = msg:match("^.(%-?%d+%.?%d*) (%-?%d+%.?%d*)$")
+		local x, z = tonumber(sx), tonumber(sz)
+		if not x or not z then return end
+
+		local teamID = SenderTeam(playerID)
+		if not teamID then return end   -- a spectator has no say
+		if placementConfirmed[teamID] then return end   -- already locked
+		if not InTeamStartBox(teamID, x, z) then return end
+
+		SetBoxPos(teamID, x, z)
+
 		-- ── Spot selection (tentative) ────────────────────────────────────────────
 	elseif firstByte == SELECT_BYTE then
-		if phase ~= "placement" then return end
+		if phase ~= "placement" or placementMode ~= "spots" then return end
 
 		local spotIdx = tonumber(msg:sub(2) or "0")
 		if not spotIdx or not mapSpots[spotIdx] then return end
@@ -623,6 +759,16 @@ function gadget:RecvLuaMsg(msg, playerID)
 		local teamID = SenderTeam(playerID)
 		if not teamID then return end   -- a spectator has no say
 		if placementConfirmed[teamID] then return end
+
+		if placementMode == "boxes" then
+			if not boxPos[teamID] then return end   -- must pick before confirming
+			ConfirmBoxPos(teamID)
+			Spring.Echo("[Game Spawn] Team " .. teamID .. " confirmed its start position")
+			if CheckAllPlacementConfirmed() then
+				pendingPlacementAdvance = true
+			end
+			return
+		end
 
 		local spotIdx = selectedSpots[teamID]
 		if not spotIdx then return end   -- must select before confirming
@@ -673,9 +819,22 @@ function gadget:GameFrame(n)
 				Spring.SetGameRulesParam("placementDeadlineFrame", placementDeadline)
 				Spring.Echo("[Game Spawn] Phase: placement  deadline=" .. placementDeadline)
 
+				if placementMode == "boxes" then
+					for _, teamID in ipairs(allNonGaiaTeams) do
+						if IsTeamAI(teamID) then
+							-- an AI cannot click: a random position in its box, at once
+							local x, z = RandomBoxPos(teamID)
+							if x then
+								SetBoxPos(teamID, x, z)
+							end
+							ConfirmBoxPos(teamID)
+						end
+					end
+				end
+
 				-- AI teams: auto-place and confirm immediately
 				for _, teamID in ipairs(allNonGaiaTeams) do
-					if IsTeamAI(teamID) then
+					if placementMode == "spots" and IsTeamAI(teamID) then
 						local spotIdx = AutoSelectSpot(teamID)
 						if spotIdx then
 							AssignSpot(teamID, spotIdx)
@@ -713,7 +872,40 @@ function gadget:GameFrame(n)
 			end
 		end
 
-		if n >= placementDeadline then
+		if n >= placementDeadline and placementMode == "boxes" then
+			-- A player who did not confirm starts at the position they picked;
+			-- one who picked none gets a random one in the box.
+			for _, teamID in ipairs(humanTeams) do
+				if not placementConfirmed[teamID] then
+					if not boxPos[teamID] then
+						Spring.Echo("[Game Spawn] Team " .. teamID .. " placement timed out — auto-placing")
+						local x, z = RandomBoxPos(teamID)
+						if x then
+							SetBoxPos(teamID, x, z)
+						end
+					end
+					ConfirmBoxPos(teamID)
+				end
+			end
+
+			-- A team without a position (no box, and none picked) starts where
+			-- the engine put it.
+			local placed = {}
+			for _, teamID in ipairs(allNonGaiaTeams) do
+				local pos = boxPos[teamID]
+				if pos then
+					local x, z = SeparateFrom(pos[1], pos[2], placed)
+					placed[#placed + 1] = { x, z }
+					SpawnStartUnit(teamID, x, z)
+				else
+					SpawnStartUnit(teamID, nil, nil)
+				end
+			end
+
+			phase = "done"
+			Spring.SetGameRulesParam("phase", "done")
+
+		elseif n >= placementDeadline then
 			-- Auto-place any human team that hasn't confirmed
 			for _, teamID in ipairs(humanTeams) do
 				if not placementConfirmed[teamID] then

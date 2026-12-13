@@ -140,6 +140,10 @@
 			align-items: center;
 			pointer-events: auto;
 		}
+		/* an id outranks the theme's .hidden class, so say it again */
+		#placement.hidden {
+			display: none;
+		}
 		#words {
 			flex: 1;
 			margin-right: 16dp;

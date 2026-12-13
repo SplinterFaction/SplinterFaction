@@ -13,8 +13,20 @@
 --  This widget also hides the rest of the interface for the whole pregame flow
 --  (the faction phase included); see "pregame UI hiding" below.
 --
+--  When the lobby set start boxes ("choose in game") there are no spots to
+--  pick from: each allyteam's box is drawn on the ground and on the minimap,
+--  and a click anywhere inside the player's own box, on either, picks that
+--  position. See "start boxes" below.
+--
+--  One more case: start boxes from the lobby with placement skipped (the
+--  "Skip Start Placement" modoption, or a Coilbox mission). Then the engine
+--  asks for the position itself, before the game begins, and draws nothing to
+--  go by: the boxes and the positions picked so far are shown here, while
+--  that lasts. See "the engine's own step" below.
+--
 --  Phase protocol (game rules params written by game_spawn.lua):
 --    "phase"                  "faction" | "placement" | "done"
+--    "placementMode"          "spots" | "boxes"
 --    "placementDeadlineFrame"  frame number of the placement deadline
 --    "spotCount"               total number of spots
 --    "isFFA"                   1 = all spots open to all, 0 = sided
@@ -23,8 +35,13 @@
 --    "spot_N_at"               allyteam owner (-1 = all in FFA)
 --    "spotclaim_N"             teamID that claimed spot N, or -1
 --
+--  In "boxes" mode, team rules params (allied-only, as the spot claims are):
+--    "placeX", "placeZ"        the position the team picked
+--    "placeConfirmed"          1 once it confirmed
+--
 --  Messages sent to the game_spawn gadget with SendLuaRulesMsg:
 --    "\139" .. spotIdx         tentative spot selection
+--    "\141" .. x .. " " .. z   tentative position in the start box
 --    "\140"                    confirm placement
 --
 --  Replaces gui_static_placement.lua (kept in Widgets/disabled/). The reading
@@ -55,6 +72,7 @@ local DOCUMENT_PATH = "LuaUI/rml/placement.rml"
 -- must match game_spawn.lua
 local SELECT_BYTE  = "\139"
 local CONFIRM_BYTE = "\140"
+local BOX_BYTE     = "\141"
 
 -- must match #placement in placement.rml
 local PANEL_WIDTH  = 560
@@ -195,6 +213,15 @@ local myConfirmed  = nil  -- server-acknowledged confirmed spot index
 local localPending = nil  -- local pending index (waiting for server ack)
 local shareMode    = false -- true when no free same-side spots remain (overflow)
 local confirmed    = false -- the player has confirmed a spot
+
+-- "boxes" mode (the lobby set start boxes)
+local mode      = "spots" -- "spots" | "boxes", from the game rules param "placementMode"
+local boxes     = {}      -- list of {allyteam, x1, z1, x2, z2, mine, color = {r, g, b}}
+local myBox     = nil     -- the player's own, or nil (none set: the whole map)
+local picks     = {}      -- teamID -> {x, z, confirmed, name, color}: positions that can be seen
+local pickOrder = {}      -- the teamIDs in picks, sorted
+local pickSignature = ""  -- the teams the markers were made for
+local engineStep = false  -- showing the boxes for the engine's own step, before the game begins
 
 local secondsLeft    = PLACEMENT_SECONDS
 local lastBeepSecond = nil
@@ -387,6 +414,155 @@ local function MinimapPickSpot(x, y)
 end
 
 --------------------------------------------------------------------------------
+-- start boxes
+--
+-- The lobby's boxes come from the engine (Spring.GetAllyTeamStartBox), the
+-- positions picked in them from team rules params. A player sees their
+-- allies' picks only; a spectator sees every team's.
+--------------------------------------------------------------------------------
+
+local BOX_OWN   = {0.435, 0.863, 0.549} -- #6fdc8c, as an open spot
+local BOX_OTHER = {1.000, 0.353, 0.310} -- #ff5a4f, as the other side's spots
+local BOX_EDGE  = 14                    -- width of a box's edge on the ground, in elmos
+
+local function LoadBoxes()
+	boxes, myBox = {}, nil
+	local gaiaAlly = select(6, Spring.GetTeamInfo(Spring.GetGaiaTeamID(), false))
+	for _, allyID in ipairs(Spring.GetAllyTeamList()) do
+		local teams = Spring.GetTeamList(allyID) or {}
+		local x1, z1, x2, z2 = Spring.GetAllyTeamStartBox(allyID)
+		if allyID ~= gaiaAlly and #teams > 0 and x1 and x2 > x1 and z2 > z1
+				and not (x1 <= 0 and z1 <= 0 and x2 >= mapSizeX and z2 >= mapSizeZ) then
+			local box = {allyteam = allyID, x1 = x1, z1 = z1, x2 = x2, z2 = z2}
+			box.mine = not isSpectator and allyID == myAllyTeamID
+			if isSpectator then
+				-- a spectator has no side: each box in its first team's color
+				local r, g, b = Spring.GetTeamColor(teams[1])
+				box.color = {r, g, b}
+			else
+				box.color = box.mine and BOX_OWN or BOX_OTHER
+			end
+			boxes[#boxes + 1] = box
+			if box.mine then
+				myBox = box
+			end
+		end
+	end
+	Spring.Echo("[Placement] Start boxes: " .. #boxes)
+end
+
+-- whether the player may start at (x, z): inside their box, or anywhere on
+-- the map when their side has none
+local function InMyBox(x, z)
+	if myBox then
+		return x >= myBox.x1 and x <= myBox.x2 and z >= myBox.z1 and z <= myBox.z2
+	end
+	return x >= 0 and x <= mapSizeX and z >= 0 and z <= mapSizeZ
+end
+
+-- The point of the map under a screen position, on the ground or through the
+-- minimap, or nil.
+local function WorldAt(x, y)
+	local onMinimap = spIsAboveMiniMap and spIsAboveMiniMap(x, y)
+	local _, coords = spTraceScreenRay(x, y, true, onMinimap and true or false)
+	if type(coords) ~= "table" then
+		return nil
+	end
+	return coords[1], coords[3]
+end
+
+local function UpdatePicks()
+	picks, pickOrder = {}, {}
+	local teams = isSpectator and Spring.GetTeamList() or Spring.GetTeamList(myAllyTeamID) or {}
+	local gaia = Spring.GetGaiaTeamID()
+	for _, tID in ipairs(teams) do
+		local x, z
+		if tID == gaia then
+			-- none
+		elseif engineStep then
+			-- the engine's own step: the position it holds for the team, once
+			-- one was clicked (until then it is off the map)
+			local ex, ey, ez = Spring.GetTeamStartPosition(tID)
+			if ex and ex > 0 and ez > 0 and ey > -500 then
+				x, z = ex, ez
+			end
+		else
+			x = spGetTeamRulesParam(tID, "placeX")
+			z = x and spGetTeamRulesParam(tID, "placeZ")
+		end
+		if x and z then
+			local name = TeamName(tID) or ("Team " .. tID)
+			if #name > NAME_MAX_CHARS then
+				name = name:sub(1, NAME_MAX_CHARS - 2) .. ".."
+			end
+			local r, g, b = Spring.GetTeamColor(tID)
+			picks[tID] = {
+				x = x, z = z,
+				confirmed = not engineStep and spGetTeamRulesParam(tID, "placeConfirmed") == 1,
+				name = name,
+				color = hud.ReadableColor(r, g, b),
+			}
+			pickOrder[#pickOrder + 1] = tID
+		end
+	end
+	table.sort(pickOrder)
+
+	if engineStep then
+		return
+	end
+	local mine = not isSpectator and picks[myTeamID]
+	mySelected = mine and true or nil
+	if mine and mine.confirmed then
+		confirmed = true
+	end
+end
+
+-- What a pick is to the local player, in the states of the spot markers.
+local function PickState(tID)
+	local pick = picks[tID]
+	if engineStep then
+		return (tID == myTeamID and not isSpectator) and "mine" or "mate"
+	end
+	if tID == myTeamID and not isSpectator then
+		return (pick.confirmed or confirmed) and "done" or "mine"
+	end
+	return "mate"
+end
+
+local function PickStatus(tID)
+	local pick = picks[tID]
+	if engineStep then
+		return (tID == myTeamID and not isSpectator) and "Your pick" or "Picked"
+	end
+	if tID == myTeamID and not isSpectator then
+		return (pick.confirmed or confirmed) and "Confirmed" or "Your pick"
+	end
+	return pick.confirmed and "Ready" or "Choosing"
+end
+
+-- One marker for each pick, as the spot markers but with the name of who
+-- picked there in place of a number. They never take the mouse: a click on
+-- one is a click on the ground behind it.
+local function PicksRML()
+	local parts = {}
+	for _, tID in ipairs(pickOrder) do
+		local pick = picks[tID]
+		parts[#parts + 1] = string.format(
+			'<div id="p%d" class="spot pick hidden">' ..
+				'<div class="card">' ..
+					'<div class="bracket tl"/><div class="bracket br"/>' ..
+					'<div class="head"><div id="p%d-status" class="status"/></div>' ..
+					'<div class="rule"/>' ..
+					'<div class="names"><div class="who" style="color: %s;">%s</div></div>' ..
+				'</div>' ..
+				'<div class="stem"/><div class="pin"/>' ..
+			'</div>',
+			tID, tID, pick.color, hud.Escape(pick.name))
+	end
+	return table.concat(parts)
+end
+
+--------------------------------------------------------------------------------
 -- pregame UI hiding (carried over, plus the WG.HudPregame flag)
 --------------------------------------------------------------------------------
 
@@ -544,12 +720,12 @@ end
 -- True when the marker of spot i, with its pin at (px, py) top-down, would
 -- cover any part of the minimap. RmlUi draws over the engine minimap, so such
 -- a marker is hidden; the spot is still shown on the minimap itself.
-local function MarkerOverMinimap(i, px, py, mm)
+local function MarkerOverMinimap(nameCount, px, py, mm)
 	if not mm then return false end
 	local s = widgetScale
 	local height = CARD_BASE_H
-	if spotNameCount[i] then
-		height = height + CARD_NAMES_H + NAME_LINE_H * spotNameCount[i]
+	if nameCount then
+		height = height + CARD_NAMES_H + NAME_LINE_H * nameCount
 	end
 	local left   = px - CARD_HALF_W * s
 	local right  = px + CARD_HALF_W * s
@@ -568,7 +744,7 @@ local function RefreshSpots()
 		local gy = spGetGroundHeight(spot.x, spot.z) or 0
 		local sx, sy = spWorldToScreenCoords(spot.x, gy, spot.z)
 		local visible = sx and sx > -margin and sx < vsx + margin and sy > -margin and sy < vsy + margin
-			and not MarkerOverMinimap(i, sx, vsy - sy, mm)
+			and not MarkerOverMinimap(spotNameCount[i], sx, vsy - sy, mm)
 		view.SetClass(id, "hidden", not visible)
 		if visible then
 			view.SetStyle(id, "left", math.floor(sx) .. "px")
@@ -589,12 +765,54 @@ local function RefreshSpots()
 	end
 end
 
+-- "boxes" mode: the markers of the picks that can be seen
+local function RefreshPicks()
+	local signature = table.concat(pickOrder, ",")
+	for _, tID in ipairs(pickOrder) do
+		signature = signature .. "|" .. picks[tID].name .. picks[tID].color
+	end
+	if signature ~= pickSignature then
+		pickSignature = signature
+		view.Element("spots").inner_rml = PicksRML()
+		view.Forget()
+	end
+	local margin = MARKER_REACH * widgetScale
+	local mmLeft, mmTop, mmRight, mmBottom = MinimapRect()
+	local mm = mmLeft and {mmLeft, mmTop, mmRight, mmBottom} or nil
+	for _, tID in ipairs(pickOrder) do
+		local pick = picks[tID]
+		local id = "p" .. tID
+		local gy = spGetGroundHeight(pick.x, pick.z) or 0
+		local sx, sy = spWorldToScreenCoords(pick.x, gy, pick.z)
+		local visible = sx and sx > -margin and sx < vsx + margin and sy > -margin and sy < vsy + margin
+			and not MarkerOverMinimap(1, sx, vsy - sy, mm)
+		view.SetClass(id, "hidden", not visible)
+		if visible then
+			view.SetStyle(id, "left", math.floor(sx) .. "px")
+			view.SetStyle(id, "top", math.floor(vsy - sy) .. "px")
+			local state = PickState(tID)
+			for _, name in ipairs(STATES) do
+				view.SetClass(id, name, state == name)
+			end
+			view.SetText(id .. "-status", PickStatus(tID))
+		end
+	end
+end
+
 local function RefreshPanel()
 	local title, quiet
 	if isSpectator then
 		title = "Players are choosing start positions"
 	elseif confirmed then
 		title = "Waiting for others..."
+	elseif mode == "boxes" then
+		if mySelected then
+			title = "Start position picked. Confirm, or click to move it."
+		elseif myBox then
+			title, quiet = "Click inside your start box to pick a start position", true
+		else
+			title, quiet = "Click on the map to pick a start position", true
+		end
 	elseif mySelected then
 		title = "Spot " .. mySelected .. " selected. Confirm when ready."
 	elseif shareMode then
@@ -621,9 +839,18 @@ local function RefreshPanel()
 end
 
 local function Refresh()
-	view.SetClass("root", "hidden", not active)
-	if active then
-		RefreshSpots()
+	view.SetClass("root", "hidden", not (active or engineStep))
+	-- the panel belongs to the placement phase: the engine's own step has the
+	-- engine's prompt and Ready button
+	view.SetClass("placement", "hidden", engineStep)
+	if engineStep then
+		RefreshPicks()
+	elseif active then
+		if mode == "boxes" then
+			RefreshPicks()
+		else
+			RefreshSpots()
+		end
 		RefreshPanel()
 	end
 end
@@ -678,11 +905,8 @@ function widget:Initialize()
 			TrySelectSpot(i)
 		end
 	end)
-	container:AddEventListener("mouseover", function(event)
-		markerHover = hud.EventAttribute(event, "data-spot")
-	end)
-	container:AddEventListener("mouseout", function()
-		markerHover = nil
+	hud.TrackHover(container, "data-spot", function(index)
+		markerHover = index
 	end)
 
 	hud.OnClick(view, "confirm", function()
@@ -731,12 +955,66 @@ function widget:GameStart()
 	isSpectator = Spring.GetSpectatingState()
 end
 
+-- With "choose in game" the engine has its own step before the game begins:
+-- it asks each player to click a start position and press Ready. The
+-- placement phase does that job once the game runs, so the engine's step is
+-- answered for the player: taking this call-in hides the engine's prompt, and
+-- the second value returned says the player is ready.
+-- Not when placement is skipped (by the modoption, or in a Coilbox mission):
+-- then the position clicked in the engine's step is where the team starts.
+local function PlacementSkipped()
+	local options = Spring.GetModOptions() or {}
+	local skip = options.skipplacement
+	if skip == true or skip == 1 or skip == "1" or skip == "true" then
+		return true
+	end
+	local mission = options.coilbox_mission
+	return type(mission) == "string" and mission:match("%S") ~= nil
+end
+
+local answerEngineSetup = (Game.startPosType == 2) and not PlacementSkipped()
+
+-- The engine's own step, when it is left to the engine (placement skipped):
+-- the boxes and the picks are shown for it until the game begins.
+local showEngineStep = (Game.startPosType == 2) and PlacementSkipped()
+
+local function EndEngineStep()
+	if engineStep then
+		engineStep = false
+		boxes, myBox = {}, nil
+		picks, pickOrder, pickSignature = {}, {}, ""
+		view.Element("spots").inner_rml = ""
+		view.Forget()
+		Refresh()
+	end
+end
+
+function widget:GameSetup(state, ready, playerStates)
+	if not answerEngineSetup then
+		return false
+	end
+	return true, true
+end
+
 function widget:Update()
 	if not document then
 		return
 	end
 	if not gameStarted then
-		if Spring.GetGameFrame() > 0 then gameStarted = true end
+		if Spring.GetGameFrame() > 0 then
+			gameStarted = true
+			EndEngineStep()
+		elseif showEngineStep then
+			isSpectator  = Spring.GetSpectatingState()
+			myTeamID     = Spring.GetMyTeamID()
+			myAllyTeamID = Spring.GetMyAllyTeamID()
+			if not engineStep then
+				engineStep = true
+				LoadBoxes()
+			end
+			UpdatePicks()
+			Refresh()
+		end
 		return
 	end
 
@@ -763,9 +1041,14 @@ function widget:Update()
 	-- first frame of the placement phase: load the spots and make a marker each
 	if not active then
 		active = true
-		LoadSpots()
-		view.Element("spots").inner_rml = SpotsRML()
-		view.Forget()
+		mode = (spGetGameRulesParam("placementMode") == "boxes") and "boxes" or "spots"
+		if mode == "boxes" then
+			LoadBoxes()
+		else
+			LoadSpots()
+			view.Element("spots").inner_rml = SpotsRML()
+			view.Forget()
+		end
 		Place()
 	end
 
@@ -779,6 +1062,17 @@ function widget:Update()
 	if secondsLeft <= COUNTDOWN_BEEP_AT and secondsLeft ~= lastBeepSecond and secondsLeft > 0 then
 		spPlaySoundFile("hover", 0.6, "ui")
 		lastBeepSecond = secondsLeft
+	end
+
+	if mode == "boxes" then
+		-- the game acknowledges our pick; allies' picks change too
+		UpdatePicks()
+		if framesLeft == 0 then
+			widgetHandler:RemoveWidget(self)
+			return
+		end
+		Refresh()
+		return
 	end
 
 	-- the server acknowledges our selection; allies' claims change too
@@ -822,6 +1116,12 @@ end
 function widget:MousePress(x, y, button)
 	if not active or not gameStarted then return false end
 	if button ~= 1 or confirmed or isSpectator then return false end
+	if mode == "boxes" then
+		-- a press inside the box, on the ground or on the minimap, is ours; one
+		-- outside it is left to the camera and the minimap
+		local wx, wz = WorldAt(x, y)
+		return (wx and InMyBox(wx, wz)) and true or false
+	end
 	local mmSpot = MinimapPickSpot(x, y)
 	return (mmSpot and SpotOnMySide(mmSpot)) and true or false
 end
@@ -829,6 +1129,15 @@ end
 function widget:MouseRelease(x, y, button)
 	if not active or not gameStarted then return false end
 	if button ~= 1 or confirmed or isSpectator then return false end
+	if mode == "boxes" then
+		local wx, wz = WorldAt(x, y)
+		if wx and InMyBox(wx, wz) then
+			PlayClickSound()
+			spSendLuaRulesMsg(BOX_BYTE .. string.format("%d %d", wx, wz))
+			return true
+		end
+		return false
+	end
 	local mmSpot = MinimapPickSpot(x, y)
 	if mmSpot and SpotOnMySide(mmSpot) then
 		TrySelectSpot(mmSpot)
@@ -844,8 +1153,69 @@ end
 -- quads a frame for the half minute this lasts.
 --------------------------------------------------------------------------------
 
+-- "boxes" mode, on the ground: each box as a tint with a brighter edge.
+function widget:DrawWorldPreUnit()
+	if not engineStep and (not active or not gameStarted or mode ~= "boxes") then return end
+	gl.DepthTest(false)
+	for _, box in ipairs(boxes) do
+		local c = box.color
+		local x1, z1, x2, z2 = box.x1, box.z1, box.x2, box.z2
+		gl.Color(c[1], c[2], c[3], box.mine and 0.10 or 0.07)
+		gl.DrawGroundQuad(x1, z1, x2, z2)
+		gl.Color(c[1], c[2], c[3], box.mine and 0.85 or 0.5)
+		local e = BOX_EDGE
+		gl.DrawGroundQuad(x1, z1, x2, z1 + e)
+		gl.DrawGroundQuad(x1, z2 - e, x2, z2)
+		gl.DrawGroundQuad(x1, z1 + e, x1 + e, z2 - e)
+		gl.DrawGroundQuad(x2 - e, z1 + e, x2, z2 - e)
+	end
+	gl.Color(1, 1, 1, 1)
+	gl.DepthTest(true)
+end
+
+-- "boxes" mode, on the minimap: the boxes, and a small square in the team's
+-- place for each pick that can be seen.
+local function DrawBoxesInMiniMap(sx, sy)
+	for _, box in ipairs(boxes) do
+		local c = box.color
+		local ax, ay = WorldToMinimapPx(box.x1, box.z1, sx, sy)
+		local bx, by = WorldToMinimapPx(box.x2, box.z2, sx, sy)
+		local x0, x1 = math.min(ax, bx), math.max(ax, bx)
+		local y0, y1 = math.min(ay, by), math.max(ay, by)
+		gl.Color(c[1], c[2], c[3], box.mine and 0.16 or 0.10)
+		gl.Rect(x0, y0, x1, y1)
+		gl.Color(c[1], c[2], c[3], box.mine and 0.95 or 0.6)
+		local t = box.mine and 2 or 1
+		gl.Rect(x0, y0, x1, y0 + t)
+		gl.Rect(x0, y1 - t, x1, y1)
+		gl.Rect(x0, y0 + t, x0 + t, y1 - t)
+		gl.Rect(x1 - t, y0 + t, x1, y1 - t)
+	end
+	local ms = math.max(3, math.floor(MMARK_SIZE * widgetScale * 0.5))
+	for _, tID in ipairs(pickOrder) do
+		local pick = picks[tID]
+		local st = MINIMAP_STYLE[PickState(tID)]
+		local px, py = WorldToMinimapPx(pick.x, pick.z, sx, sy)
+		local bc = st.bracket
+		gl.Color(bc[1], bc[2], bc[3], 1)
+		gl.Rect(px - ms - 1, py - ms - 1, px + ms + 1, py + ms + 1)
+		local r, g, b = Spring.GetTeamColor(tID)
+		gl.Color(r, g, b, 1)
+		gl.Rect(px - ms + 1, py - ms + 1, px + ms - 1, py + ms - 1)
+	end
+	gl.Color(1, 1, 1, 1)
+end
+
 function widget:DrawInMiniMap(sx, sy)
+	if engineStep then
+		DrawBoxesInMiniMap(sx, sy)
+		return
+	end
 	if not active or not gameStarted then return end
+	if mode == "boxes" then
+		DrawBoxesInMiniMap(sx, sy)
+		return
+	end
 
 	local ms = math.max(4, math.floor(MMARK_SIZE * widgetScale))
 	local bt = math.max(1, math.floor(ms * 0.2))      -- bracket thickness

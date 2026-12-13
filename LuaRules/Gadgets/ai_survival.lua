@@ -379,6 +379,10 @@ local function ResolveSpawnPoint(teamID)
 		local sz = (spGetGameRulesParam("spot_" .. spotIdx .. "_z"))
 		if sx and sz then return sx, sz end
 	end
+	-- placement in a start box (the lobby set boxes): the position itself
+	local px = (spGetTeamRulesParam(teamID, "placeX"))
+	local pz = (spGetTeamRulesParam(teamID, "placeZ"))
+	if px and pz then return px, pz end
 	local x, _, z = spGetTeamStartPosition(teamID)
 	if x and x > 0 then return x, z end
 	return env.mapSizeX / 2, env.mapSizeZ / 2   -- last resort: map centre
