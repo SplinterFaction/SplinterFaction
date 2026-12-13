@@ -58,9 +58,9 @@ local tuning = {
 
 	widthBase        = 2.2,  -- ribbon half-width = bolt_width * (widthBase + widthPerPower * power)
 	widthPerPower    = 4.5,
-	lifeBase         = 9,    -- frames
-	lifePerPower     = 9,
-	framesPerStrike  = 3,    -- default strikes = life / framesPerStrike
+	lifeBase         = 18,    -- frames
+	lifePerPower     = 18,
+	framesPerStrike  = 6,    -- default strikes = life / framesPerStrike
 	forksBase        = 1,
 	forksPerPower    = 2,
 	chainBase        = 1,
