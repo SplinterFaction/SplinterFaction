@@ -72,6 +72,10 @@ local unitDef                     = {
 		unitguide = [[The Fusion Energy Generator is the Tier 2 power plant, producing 450 energy from a medium-sized installation. It represents a meaningful step up from the Fission Generator and provides a stable energy foundation for mid-game economies without requiring the investment of higher-tier structures. Build several to sustain the energy demands that Tier 2 units and upgrades introduce.]],
 		unittype				  = "building",
 		unitrole				  = "Economy",
+		-- Build time is cost divided by a tier factor (alldefs_post), which makes a
+		-- building this expensive go up in seconds and drain the whole economy
+		-- while it does. This stretches the build without touching the cost.
+		buildtimemultiplier       = 2,
 		buildmenucategory		  = "Economy",
 		simpleaiunittype          = "energygenerator",
 		buildcostenergyoverride   = 4800,

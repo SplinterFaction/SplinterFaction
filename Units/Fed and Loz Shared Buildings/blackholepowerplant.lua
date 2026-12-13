@@ -71,6 +71,10 @@ local unitDef                     = {
 		unitguide = [[The Black Hole Power Facility is the apex energy generator available to both factions, harnessing singularity-based power conversion to produce 20000 energy — more than any other structure in the game. Its enormous footprint, extreme cost, and Tier 4 requirement make it a late-game commitment, but a single facility can sustain an energy economy that nothing else can match at comparable size. Protect it accordingly.]],
 		unittype				  = "building",
 		unitrole				  = "Economy",
+		-- Build time is cost divided by a tier factor (alldefs_post), which makes a
+		-- building this expensive go up in seconds and drain the whole economy
+		-- while it does. This stretches the build without touching the cost.
+		buildtimemultiplier       = 4,
 		buildmenucategory		  = "Economy",
 		simpleaiunittype          = "energygenerator",
 		buildcostenergyoverride   = 162000,

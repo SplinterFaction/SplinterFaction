@@ -71,6 +71,10 @@ local unitDef                     = {
 		unitguide = [[The Large Resource Storage Facility provides 20,000 units each of metal and energy storage alongside 500 supply capacity — the largest storage structure in the game. At Tier 3 it enables the resource reserves needed to sustain prolonged Tier 3 and Tier 4 operations without income fluctuation disrupting critical build queues. The supply grant also contributes meaningfully to fielding larger armies.]],
 		unittype				  = "building",
 		unitrole				  = "Economy",
+		-- Build time is cost divided by a tier factor (alldefs_post), which makes a
+		-- building this expensive go up in seconds and drain the whole economy
+		-- while it does. This stretches the build without touching the cost.
+		buildtimemultiplier       = 6,
 		buildmenucategory		  = "Economy",
 		simpleaiunittype          = "storage",
 		iseco                     = 1,

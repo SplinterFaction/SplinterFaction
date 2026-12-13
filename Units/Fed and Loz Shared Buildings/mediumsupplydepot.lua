@@ -67,6 +67,10 @@ local unitDef                     = {
 		unitguide = [[The Medium Supply Depot provides 100 supply capacity at Tier 2, enabling a meaningfully larger standing army than the basic depot allows. It has no storage or other function — it exists solely to raise your unit ceiling. Build them when your army composition is consistently hitting supply limits before you run out of metal to spend.]],
 		unittype				  = "building",
 		unitrole				  = "Economy",
+		-- Build time is cost divided by a tier factor (alldefs_post), which makes a
+		-- building this expensive go up in seconds and drain the whole economy
+		-- while it does. This stretches the build without touching the cost.
+		buildtimemultiplier       = 2.5,
 		buildmenucategory		  = "Economy",
 		simpleaiunittype          = "supplydepot",
 		iseco                     = 1,

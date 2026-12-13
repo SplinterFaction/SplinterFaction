@@ -67,6 +67,10 @@ local unitDef                     = {
 		unitguide = [[The Medium Resource Storage Facility provides 2000 units each of metal and energy storage in a moderate footprint at Tier 2. Its primary value is extending the resource buffer available during mid-game expansion — preventing income spikes from going to waste and smoothing out the energy fluctuations that come with running multiple production facilities simultaneously.]],
 		unittype				  = "building",
 		unitrole				  = "Economy",
+		-- Build time is cost divided by a tier factor (alldefs_post), which makes a
+		-- building this expensive go up in seconds and drain the whole economy
+		-- while it does. This stretches the build without touching the cost.
+		buildtimemultiplier       = 2.5,
 		buildmenucategory		  = "Economy",
 		simpleaiunittype          = "storage",
 		iseco                     = 1,
