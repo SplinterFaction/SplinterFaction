@@ -141,8 +141,7 @@ unitDef                    = {
 		supply_cost              = 1,
 		trail_pieces             = "wingtiplr,wingtiprr,canardlf:0.5,canardrf:0.5",
 		trail_width              = "3.5",  -- optional
-		normaltex                = "unittextures/lego2skin_explorernormal.dds", 
-		buckettex                = "unittextures/lego2skin_explorerbucket.dds",
+		normaltex                = "unittextures/fedsparrow_normal.dds", 
 		factionname	             = "Federation of Kala",
 		unitguide = [[A fast, agile interceptor purpose-built to deny enemy air operations. Its particle beam hits hard and reloads quickly, and its tight turn radius lets it stay on target through evasive maneuvers. The Sparrow has no ground attack capability whatsoever — it exists solely to kill aircraft, and at that job it excels. Pair it with ground-based anti-air for layered coverage.]],
 	},

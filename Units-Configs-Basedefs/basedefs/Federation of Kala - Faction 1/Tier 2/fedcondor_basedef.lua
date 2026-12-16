@@ -209,8 +209,7 @@ unitDef                    = {
 		supply_cost              = 1,
 		trail_pieces             = "wingtiplf,wingtiprf,canardlf:0.5,canardrf:0.5,canardlr:0.5,canardrr:0.5",
 		trail_width              = "7",  -- optional
-		normaltex                = "unittextures/lego2skin_explorernormal.dds", 
-		buckettex                = "unittextures/lego2skin_explorerbucket.dds",
+		normaltex                = "unittextures/fedcondor_normal.dds", 
 		factionname	             = "Federation of Kala",
 		unitguide = [[The Condor is the Federation's Tech 2 combat transport. Its five cargo slots lift Tech 1 and Tech 2 ground units — five Tech 1 units, or two Tech 2 units and one Tech 1 — and set them down together, directly into contested territory. Unlike a standard transport, it carries a downward-firing particle cannon that allows it to suppress ground targets while loading or unloading its cargo. It is a gunship and should be treated as one. Its ability to project force during the deployment window makes it far more survivable than a transport that arrives defenseless. The real threat the Condor poses is strategic — it can put a strike group somewhere the enemy did not expect.]],
 	},

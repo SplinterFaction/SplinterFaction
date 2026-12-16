@@ -1287,7 +1287,7 @@ Base layout is free power. It costs nothing but thought.
 
 Every unit occupies a role. SplinterFaction's ground rosters follow a consistent shape at each tech tier, which makes them easy to learn: **a raider, a main battle tank, and an artillery piece** — with the artillery frequently doubling as anti-air.
 
-**SCOUT** — Fast, cheap, sees far, often unarmed. Its job is *information*, not damage. Both factions use the **Gnat** air scout drone. Build them early and keep building them.
+**SCOUT** — Fast, cheap, sees far, often unarmed. Its job is *information*, not damage. Each faction has its own air scout drone: the Federation flies the **Swift**, the Loz Alliance the **Gnat**. Build them early and keep building them.
 
 **RAIDER** — Fast, cheap, hits hard, dies fast. Its job is to get *behind* the enemy line and kill constructors, converters and supply depots. Fed's **A.K.** and Loz's **Diamondback** are the archetypes. Raiders lose head-on fights and should never be in one.
 
@@ -2516,7 +2516,7 @@ They can't. See §20. This is also intentional.
 ### Command and Construction
 
 **Federation Command Unit**
-The Federation Commander is the player's starting unit and the foundation of every match. It builds all structures, reclaims wreckage, and captures enemy buildings, while its EMG Disruption Cannon provides a meaningful self-defense option that stacks impairment on anything it hits. The Commander upgrades through four tiers alongside overall tech progression, gaining range and dramatically increased weapon damage at each step — by Tier 4 a single hit from its cannon is a serious statement. Losing the Commander ends the game; protecting it while using it aggressively is the central tension of every match.
+The Federation Commander is the player's starting unit and the foundation of every match. It builds all structures, reclaims wreckage, and captures enemy buildings, while its EMG Disruption Cannon provides a meaningful self-defense option that stacks impairment on anything it hits. Two light particle cannons pick their own targets and cover it between shots. The Commander upgrades through four tiers alongside overall tech progression, gaining range and dramatically increased weapon damage at each step — by Tier 4 a single hit from its cannon is a serious statement. Losing the Commander ends the game; protecting it while using it aggressively is the central tension of every match.
 
 **Lifter — Ground Constructor**
 The Federation Engineer is the dedicated ground construction unit, capable of building structures, reclaiming wreckage, and capturing enemy buildings. Engineers are the backbone of any expanding economy — build them early, build them often, and keep them busy. An engineer doing nothing is metal and supply wasted.
@@ -2589,6 +2589,9 @@ The Deleter is a support mech that projects a wide area-cloaking field, conceali
 
 ### Air
 
+**Swift** — *Air scout drone*
+A fast, nimble air scout drone. Doesn’t have a lot of vision range, but it does have the ability to get in and out without getting destroyed too quickly.
+
 **Sparrow** — *Interceptor*
 A fast, agile interceptor purpose-built to deny enemy air operations. Its particle beam hits hard and reloads quickly, and its tight turn radius lets it stay on target through evasive maneuvers. The Sparrow has no ground attack capability whatsoever — it exists solely to kill aircraft, and at that job it excels. Pair it with ground-based anti-air for layered coverage.
 
@@ -2657,7 +2660,7 @@ The Heal Station projects a 500-radius repair field that continuously restores h
 ### Command and Construction
 
 **Loz Alliance Command Unit**
-The Loz Alliance Commander is the player's starting unit and the irreplaceable center of every match. It builds all structures, reclaims wreckage, and captures enemy buildings, while its heat ray weapon accumulates thermal stress on targets with every burst — a sufficiently overheated unit slows to a crawl and, at full heat, explodes. The Commander upgrades through four tiers alongside tech progression, gaining range and dramatically increased damage output at each step. Losing the Commander ends the game; using it aggressively while keeping it alive is the defining challenge of every match.
+The Loz Alliance Commander is the player's starting unit and the irreplaceable center of every match. It builds all structures, reclaims wreckage, and captures enemy buildings, while its heat ray weapon accumulates thermal stress on targets with every burst — a sufficiently overheated unit slows to a crawl and, at full heat, explodes. Two light pulse lasers pick their own targets and cover it between bursts. The Commander upgrades through four tiers alongside tech progression, gaining range and dramatically increased damage output at each step. Losing the Commander ends the game; using it aggressively while keeping it alive is the defining challenge of every match.
 
 **Architect — Ground Constructor**
 The Loz Alliance Engineer is the dedicated ground construction unit, capable of building structures, reclaiming wreckage, and capturing enemy buildings. Engineers are the engine of any expanding economy — build them constantly and keep them busy. A stationary engineer is a wasted investment.
@@ -2721,6 +2724,9 @@ The Emperor Scorpion is a massive Tier 3 artillery vehicle that fires enormous b
 The Silverback is the Loz Alliance's Tier 4 apex ground unit — an Endbringer-class mobile target evaporator that fields a sustained heavy beam railgun, a rapid-fire secondary railgun, and a forward microwave beam that scorches anything in its frontal arc. The heavy railgun alone deals damage that few units in the game can absorb; combined with the secondary railgun's constant suppression and the microwave beam's close-range annihilation capability, the Silverback represents a convergence of firepower that most armies are simply not built to answer. Move it slowly, position it carefully, and let it work.
 
 ### Air
+
+**Gnat** — *Air scout drone*
+A fast, nimble air scout drone. Doesn’t have a lot of vision range, but it does have the ability to get in and out without getting destroyed too quickly.
 
 **Wasp** — *Interceptor*
 The Wasp is the Loz Alliance's Tier 1 interceptor, armed with a forward-firing particle beam cannon that hits hard and reloads quickly. Purpose-built to kill aircraft, it cannot engage ground targets and has no business in any other role. What it does, it does extremely well — get it into the airspace and anything flying becomes a problem.
@@ -2836,11 +2842,6 @@ The Large Resource Storage Facility provides 20,000 units each of metal and ener
 
 **Geothermal Condenser** — *On vents — 2000 storage, +100 supply*
 The Geothermal Condenser is a combined resource storage and supply depot that provides 2000 metal and energy storage alongside 100 supply capacity in a single building. It must be placed on geothermal vent sites. The combination of storage and supply in one structure makes it an efficient use of a vent location when you need both.
-
-### Reconnaissance
-
-**Gnat** — *Air scout drone*
-A fast, nimble air scout drone. Doesn’t have a lot of vision range, but it does have the ability to get in and out without getting destroyed too quickly.
 
 ### Survival Mode
 

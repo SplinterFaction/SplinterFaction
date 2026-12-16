@@ -142,8 +142,7 @@ unitDef                    = {
 		supply_cost              = 1,
 		trail_pieces             = "wingtipl,wingtipr,canardlf:0.5,canardrf:0.5",
 		trail_width              = "3.5",  -- optional
-		normaltex                = "unittextures/lego2skin_explorernormal.dds", 
-		buckettex                = "unittextures/lego2skin_explorerbucket.dds",
+		normaltex                = "unittextures/lozwasp_normal.dds", 
 		factionname	             = "Loz Alliance",
 		
 	},

@@ -53,7 +53,7 @@ function script.QueryWeapon(weaponID)
 end
 
 function script.FireWeapon(weaponID)
-    currentFirepoint = 5 - currentFirepoint
+    currentFirepoint = currentFirepoint % #firepoints + 1 -- all four turrets in turn
     EmitSfx (firepoints[currentFirepoint], 1024)
 end
 

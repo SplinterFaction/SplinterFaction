@@ -25,7 +25,7 @@ Shared.buildListf1landfac = {
 
 Shared.buildListFedAirPlant = {
 	[[fedairengineer]],
-	[[airscout]],
+	[[fedswift]],
 	[[fedsparrow]],
 	[[fedcrow]],
 	[[fedhawk]],
@@ -65,7 +65,7 @@ Shared.buildListf2landfac = {
 
 Shared.buildListLozAirPlant = {
 	[[lozairengineer]],
-	[[airscout]],
+	[[lozgnat]],
 	[[lozwasp]],
 	[[lozbumblebee]],
 	[[lozdragonfly]],

@@ -136,8 +136,7 @@ unitDef                    = {
 		supply_cost              = 1,
 		trail_pieces             = "wingtiplr,wingtiprr,canardlf:0.5,canardrf:0.5",
 		trail_width              = "7",  -- optional
-		normaltex                = "unittextures/lego2skin_explorernormal.dds", 
-		buckettex                = "unittextures/lego2skin_explorerbucket.dds",
+		normaltex                = "unittextures/fedhawk_normal.dds", 
 		factionname	             = "Federation of Kala",
 		unitguide = [[The Hawk is a versatile strike fighter armed with fast-tracking guided missiles capable of engaging both air and ground targets without switching modes. Its flexibility makes it useful in a wide range of situations, though it excels at neither role the way a dedicated interceptor or bomber would. Best deployed as a general-purpose fast response unit — redirect it wherever the enemy is least prepared to deal with it.]],
 	},
