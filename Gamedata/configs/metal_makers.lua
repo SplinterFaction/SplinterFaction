@@ -28,6 +28,8 @@ return {
 		fedmetalextractor_up4 = 28,
 	
 		geometalmaker         = 35,
+		fedgeometalmaker         = 35,
+		lozgeometalmaker         = 35,
 	},
 
 	-- Base energy upkeep by tier (these are the numbers for metalSpot_value == 3)
@@ -48,5 +50,7 @@ return {
 		fedmetalextractor_up4 = 583,
 	
 		geometalmaker         = 700,
+		fedgeometalmaker         = 700,
+		lozgeometalmaker         = 700,
 	},
 }
