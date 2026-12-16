@@ -9,7 +9,7 @@ humanName = [[Stinger]]
 buildtimemultiplier = 0.75
 
 objectName = [[fedstinger.s3o]]
-script = [[fedwasp_lus.lua]]
+script = [[fedstinger_lus.lua]]
 
 tech = [[tech1]]
 

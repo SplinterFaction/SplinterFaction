@@ -6,7 +6,7 @@ unitName = [[fedguardian]]
 
 humanName = [[Guardian]]
 
-objectName = [[fedguardian2.s3o]]
+objectName = [[fedguardian.s3o]]
 script = [[fedguardian_lus.lua]]
 
 tech = [[tech3]]

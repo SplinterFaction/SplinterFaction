@@ -71,8 +71,7 @@ unitDef                     = {
 		RequireTech				  = tech,
 		--supply_cost               = supply,
 		death_sounds              = "generic",
-		normaltex                 = "unittextures/lego2skin_explorernormal.dds", 
-		buckettex                 = "unittextures/lego2skin_explorerbucket.dds",
+		normaltex                 = "unittextures/fedimmolator_normal.dds", 
 		factionname	              = "Federation of Kala",
 		
 
