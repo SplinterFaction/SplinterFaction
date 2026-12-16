@@ -67,7 +67,7 @@ return {
       id = "82d26a3c-1dce-462a-83d1-cc18088b35f4",
       unitDef = "f2landfac",
       team = "pc0346cf6",
-      pos = { x = 1965, z = 239 },
+      pos = { x = 1965, z = 272 },
       facing = 0,
     },
     {

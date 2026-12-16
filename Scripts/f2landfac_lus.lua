@@ -7,5 +7,7 @@ Building({
 		arm2 = { axis = "y", turn = -14, time = 1.6 },
 		arm3 = { axis = "y", turn = -14, time = 1.9 },
 		arm4 = { axis = "y", turn = 14, time = 1.9 },
+		arm5 = { axis = "y", turn = 14, time = 1.75 },
+		arm6 = { axis = "y", turn = -14, time = 1.75 },
 	},
 })
