@@ -31,16 +31,13 @@
 --------------------------------------------------------------------------------
 
 common = include("headers/common_includes_lus.lua")
+include("headers/gun_includes_lus.lua")
 
 local spGetUnitVelocity = Spring.GetUnitVelocity
 local sqrt, sin, cos, atan2, acos, abs, pi = math.sqrt, math.sin, math.cos, math.atan2, math.acos, math.abs, math.pi
 local min, max, floor = math.min, math.max, math.floor
 
-local pieceMap = Spring.GetUnitPieceMap(unitID)
-
-local function P(name)
-	return pieceMap[name] and piece(name) or nil
-end
+local P = FindPiece -- from gun_includes
 
 local function Offset(p)
 	local o = Spring.GetUnitPieceInfo(unitID, p).offset
@@ -174,100 +171,6 @@ local function StandStill()
 end
 
 --------------------------------------------------------------------------------
--- Guns
---------------------------------------------------------------------------------
-
-local weapons = {}
-local aimSpeed, recoil = 5, 0
-
-local function Flares(list, n)
-	if P("flare" .. n) then list[#list + 1] = { P("flare" .. n), n } end
-	local i = 1
-	while P("flare" .. n .. "_" .. i) do
-		list[#list + 1] = { P("flare" .. n .. "_" .. i), n }
-		i = i + 1
-	end
-end
-
-local function AddWeapon(i, cfg)
-	local w = { signal = {}, spinSignal = {}, turrets = {}, barrels = {}, flares = {}, next = 1, fixed = cfg.fixed, noflash = cfg.noflash }
-	local perTurret, most = {}, 0
-	for k, n in ipairs(cfg.turrets or { i }) do
-		w.turrets[#w.turrets + 1] = P("turret" .. n)
-		w.barrels[#w.barrels + 1] = P("barrel" .. n)
-		perTurret[k] = {}
-		Flares(perTurret[k], n)
-		most = max(most, #perTurret[k])
-	end
-	for m = 1, most do -- left, right, left, right
-		for k = 1, #perTurret do
-			w.flares[#w.flares + 1] = perTurret[k][m]
-		end
-	end
-	weapons[i] = w
-end
-
--- Runs under the weapon's own aim signal, so aiming again cancels it.
-local function RestoreAfterDelay(w)
-	Sleep(3000)
-	for i = 1, #w.turrets do Turn(w.turrets[i], y_axis, 0, aimSpeed * 0.4) end
-	for i = 1, #w.barrels do Turn(w.barrels[i], x_axis, 0, aimSpeed * 0.4) end
-end
-
-local function SpinDown(w, s)
-	Signal(w.spinSignal)
-	SetSignalMask(w.spinSignal)
-	Sleep(900)
-	StopSpin(s, z_axis, 0.3)
-end
-
-local function Kick(s)
-	Move(s, z_axis, -recoil, recoil * 25)
-	Sleep(70)
-	Move(s, z_axis, 0, recoil * 3)
-end
-
-function script.AimFromWeapon(i)
-	local w = weapons[i]
-	return w and (w.turrets[1] or (w.flares[1] and w.flares[1][1])) or pelvis
-end
-
-function script.QueryWeapon(i)
-	local w = weapons[i]
-	return w and w.flares[w.next] and w.flares[w.next][1] or pelvis
-end
-
-function script.AimWeapon(i, heading, pitch)
-	local w = weapons[i]
-	if not w then return false end
-	if w.fixed then return true end
-	Signal(w.signal)
-	SetSignalMask(w.signal)
-	for k = 1, #w.turrets do Turn(w.turrets[k], y_axis, heading, aimSpeed) end
-	for k = 1, #w.barrels do Turn(w.barrels[k], x_axis, -pitch, aimSpeed) end
-	for k = 1, #w.turrets do WaitForTurn(w.turrets[k], y_axis) end
-	for k = 1, #w.barrels do WaitForTurn(w.barrels[k], x_axis) end
-	StartThread(RestoreAfterDelay, w)
-	return true
-end
-
--- Called for every shot, bursts included.
-function script.Shot(i)
-	local w = weapons[i]
-	if not w or #w.flares == 0 then return end
-	w.next = w.next % #w.flares + 1 -- first, because the engine asks for the muzzle after this
-	local f = w.flares[w.next]
-	if not w.noflash then EmitSfx(f[1], 1024) end
-	local s = P("spin" .. f[2])
-	if s then
-		Spin(s, z_axis, 14, 1)
-		StartThread(SpinDown, w, s)
-	end
-	s = recoil > 0 and P("slide" .. f[2])
-	if s then StartThread(Kick, s) end
-end
-
---------------------------------------------------------------------------------
 -- Nano arms
 --------------------------------------------------------------------------------
 
@@ -316,8 +219,6 @@ end
 function Walker(cfg)
 	cfg = cfg or {}
 	pelvis = piece("pelvis")
-	aimSpeed = cfg.aimspeed or aimSpeed
-	recoil = cfg.recoil or recoil
 	strideFactor = cfg.stride or strideFactor
 
 	if P("lthigh") then
@@ -331,7 +232,7 @@ function Walker(cfg)
 		i = i + 1
 	end
 
-	for n, w in pairs(cfg.weapons or {}) do AddWeapon(n, w) end
+	SetUpGuns(pelvis, cfg)
 
 	nanoturret = P("nanoturret")
 	while P("nanopoint" .. (#nanoPieces + 1)) do
@@ -341,14 +242,7 @@ function Walker(cfg)
 	end
 	if #nanoPieces > 0 then SetUpNano() end
 
-	local debris, smoke = {}, { pelvis }
-	local names = {}
-	for name in pairs(pieceMap) do names[#names + 1] = name end
-	table.sort(names) -- same order on every machine
-	for _, name in ipairs(names) do
-		if not name:find("^flare") and not name:find("^nanopoint") and name ~= "dirt" then debris[#debris + 1] = P(name) end
-		if name:find("^turret") then smoke[#smoke + 1] = P(name) end
-	end
+	local debris, smoke = DebrisAndSmoke(pelvis)
 
 	function script.Create()
 		StartThread(common.SmokeUnit, smoke)
