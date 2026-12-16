@@ -572,7 +572,8 @@ function widget:UnitLeftLos(unitID)
 end
 
 function widget:UnitCreated(unitID, unitDefID)
-	if effectDefs[unitDefID] and (fullview or spIsUnitInLos(unitID)) then
+	-- a unit is not in LOS yet when it is created, not even for its own team
+	if effectDefs[unitDefID] and (fullview or Spring.IsUnitAllied(unitID) or spIsUnitInLos(unitID)) then
 		Activate(unitID, unitDefID)
 	end
 end
