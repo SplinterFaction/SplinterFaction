@@ -77,8 +77,7 @@ unitDef                     = {
 		hasovershield             = overshield,
 		--supply_cost               = supply,
 		death_sounds              = "generic",
-		normaltex                 = "unittextures/lego2skin_explorernormal.dds", 
-		buckettex                 = "unittextures/lego2skin_explorerbucket.dds",
+		normaltex                 = "unittextures/lozjericho_normal.dds", 
 		factionname	              = faction,
 		
 
