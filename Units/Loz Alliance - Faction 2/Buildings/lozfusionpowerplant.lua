@@ -1,0 +1,11 @@
+-- The Loz fusionpowerplant: own model, everything else comes from the shared unit,
+-- so costs and stats are set there for both sides.
+local unitDef = VFS.Include("units/Fed and Loz Shared Buildings/fusionpowerplant.lua")["fusionpowerplant"]
+
+unitDef.unitname = "lozfusionpowerplant"
+unitDef.objectname = "lozfusionpowerplant.s3o"
+unitDef.script = "lozfusionpowerplant_lus.lua"
+unitDef.customparams.normaltex = "unittextures/lozfusionpowerplant_normal.dds"
+unitDef.customparams.buckettex = nil
+
+return { lozfusionpowerplant = unitDef }

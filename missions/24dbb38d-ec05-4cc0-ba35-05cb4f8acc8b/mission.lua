@@ -72,7 +72,7 @@ return {
     },
     {
       id = "ba207479-4ffc-4fd4-8e65-140f28e59dcb",
-      unitDef = "coldfusionpowerplant",
+      unitDef = "lozcoldfusionpowerplant",
       team = "pc0346cf6",
       pos = { x = 1619, z = 130 },
       facing = 0,
