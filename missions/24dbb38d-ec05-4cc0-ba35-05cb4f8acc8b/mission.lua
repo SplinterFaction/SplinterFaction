@@ -282,7 +282,7 @@ return {
         "fedfissionpowerplant",
         "fedsupplydepot",
         "fedmetalextractor_up1",
-        "condenser",
+        "fedcondenser",
       },
     },
   },

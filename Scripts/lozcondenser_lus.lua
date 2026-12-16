@@ -1,0 +1,5 @@
+include("headers/building_includes_lus.lua")
+
+Building({
+	spin = { fan = 30 },
+})
