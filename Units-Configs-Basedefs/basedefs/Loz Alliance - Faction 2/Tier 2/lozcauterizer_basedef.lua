@@ -93,8 +93,7 @@ unitDef                    = {
 		RequireTech              = tech,
 		nofriendlyfire	         = "1",
 		supply_cost              = 1,
-		normaltex                = "unittextures/lego2skin_explorernormal.dds", 
-		buckettex                = "unittextures/lego2skin_explorerbucket.dds",
+		normaltex                = "unittextures/lozcauterizer_normal.dds", 
 		factionname	             = "Loz Alliance",
 		
 	}
