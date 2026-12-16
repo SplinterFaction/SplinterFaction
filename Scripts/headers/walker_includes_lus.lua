@@ -79,8 +79,8 @@ end
 
 -- Turn a piece by angle a, lifting the leg's outward direction upwards, plus a
 -- yaw. The engine applies y, then x, then z, so the tilt is split that way.
-local function TiltPiece(leg, p, a, yaw, time)
-	local nx, nz = -leg.dz, leg.dx
+local function TiltPiece(leg, p, a, yaw, time, dx, dz)
+	local nx, nz = -(dz or leg.dz), dx or leg.dx
 	local c, s = cos(a), sin(a)
 	local k = 1 - c
 	local r02, r12, r22 = nx * nz * k, -nx * s, c + nz * nz * k
@@ -120,7 +120,11 @@ local function PlaceFoot(leg, along, lift, toe, time)
 	local a2 = lower - leg.lowerRest - a1
 	TiltPiece(leg, leg.hip, a1, yaw, time)
 	TiltPiece(leg, leg.knee, a2, 0, time)
-	if leg.foot then TiltPiece(leg, leg.foot, toe - a1 - a2, 0, time) end
+	if leg.foot then
+		-- The foot undoes the yaw of the leg too, so it does not twist on the ground.
+		local c, s = cos(yaw), sin(yaw)
+		TiltPiece(leg, leg.foot, toe - a1 - a2, -yaw, time, leg.dx * c + leg.dz * s, leg.dz * c - leg.dx * s)
+	end
 end
 
 local SIG_WALK = {}
