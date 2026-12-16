@@ -112,8 +112,7 @@ unitDef                    = {
 		RequireTech              = tech,
 		nofriendlyfire	         = true,
 		supply_cost              = 1,
-		normaltex               = "unittextures/lego2skin_explorernormal.dds", 
-		buckettex                = "unittextures/lego2skin_explorerbucket.dds",
+		normaltex               = "unittextures/fedbear_normal.dds", 
 		factionname	             = "Federation of Kala",
 		unitguide = [[The Bear is a heavy assault mech that brings both a rapid-fire particle cannon and a long-range plasma cannon to bear simultaneously. The particle beam keeps sustained pressure on targets while the plasma cannon punishes anything that tries to hold ground at distance. It hits slower than Tier 1 skirmishers but its dual-weapon output makes it a serious threat to any armored unit that wanders into its considerable range.]],
 		
