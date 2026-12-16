@@ -116,8 +116,7 @@ unitDef                    = {
 		RequireTech              = tech,
 		nofriendlyfire	         = true,
 		supply_cost              = 1,
-		normaltex               = "unittextures/lego2skin_explorernormal.dds", 
-		buckettex                = "unittextures/lego2skin_explorerbucket.dds",
+		normaltex               = "unittextures/feddeleter_normal.dds", 
 		factionname	             = "Federation of Kala",
 		unitguide = [[The Deleter is a support mech that projects a wide area-cloaking field, concealing all friendly units within its radius from enemy detection. It activates its cloak field immediately on deployment and maintains it passively with no energy cost. It carries no meaningful weapon and cannot survive direct engagement — its value is entirely in the cover it provides. A Deleter tucked inside a formation turns an advancing army into a ghost column, buying positioning advantages that no amount of firepower can replicate.]],
 		
