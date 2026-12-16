@@ -10,7 +10,7 @@ buildCostMetal = 100
 humanName = [[Loz Land Factory]]
 
 objectName = "f2landfac.s3o"
-script = "f2landfac.cob"
+script = "f2landfac_lus.lua"
 
 tech = [[tech1]]
 
