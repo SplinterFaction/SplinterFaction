@@ -1,71 +1,74 @@
-base, nanopoint1, nanopoint2, frontwheels, rearwheels, dirt = piece('base', 'nanopoint1', 'nanopoint2', 'frontwheels', 'rearwheels', 'dirt')
+-- Architect: wheels1..3, and two nano booms on a turntable (nanoturret) that
+-- swings towards the building site while the hull stays where it is.
+
+base, wheels1, wheels2, wheels3, dirt, nanoturret, nanoarm1, nanoarm2, nanopoint1, nanopoint2 = piece('base', 'wheels1', 'wheels2', 'wheels3', 'dirt', 'nanoturret', 'nanoarm1', 'nanoarm2', 'nanopoint1', 'nanopoint2')
 
 local deathPieces = {
-	base, nanopoint1, nanopoint2, frontwheels, rearwheels, dirt,
+	base, wheels1, wheels2, wheels3, nanoturret, nanoarm1, nanoarm2,
 }
-local SIG_AIM = {}
-
-local nanoPieces = {[0] = nanopoint1, nanopoint2}
-local SIG_AIM = 2
-
--- state variables
-isMoving = "isMoving"
-terrainType = "terrainType"
 
 common = include("headers/common_includes_lus.lua")
 
+local wheels = { wheels1, wheels2, wheels3 }
+local nanoArms = { nanoarm1, nanoarm2 }
+local nanoPieces = { nanopoint1, nanopoint2 }
+local nextNano = 0
+local SIG_BUILD = {}
+
+local ARM_LIFT = math.rad(-20) -- the arms swing up this far to work
+local WHEEL_SPIN = UnitDefs[Spring.GetUnitDefID(unitID)].speed / 3.6 -- 3.6 = wheel radius
+
 function script.Create()
-	StartThread(common.SmokeUnit, {base, nanopoint1, nanopoint2, frontwheels, rearwheels, dirt})
-	StartThread(BuildFX)
-	building = false
+	StartThread(common.SmokeUnit, {base, nanoturret})
 	Spring.SetUnitNanoPieces(unitID, nanoPieces)
 end
 
 function script.StartMoving()
-   isMoving = true
-   	StartThread(thrust)
-	Spin( frontwheels, 1, 50)
-	Spin( rearwheels, 1, 50)
+	for i = 1, #wheels do Spin(wheels[i], x_axis, WHEEL_SPIN, 1) end
 end
 
 function script.StopMoving()
-   isMoving = false
-	StopSpin( frontwheels, 1, 50)
-	StopSpin( rearwheels, 1, 50)
-end   
-
-function thrust()
-	common.DirtTrail()
+	for i = 1, #wheels do StopSpin(wheels[i], x_axis, 1) end
 end
 
-function BuildFX()
-	while(building == true) do
-		EmitSfx (nanopoint1, "nano-animated")
-		EmitSfx (nanopoint2, "nano-animated")
+-- BuildFX and RestoreAfterDelay share a signal, so starting one ends the other.
+local function BuildFX()
+	Signal(SIG_BUILD)
+	SetSignalMask(SIG_BUILD)
+	while true do
+		for i = 1, #nanoPieces do EmitSfx(nanoPieces[i], "nano-animated") end
 		Sleep(425)
 	end
 end
 
-function script.StopBuilding()
-    SetUnitValue(COB.INBUILDSTANCE, 0)
-	building = false
-	Signal(SIG_AIM)
-	SetSignalMask(SIG_AIM)
+local function RestoreAfterDelay()
+	Signal(SIG_BUILD)
+	SetSignalMask(SIG_BUILD)
+	Sleep(2000)
+	Turn(nanoturret, y_axis, 0, 2)
+	WaitForTurn(nanoturret, y_axis)
+	for i = 1, #nanoArms do Turn(nanoArms[i], x_axis, 0, 1) end
 end
 
 function script.StartBuilding(heading, pitch)
-	Signal(SIG_AIM)
-    SetUnitValue(COB.INBUILDSTANCE, 1)
-	building = true
+	SetUnitValue(COB.INBUILDSTANCE, 1)
+	Turn(nanoturret, y_axis, heading, 6)
+	for i = 1, #nanoArms do Turn(nanoArms[i], x_axis, ARM_LIFT, 4) end
 	StartThread(BuildFX)
 end
 
+function script.StopBuilding()
+	SetUnitValue(COB.INBUILDSTANCE, 0)
+	StartThread(RestoreAfterDelay)
+end
+
+-- The spray comes from each arm in turn.
 function script.QueryNanoPiece()
-	local nano = nanoPieces[nanoNum]
-	return nano
+	nextNano = nextNano % #nanoPieces + 1
+	return nanoPieces[nextNano]
 end
 
 function script.Killed()
 	common.ExplodePieces(deathPieces)
-	return 1   -- spawn ARMSTUMP_DEAD corpse / This is the equivalent of corpsetype = 1; in bos
+	return 1 -- leave the wreck
 end
