@@ -134,7 +134,7 @@ function SetUpGuns(rootPiece, cfg)
 end
 
 -- What flies off when the unit dies, and what smokes while it is damaged.
-local EMPTY = { "^flare", "^nanopoint", "^wake", "^dirt$" }
+local EMPTY = { "^flare", "^nanopoint", "^wake", "^dirt$", "^sfxpoint", "^pad$" }
 
 function DebrisAndSmoke(rootPiece)
 	local debris, smoke = {}, { rootPiece }

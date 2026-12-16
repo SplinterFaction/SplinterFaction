@@ -279,7 +279,7 @@ return {
         "fedstorm",
         "fedthud",
         "f1landfac",
-        "fissionpowerplant",
+        "fedfissionpowerplant",
         "supplydepot",
         "fedmetalextractor_up1",
         "condenser",
