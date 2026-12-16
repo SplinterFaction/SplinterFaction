@@ -30,6 +30,7 @@ footprintx = 4
 footprintz = 4
 
 weapon1 = [[commgun_up1]]
+weapon2 = [[commlaser_up1]]
 
 explodeas = [[commnuke_up1]]
 selfdestructas = [[commnuke_up1]]

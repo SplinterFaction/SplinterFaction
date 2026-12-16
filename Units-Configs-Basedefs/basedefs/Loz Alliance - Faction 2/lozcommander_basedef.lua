@@ -103,6 +103,15 @@ unitDef                    = {
 			def                  = weapon1,
 			onlyTargetCategory    = "GROUND SHIP",
 		},
+		-- The two light lasers: one weapon each, so each aims and fires on its own.
+		[2]                      = {
+			def                  = weapon2,
+			onlyTargetCategory    = "GROUND SHIP",
+		},
+		[3]                      = {
+			def                  = weapon2,
+			onlyTargetCategory    = "GROUND SHIP",
+		},
 	},
 	customParams                 = {
 		unittype				 = "mobile",
@@ -122,15 +131,63 @@ unitDef                    = {
 		--removeattack             = "true",
 		--removerepair             = "true",
 		nofriendlyfire	         = "1",
-		normaltex               = "unittextures/lego2skin_explorernormal.dds", 
-		buckettex                = "unittextures/lego2skin_explorerbucket.dds",
-		unitguide = [[The Loz Alliance Commander is the player's starting unit and the irreplaceable center of every match. It builds all structures, repairs friendly units, reclaims wreckage, and captures enemy buildings, while its heat ray weapon accumulates thermal stress on targets with every burst — a sufficiently overheated unit slows to a crawl and, at full heat, explodes. The Commander upgrades through four tiers alongside tech progression, gaining range and dramatically increased damage output at each step. Losing the Commander ends the game; using it aggressively while keeping it alive is the defining challenge of every match.]],
+		normaltex               = "unittextures/" .. unitName .. "_normal.dds",
+		unitguide = [[The Loz Alliance Commander is the player's starting unit and the irreplaceable center of every match. It builds all structures, repairs friendly units, reclaims wreckage, and captures enemy buildings, while its heat ray weapon accumulates thermal stress on targets with every burst — a sufficiently overheated unit slows to a crawl and, at full heat, explodes. Two light pulse lasers pick their own targets and cover it between bursts. The Commander upgrades through four tiers alongside tech progression, gaining range and dramatically increased damage output at each step. Losing the Commander ends the game; using it aggressively while keeping it alive is the defining challenge of every match.]],
 	},
 }
 
 --------------------------------------------------------------------------------
 
+-- The Reaper's pulse laser, weaker. Same range as the tier's heat ray.
+local function commlaser(range, damage, thickness)
+	return {
+		avoidFriendly          = false,
+		avoidFeature 		   = false,
+		collideFriendly        = false,
+		collideFeature         = false,
+		rgbColor               = "1 0 0",
+		rgbColor2              = "1 1 1",
+		explosionGenerator     = "custom:genericshellexplosion-small-red",
+		edgeEffectiveness	   = 1,
+		energypershot          = 0,
+		fallOffRate            = 0,
+		duration			   = 0.1,
+		impulseFactor          = 0,
+		interceptedByShieldType  = 4,
+		name                   = "Light Pulse Laser",
+		range                  = range,
+		reloadtime             = 1,
+		weaponType		       = "LaserCannon",
+		soundStart             = "lozreaper-sideguns",
+		texture1               = "megaparticle",
+		texture2               = "empty",
+		coreThickness          = 0.3,
+		thickness              = thickness,
+		tolerance              = 10000,
+		turret                 = true,
+		weaponTimer            = 1,
+		weaponVelocity         = 600,
+		customparams             = {
+			light_targeting = "1", -- picks its own targets, light units first
+			weaponguide = [[A light pulse laser on each front wheel pod. The two aim and fire independently, finishing off light units while the heat ray recharges.]],
+			expl_light_color	= red, -- As a string, RGB
+			expl_light_radius	= smallExplosion, -- In Elmos
+			expl_light_life		= smallExplosionTTL, -- In frames I.E. 30 frames = 1 second
+			expl_light_opacity  = 0.25, -- Use this sparingly
+		},
+		damage                   = {
+			default              = damage, -- the Reaper's does 50
+		},
+	}
+end
+
 weaponDefs                 = {
+	commlaser                 = commlaser(400, 10, 5),
+	commlaser_up1             = commlaser(600, 15, 6),
+	commlaser_up2             = commlaser(650, 25, 7),
+	commlaser_up3             = commlaser(700, 35, 8),
+	commlaser_up4             = commlaser(750, 45, 9),
+
 	commgun           = {
 		edgeeffectiveness        = 0.1,
 		hardstop                  = true,
