@@ -1,0 +1,11 @@
+-- The Federation mediumsupplydepot: own model, everything else comes from the shared unit,
+-- so costs and stats are set there for both sides.
+local unitDef = VFS.Include("units/Fed and Loz Shared Buildings/mediumsupplydepot.lua")["mediumsupplydepot"]
+
+unitDef.unitname = "fedmediumsupplydepot"
+unitDef.objectname = "fedmediumsupplydepot.s3o"
+unitDef.script = "fedmediumsupplydepot_lus.lua"
+unitDef.customparams.normaltex = "unittextures/fedmediumsupplydepot_normal.dds"
+unitDef.customparams.buckettex = nil
+
+return { fedmediumsupplydepot = unitDef }
