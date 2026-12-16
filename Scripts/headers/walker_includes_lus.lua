@@ -51,7 +51,8 @@ end
 -- Legs
 --------------------------------------------------------------------------------
 
-local MIN_CYCLE = 0.34   -- seconds; small fast walkers would blur otherwise
+local MIN_CYCLE = 0.3       -- seconds; small fast walkers would blur otherwise
+local WALK, RUN = 0.56, 0.38 -- part of the cycle a foot spends on the ground
 
 local legs = {}
 local legHeight = 0
@@ -127,7 +128,6 @@ local walking = false
 local phase = 0
 local strideFactor = 0.9
 local topSpeed = max(1, UnitDefs[Spring.GetUnitDefID(unitID)].speed)
-local duty = 0.56 -- part of the cycle a foot spends on the ground
 
 local function Walk()
 	Signal(SIG_WALK)
@@ -136,9 +136,11 @@ local function Walk()
 		-- Cycle length and step follow the real speed, so feet do not skate.
 		local _, _, _, v = spGetUnitVelocity(unitID)
 		v = max((v or 0) * 30, topSpeed * 0.35)
+		-- When the legs cannot step any quicker the walk turns into a run.
 		local longest = legHeight * strideFactor
+		local duty = max(RUN, min(WALK, longest / (MIN_CYCLE * v)))
 		local cycle = max(MIN_CYCLE, min(2.4, longest / (duty * v)))
-		local frames = cycle < 1 and 2 or 3 -- between poses
+		local frames = cycle < 0.45 and 1 or cycle < 1 and 2 or 3 -- between poses
 		local time = frames / 30
 		local step = min(longest, v * cycle * duty)
 		phase = (phase + time / cycle) % 1
