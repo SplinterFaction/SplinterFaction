@@ -29,6 +29,7 @@ footprintz = 7
 buildlist = Shared.buildListFedUniversalBuilderCommander
 
 weapon1 = [[particlebeamcannon_up4]]
+weapon2 = [[commlightcannon_up4]]
 areamexdef = [[fedmetalextractor]]
 
 explodeas = [[commnuke_up4]]

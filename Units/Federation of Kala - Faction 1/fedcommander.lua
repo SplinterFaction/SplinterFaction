@@ -30,6 +30,7 @@ buildlist = Shared.buildListFedUniversalBuilderCommander
 areamexdef = [[fedmetalextractor]]
 
 weapon1 = [[particlebeamcannon]]
+weapon2 = [[commlightcannon]]
 
 explodeas = [[commnuke]]
 selfdestructas = [[commnuke]]

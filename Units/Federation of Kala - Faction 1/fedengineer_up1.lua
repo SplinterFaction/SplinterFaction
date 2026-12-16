@@ -32,6 +32,9 @@ explodeAs = [[mediumexplosiongenericgreen]]
 
 VFS.Include("units-configs-basedefs/basedefs/Federation of Kala - Faction 1/fedengineer_basedef.lua")
 
+unitDef.customParams.normaltex = "unittextures/fedengineer_up1_normal.dds"
+unitDef.customParams.buckettex = nil
+
 --------------------------------------------------------------------------------
 
 return lowerkeys({ [unitName]    = unitDef })

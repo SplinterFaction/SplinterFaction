@@ -108,9 +108,20 @@ unitDef                    = {
 			badTargetCategory     = "BUILDING",
 			onlyTargetCategory    = "GROUND BUILDING SHIP",
 		},
+		-- The two light guns: one weapon each, so each aims and fires on its own.
+		[2]                      = {
+			def                  = weapon2,
+			badTargetCategory     = "BUILDING",
+			onlyTargetCategory    = "GROUND BUILDING SHIP",
+		},
+		[3]                      = {
+			def                  = weapon2,
+			badTargetCategory     = "BUILDING",
+			onlyTargetCategory    = "GROUND BUILDING SHIP",
+		},
 	},
 	customParams                 = {
-		unitguide = [[The Federation Commander is the player's starting unit and the foundation of every match. It builds all structures, repairs friendly units, reclaims wreckage, and captures enemy buildings, while its EMG Disruption Cannon provides a meaningful self-defense option that stacks impairment on anything it hits. The Commander upgrades through four tiers alongside overall tech progression, gaining range and dramatically increased weapon damage at each step — by Tier 4 a single hit from its cannon is a serious statement. Losing the Commander ends the game; protecting it while using it aggressively is the central tension of every match.]],
+		unitguide = [[The Federation Commander is the player's starting unit and the foundation of every match. It builds all structures, repairs friendly units, reclaims wreckage, and captures enemy buildings, while its EMG Disruption Cannon provides a meaningful self-defense option that stacks impairment on anything it hits. Two light particle cannons pick their own targets and cover it between shots. The Commander upgrades through four tiers alongside overall tech progression, gaining range and dramatically increased weapon damage at each step — by Tier 4 a single hit from its cannon is a serious statement. Losing the Commander ends the game; protecting it while using it aggressively is the central tension of every match.]],
 		unittype				 = "mobile",
 		unitrole 				 = "Commander",
 		area_mex_def			 = areamexdef,
@@ -129,14 +140,61 @@ unitDef                    = {
 		--hpoverride               = hp,
 		buildcostenergyoverride  = buildCostEnergy,
 		nofriendlyfire	         = "1",
-		normaltex               = "unittextures/lego2skin_explorernormal.dds",
-		buckettex                = "unittextures/lego2skin_explorerbucket.dds",
+		normaltex               = "unittextures/" .. unitName .. "_normal.dds",
 	},
 }
 
 --------------------------------------------------------------------------------
 
+-- The Bear's particle cannon, much weaker. Same range as the tier's disruption cannon.
+local function commlightcannon(range, damage, thickness)
+	return {
+		avoidFeature             = false,
+		avoidFriendly            = false,
+		collideFeature           = false,
+		collideFriendly          = false,
+		explosionGenerator       = "custom:burnblacksmall",
+		coreThickness            = 0.1,
+		duration                 = 0.4,
+		energypershot            = 0,
+		fallOffRate              = 0.1,
+		interceptedByShieldType  = 4,
+		soundstart               = "fedbear-particlecannon2",
+		minintensity             = 1,
+		impulseFactor            = 0,
+		name                     = "Light Particle Cannon",
+		range                    = range,
+		reloadtime               = 1,
+		WeaponType               = [[LaserCannon]],
+		rgbColor                 = "1 0.5 0",
+		rgbColor2                = "1 1 1",
+		thickness                = thickness,
+		tolerance                = 1000,
+		turret                   = true,
+		texture1                 = "shot",
+		texture2                 = "empty",
+		weaponVelocity           = 2000,
+		customparams             = {
+			light_targeting = "1", -- picks its own targets, light units first
+			weaponguide = [[A light particle cannon on each side. The two aim and fire independently, finishing off light units while the disruption cannon recharges.]],
+			expl_light_color	= orange, -- As a string, RGB
+			expl_light_radius	= smallExplosion, -- In Elmos
+			expl_light_life		= smallExplosionTTL, -- In frames I.E. 30 frames = 1 second
+			expl_light_opacity  = 0.25, -- Use this sparingly
+		},
+		damage                   = {
+			default              = damage, -- the Bear's does 50, twice as often
+		},
+	}
+end
+
 weaponDefs                 = {
+	commlightcannon           = commlightcannon(550, 10, 4),
+	commlightcannon_up1       = commlightcannon(600, 15, 5),
+	commlightcannon_up2       = commlightcannon(650, 25, 6),
+	commlightcannon_up3       = commlightcannon(700, 35, 7),
+	commlightcannon_up4       = commlightcannon(750, 45, 8),
+
 	particlebeamcannon                 = {
 		areaofeffect           = 50,
 		avoidFriendly          = false,
