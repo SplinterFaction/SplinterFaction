@@ -164,14 +164,20 @@ function Building(cfg)
 
 	local debris, smoke = DebrisAndSmoke(base)
 
-	function script.Create()
-		if config.tier then
-			local i = config.tier + 1
-			while FindPiece("tier" .. i) do
-				Hide(FindPiece("tier" .. i))
-				i = i + 1
-			end
+	local later = {} -- parts of upgrades still to come
+	if config.tier then
+		local i = config.tier + 1
+		while FindPiece("tier" .. i) do
+			later[FindPiece("tier" .. i)] = true
+			i = i + 1
 		end
+		for k = #debris, 1, -1 do
+			if later[debris[k]] then table.remove(debris, k) end
+		end
+	end
+
+	function script.Create()
+		for p in pairs(later) do Hide(p) end
 		StartThread(common.SmokeUnit, smoke)
 		if #nanoPieces > 0 then Spring.SetUnitNanoPieces(unitID, nanoPieces) end
 		if not config.onoff and not config.factory then StartThread(WorkWhenFinished) end

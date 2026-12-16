@@ -14,8 +14,8 @@ iconType = [[structuremetalgeneratort1]]
 
 explodeAsSelfSAs = [[largeBuildingExplosionGeneric]]
 
-objectName = [[newmetalextractor.s3o]]
-script = [[newmetalextractor_up1_lus.lua]]
+objectName = [[lozmetalextractor.s3o]]
+script = [[lozmetalextractor_up1_lus.lua]]
 
 tech = [[tech1]]
 

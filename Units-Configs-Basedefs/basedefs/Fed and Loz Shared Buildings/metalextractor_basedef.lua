@@ -75,8 +75,7 @@ unitDef                     = {
 		death_sounds              = "generic",
 		armortype                 = armortype,
 		noenergycost			  = noenergycost,
-		normaltex                = "unittextures/lego2skin_explorernormal.dds", 
-		buckettex                 = "unittextures/lego2skin_explorerbucket.dds",
+		normaltex                = "unittextures/" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds", 
 		factionname	              = faction,
 		
 	},

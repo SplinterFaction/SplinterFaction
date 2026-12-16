@@ -1,0 +1,11 @@
+-- The Loz researchcenter: own model, everything else comes from the shared unit,
+-- so costs and stats are set there for both sides.
+local unitDef = VFS.Include("units/Fed and Loz Shared Buildings/researchcenter.lua")["researchcenter"]
+
+unitDef.unitname = "lozresearchcenter"
+unitDef.objectname = "lozresearchcenter.s3o"
+unitDef.script = "lozresearchcenter_lus.lua"
+unitDef.customparams.normaltex = "unittextures/lozresearchcenter_normal.dds"
+unitDef.customparams.buckettex = nil
+
+return { lozresearchcenter = unitDef }
