@@ -33,7 +33,7 @@ local unitDef                     = {
 	maxWaterDepth                 = 0,
 	metalStorage                  = 0,
 	name                          = "Large Cloaking Tower",
-	objectName                    = "largecloakingtower.s3o",
+	objectName                    = "fedlargecloakingtower.s3o",
 	script						  = "largecloakingtower_lus.lua",
 	onoffable                     = true,
 	radarDistanceJam              = 800,
@@ -86,8 +86,7 @@ local unitDef                     = {
 		needed_cover              = 3,
 		death_sounds              = "generic",
 		armortype                 = armortype,
-		normaltex                = "unittextures/lego2skin_explorernormal.dds", 
-		buckettex                 = "unittextures/lego2skin_explorerbucket.dds",
+		normaltex                = "unittextures/fedlargecloakingtower_normal.dds", 
 		
 		factionname	              = "Federation of Kala",
 		

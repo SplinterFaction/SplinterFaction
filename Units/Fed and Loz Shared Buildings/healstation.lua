@@ -6,7 +6,7 @@ unitName = [[healstation]]
 
 humanName = [[Healstation]]
 
-objectName = [[healstation.s3o]]
+objectName = [[fedhealstation.s3o]]
 script = [[healstation_lus.lua]]
 
 buildCostMetal = 500
