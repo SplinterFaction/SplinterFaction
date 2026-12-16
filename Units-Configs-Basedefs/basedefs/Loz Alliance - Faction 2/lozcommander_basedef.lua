@@ -106,11 +106,13 @@ unitDef                    = {
 		-- The two light lasers: one weapon each, so each aims and fires on its own.
 		[2]                      = {
 			def                  = weapon2,
-			onlyTargetCategory    = "GROUND SHIP",
+			badTargetCategory     = "BUILDING",
+			onlyTargetCategory    = "GROUND BUILDING SHIP",
 		},
 		[3]                      = {
 			def                  = weapon2,
-			onlyTargetCategory    = "GROUND SHIP",
+			badTargetCategory     = "BUILDING",
+			onlyTargetCategory    = "GROUND BUILDING SHIP",
 		},
 	},
 	customParams                 = {
