@@ -10,7 +10,7 @@ buildCostMetal = 100
 humanName = [[Federation VTOL Factory]]
 
 objectName = "fedairplant.s3o"
-script = "fedairplant.cob"
+script = "fedairplant_lus.lua"
 
 tech = [[tech1]]
 

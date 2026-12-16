@@ -9,7 +9,7 @@ buildCostMetal = 100
 humanName = [[Federation Sea Factory]]
 
 objectName = "fedseaplant.s3o"
-script = "fedseaplant.cob"
+script = "fedseaplant_lus.lua"
 
 tech = [[tech1]]
 

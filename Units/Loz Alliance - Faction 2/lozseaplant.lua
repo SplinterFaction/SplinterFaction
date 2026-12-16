@@ -8,8 +8,8 @@ buildCostMetal = 100
 
 humanName = [[Loz Sea Factory]]
 
-objectName = "sharedseaplant2.s3o"
-script = "sharedseaplant.cob"
+objectName = "lozseaplant.s3o"
+script = "lozseaplant_lus.lua"
 
 tech = [[tech1]]
 

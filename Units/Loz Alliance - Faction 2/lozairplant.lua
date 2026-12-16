@@ -10,7 +10,7 @@ buildCostMetal = 100
 humanName = [[Loz VTOL Factory]]
 
 objectName = "lozairplant.s3o"
-script = "lozairplant.cob"
+script = "lozairplant_lus.lua"
 
 tech = [[tech1]]
 
