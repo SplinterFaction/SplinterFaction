@@ -95,8 +95,7 @@ unitDef                    = {
 		armortype                = "light",
 		nofriendlyfire	         = "1",
 		supply_cost              = 1,
-		normaltex               = "unittextures/lego2skin_explorernormal.dds", 
-		buckettex                = "unittextures/lego2skin_explorerbucket.dds",
+		normaltex               = "unittextures/lozdiamondback_normal.dds", 
 		factionname	             = "Loz Alliance",
 		
 	},
