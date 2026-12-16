@@ -1,0 +1,11 @@
+-- The Federation mediumstorage: own model, everything else comes from the shared unit,
+-- so costs and stats are set there for both sides.
+local unitDef = VFS.Include("units/Fed and Loz Shared Buildings/mediumstorage.lua")["mediumstorage"]
+
+unitDef.unitname = "fedmediumstorage"
+unitDef.objectname = "fedmediumstorage.s3o"
+unitDef.script = "fedmediumstorage_lus.lua"
+unitDef.customparams.normaltex = "unittextures/fedmediumstorage_normal.dds"
+unitDef.customparams.buckettex = nil
+
+return { fedmediumstorage = unitDef }
