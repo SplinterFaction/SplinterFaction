@@ -75,7 +75,7 @@ unitDef                     = {
 		death_sounds              = "generic",
 		armortype                 = armortype,
 		noenergycost			  = noenergycost,
-		normaltex                = "unittextures/" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds", 
+		normaltex                = "unittextures/" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds", 
 		factionname	              = faction,
 		
 	},

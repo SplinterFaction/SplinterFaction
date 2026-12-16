@@ -9,7 +9,7 @@
 --   base                            root
 --   sfxpoint1, sfxpoint2 ...        where the effect appears
 --   turretN barrelN slideN spinN flareN   guns, see gun_includes_lus.lua
---   tier1, tier2 ...                parts added by each upgrade
+--   tier1, tier2, tier2b ...        parts added by each upgrade
 --   pad, nanopoint1, nanopoint2 ... a factory's build pad and nano nozzles
 --
 -- Building(config):
@@ -166,10 +166,9 @@ function Building(cfg)
 
 	local later = {} -- parts of upgrades still to come
 	if config.tier then
-		local i = config.tier + 1
-		while FindPiece("tier" .. i) do
-			later[FindPiece("tier" .. i)] = true
-			i = i + 1
+		for name, p in pairs(Spring.GetUnitPieceMap(unitID)) do
+			local level = tonumber(name:match("^tier(%d+)"))
+			if level and level > config.tier then later[p] = true end
 		end
 		for k = #debris, 1, -1 do
 			if later[debris[k]] then table.remove(debris, k) end
