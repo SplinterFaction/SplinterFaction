@@ -1,37 +1,57 @@
 --------------------------------------------------------------------------------
 -- featuredefs_post.lua
--- Dynamically generate corpse features based on unitDefs
+-- Makes the wreck features of all units, then checks all features
 --------------------------------------------------------------------------------
 
 return function(featureDefs, unitDefs)
 
-	-- STEP 1: Dynamically create corpse features
-	for unitName, ud in pairs(unitDefs) do
-		local corpseName = unitName .. "_dead"
+	-- STEP 1: a wreck for every unit that has a wreck model (Objects3D/<unit>_dead.s3o, listed in gamedata/wrecks.lua)
+	-- The engine places it when the unit dies. Wrecks never block movement, shots or building.
+	local wrecks = VFS.Include("gamedata/wrecks.lua")
 
-		if not featureDefs[corpseName] then
-			local metal = math.floor((ud.buildCostMetal or 0) * 0.5)
-			local health = math.floor((ud.maxdamage or 1000) * 0.5)
+	-- Share of the unit's cost that is left in its wreck. Every death leaves one now, so the cheap tiers leave less:
+	-- it adds up to what the old "1 in 4 / 1 in 2 / always" chance of a 75% part gave on average.
+	local valueShare = { tech0 = 0.1875, tech1 = 0.375, tech2 = 0.75, tech3 = 0.75, tech4 = 0.75 }
+
+	for unitName, ud in pairs(unitDefs) do
+		local model = wrecks.alias[unitName] or unitName
+		local size  = wrecks.size[model]
+		if size then
+			local cp         = ud.customparams or {}
+			local share      = valueShare[cp.requiretech or ""] or 0
+			local corpseName = unitName .. "_dead"
 
 			featureDefs[corpseName] = {
-				blocking     = false,
-				category     = "corpses",
-				damage       = health,
-				description  = (ud.name or unitName) .. " Wreckage",
-				energy       = 0,
-				--featureDead  = "",
-				footprintX   = ud.footprintX or 2,
-				footprintZ   = ud.footprintZ or 2,
-				height       = 20,
-				hitdensity   = 100,
-				metal        = metal,
-				object       = ud.objectname or "",
-				reclaimable  = true,
-				indestructible = true,
-				customParams = {
-					auto_generated = "true",
-				}
+				description      = (ud.name or unitName) .. " Wreckage",
+				category         = "corpses",
+				object           = model .. "_dead.s3o",
+				blocking         = false,
+				upright          = false,
+				floating         = false,
+				footprintx       = math.max(1, math.floor(size[1] / 16 + 0.5)),
+				footprintz       = math.max(1, math.floor(size[3] / 16 + 0.5)),
+				height           = size[2],
+				hitdensity       = 0,
+				collisionvolumetype   = "box",
+				collisionvolumescales = size[1] * 0.8 .. " " .. math.max(size[2], 6) .. " " .. size[3] * 0.8,
+				damage           = math.max(1, math.floor((tonumber(ud.maxdamage) or 1000) * 0.5)),
+				metal            = math.floor((tonumber(ud.buildcostmetal) or 0) * share),
+				energy           = math.floor((tonumber(ud.buildcostenergy) or 0) * share),
+				smoketime        = 300,
+				reclaimable      = true,
+				indestructible   = true,
+				customparams     = {
+					wreck         = "1",
+					provide_cover = "0",
+					normaltex     = "unittextures/" .. model .. "_dead_normal.dds",
+				},
 			}
+			ud.corpse = corpseName
+			cp.corpse = corpseName
+			ud.customparams = cp
+		else
+			ud.corpse = nil
+			if ud.customparams then ud.customparams.corpse = nil end
 		end
 	end
 
@@ -76,7 +96,7 @@ return function(featureDefs, unitDefs)
 		fd.metal  = tonumber(fd.metal)  or 1
 		fd.energy = tonumber(fd.energy) or 1
 
-		if fd.metal >= fd.energy then
+		if fd.metal >= fd.energy or (fd.customparams and fd.customparams.wreck) then   -- wrecks: by metal only, like the old wreck parts
 			fd.reclaimTime = fd.metal * 0.25
 		else
 			fd.reclaimTime = fd.energy * 0.25

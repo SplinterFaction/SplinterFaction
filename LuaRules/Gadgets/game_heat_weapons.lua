@@ -418,6 +418,8 @@ end
 --------------------------------------------------------------------------------
 
 local function DestroyUnitSafe(unitID, attackerID)
+	-- aircraft fall out of the sky first (unit_crashing_aircraft.lua)
+	if GG.CrashAircraft and GG.CrashAircraft(unitID, (attackerID or 0) > 0 and attackerID or nil) then return end
 	if attackerID and attackerID > 0 then
 		local ok = pcall(Spring.DestroyUnit, unitID, false, false, attackerID)
 		if ok then return end
