@@ -41,6 +41,7 @@ Shared.buildListFedSeaPlant = {
 
 Shared.buildListf2landfac = {
 	[[lozengineer_up1]],
+	-- [[lozflea]], -- kept on purpose: remove the two dashes in front to make the Flea buildable again
 	[[lozdiamondback]],
 	[[lozroach]],
 	[[lozscorpion]],

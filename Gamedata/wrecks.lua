@@ -86,6 +86,7 @@ return {
 		lozexecutioner = { 56, 25.9, 112 },
 		lozfissionpowerplant = { 75, 5.7, 75 },
 		lozflashpoint = { 30, 3.7, 31 },
+		lozflea = { 10, 3.2, 17 },
 		lozfusionpowerplant = { 158, 9.4, 168 },
 		lozgeometalmaker = { 121, 8.1, 127 },
 		lozgeothermalpowerplant = { 185, 9.4, 171 },
