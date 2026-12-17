@@ -398,22 +398,6 @@ function widget:UnitEnteredLos(unitID, unitTeam)
 			end
 		end
 	end
-	if UnitDefs[unitDefID].name == "lootbox_t1" then
-		table.insert(notificationQueue, { message = "lootboxdetectedt1" })
-		Spring.SetLastMessagePosition (x,y,z)
-	end
-	if UnitDefs[unitDefID].name == "lootbox_t2" then
-		table.insert(notificationQueue, { message = "lootboxdetectedt2" })
-		Spring.SetLastMessagePosition (x,y,z)
-	end
-	if UnitDefs[unitDefID].name == "lootbox_t3" then
-		table.insert(notificationQueue, { message = "lootboxdetectedt3" })
-		Spring.SetLastMessagePosition (x,y,z)
-	end
-	if UnitDefs[unitDefID].name == "lootbox_t4" then
-		table.insert(notificationQueue, { message = "lootboxdetectedt4" })
-		Spring.SetLastMessagePosition (x,y,z)
-	end
 
 end
 

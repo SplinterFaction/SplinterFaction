@@ -1,6 +1,6 @@
 -- The Loz fusionpowerplant: own model, everything else comes from the shared unit,
 -- so costs and stats are set there for both sides.
-local unitDef = VFS.Include("units/Fed and Loz Shared Buildings/fusionpowerplant.lua")["fusionpowerplant"]
+local unitDef = VFS.Include("units-configs-basedefs/basedefs/Fed and Loz Shared Buildings/fusionpowerplant_basedef.lua")["fusionpowerplant"]
 
 unitDef.unitname = "lozfusionpowerplant"
 unitDef.objectname = "lozfusionpowerplant.s3o"

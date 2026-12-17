@@ -1,6 +1,6 @@
 -- The Loz geothermalpowerplant: own model, everything else comes from the shared unit,
 -- so costs and stats are set there for both sides.
-local unitDef = VFS.Include("units/Fed and Loz Shared Buildings/geothermalpowerplant.lua")["geothermalpowerplant"]
+local unitDef = VFS.Include("units-configs-basedefs/basedefs/Fed and Loz Shared Buildings/geothermalpowerplant_basedef.lua")["geothermalpowerplant"]
 
 unitDef.unitname = "lozgeothermalpowerplant"
 unitDef.objectname = "lozgeothermalpowerplant.s3o"

@@ -142,62 +142,6 @@ unitDef                    = {
 }
 
 weaponDefs                 = {
-	SeismicSensor  	             = {
-		commandfire              = true,
-		AreaOfEffect             = 50,
-		avoidFeature             = false,
-		avoidFriendly            = false,
-		collideFeature           = false,
-		collideFriendly          = false,
-		cylinderTargeting		 = 0,
-		-- cegTag                   = "genericshellexplosion-small-sparks-burn",
-		edgeeffectiveness		 = 1,
-		energypershot            = 0,
-		explosionGenerator       = "custom:genericshellexplosion-small-red",
-		fallOffRate              = 1,
-		fireStarter              = 50,
-		impulseFactor            = 0,
-		interceptedByShieldType  = 4,
-		minintensity             = "1",
-		name                     = "SeismicSensor",
-		projectiles				 = 1,
-		range                    = 800,
-		reloadtime               = 5,
-		WeaponType               = "Cannon",
-		rgbColor                 = "1 0.5 0",
-		rgbColor2                = "1 1 1",
-		soundTrigger             = true,
-		model                    = "sensortower.s3o",
-		soundstart               = "dronespawner",
-
-		-----
-		stockpile                = true,
-		stockpiletime            = 30,
-		metalpershot             = 0,
-		energypershot            = 0,
-		-----
-
-		-- sprayangle				 = 5000,
-		size					 = 0,
-		--texture1                 = "shot",
-		--texture2                 = "empty",
-		thickness                = 15,
-		tolerance                = 7500,
-		turret                   = false,
-		waterweapon              = true,
-		weaponVelocity           = 500,
-		customparams             = {
-			expl_light_color	= red, -- As a string, RGB
-			expl_light_radius	= smallExplosion, -- In Elmos
-			expl_light_life		= smallExplosionTTL, -- In frames I.E. 30 frames = 1 second
-			expl_light_opacity  = 0.25, -- Use this sparingly
-			turretlauncherweapon= "true",
-		},
-		damage                   = {
-			default              = 0,
-		},
-	},
-
 	fakelaser                = {
 		avoidFriendly          = false,
 		avoidFeature 		   = false,

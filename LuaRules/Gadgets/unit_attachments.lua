@@ -91,13 +91,7 @@ local unitAttachments = {
 -- local diagonal = 100
 
 local unitAttachments = {
-    [UnitDefNames["lozsuperjericho"].id] = {
-        { unitType = "lozjericho",   posx = -20,         posz = 0, dir = 0 },
-        { unitType = "lozjericho",   posx = 20,         posz = 0,  dir = 0 },
-        { unitType = "lozjericho",   posx = 0,         posz = -20, dir = 0 },
-        { unitType = "lozjericho",   posx = 0,         posz = 20,  dir = 0 },
-
-    },
+    -- nothing uses this at the moment, see the example above
 }
 
 local deleteAttachments = {}

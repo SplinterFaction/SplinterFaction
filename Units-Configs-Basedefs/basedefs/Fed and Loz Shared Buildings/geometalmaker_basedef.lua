@@ -68,8 +68,6 @@ unitDef                     = {
 		iseco                     = 1,
 		needed_cover              = 3,
 		death_sounds              = "generic",
-		normaltex                = "unittextures/lego2skin_explorernormal.dds", 
-		buckettex                 = "unittextures/lego2skin_explorerbucket.dds",
 		factionname	              = faction,
 		
 	},

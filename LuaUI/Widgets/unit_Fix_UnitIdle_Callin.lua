@@ -34,14 +34,8 @@ local hmsz = Game.mapSizeZ/2
 
 -- TODO: Consider making this available for all units, there might be some gotchas like engine issuing UnitFinished before assigning orders to units coming out of factory
 local targetUnits = {
-	fedengineer          = true,
 	fedengineer_up1      = true,
-	fedengineer_up2      = true,
-	fedengineer_up3      = true,
-	lozengineer          = true,
 	lozengineer_up1      = true,
-	lozengineer_up2      = true,
-	lozengineer_up3      = true,
 	fedcommander         = true,
 	fedcommander_up1     = true,
 	fedcommander_up2     = true,

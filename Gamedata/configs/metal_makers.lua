@@ -27,7 +27,6 @@ return {
 		lozmetalextractor_up4 = 28,
 		fedmetalextractor_up4 = 28,
 	
-		geometalmaker         = 35,
 		fedgeometalmaker         = 35,
 		lozgeometalmaker         = 35,
 	},
@@ -49,7 +48,6 @@ return {
 		lozmetalextractor_up4 = 583,
 		fedmetalextractor_up4 = 583,
 	
-		geometalmaker         = 700,
 		fedgeometalmaker         = 700,
 		lozgeometalmaker         = 700,
 	},

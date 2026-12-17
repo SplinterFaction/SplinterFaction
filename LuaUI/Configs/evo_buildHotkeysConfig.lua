@@ -64,13 +64,7 @@ nameToKeyCode = {
 	lozinferno = {v, t},
 	lozrattlesnake = {v, y},
 	lozannihilator = {c, t},
-	fedbertha = {c, y},
-	lozintimidator = {c, y},
 	healstation = {v, h},
 	fedanarchid = {x, a},
 	lozeurypterid = {x, e},
-	fedengineer = {b, c},
-	lozengineer = {b, c},
-	fedgeostub = {b, g},
-	lozgeostub = {b, g},
 }

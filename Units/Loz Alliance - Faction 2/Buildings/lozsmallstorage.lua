@@ -1,6 +1,6 @@
 -- The Loz smallstorage: own model, everything else comes from the shared unit,
 -- so costs and stats are set there for both sides.
-local unitDef = VFS.Include("units/Fed and Loz Shared Buildings/smallstorage.lua")["smallstorage"]
+local unitDef = VFS.Include("units-configs-basedefs/basedefs/Fed and Loz Shared Buildings/smallstorage_basedef.lua")["smallstorage"]
 
 unitDef.unitname = "lozsmallstorage"
 unitDef.objectname = "lozsmallstorage.s3o"

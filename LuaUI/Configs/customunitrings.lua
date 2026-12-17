@@ -38,14 +38,6 @@ return {
 		}
 	},
 
-	atm = {
-		{
-			radius = 3000,
-			color = {1, 0.3, 0, 0.4},
-			lineWidth = 1,
-			divs = 128,
-		}
-	}
 }
 ]]--
 

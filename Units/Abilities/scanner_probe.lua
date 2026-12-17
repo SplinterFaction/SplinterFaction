@@ -11,7 +11,7 @@
 --           noise. If you'd rather keep the two-layer convention anyway,
 --           it folds into a basedef trivially.
 --
---           TODO(model): point `objectname` at ANY small model that already
+--           The model: `objectname` can be ANY small model that already
 --           ships with the game (the gadget calls SetUnitNoDraw immediately,
 --           so it is never rendered). A 3-4 poly placeholder is ideal.
 --
@@ -21,7 +21,7 @@ return {
 	scanner_probe = {
 		name              = "Scanner Sweep",
 		description       = "Temporary reconnaissance ward",
-		objectname        = "emine.s3o",   -- TODO: any tiny existing model
+		objectname        = "projectile/projectileorange.s3o",   -- never drawn, any small model will do
 		script            = "",                    -- no anim script needed
 
 		-- Identity / bookkeeping

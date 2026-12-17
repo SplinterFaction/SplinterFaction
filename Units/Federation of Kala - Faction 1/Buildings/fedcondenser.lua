@@ -1,6 +1,6 @@
 -- The Federation condenser: own model, everything else comes from the shared unit,
 -- so costs and stats are set there for both sides.
-local unitDef = VFS.Include("units/Fed and Loz Shared Buildings/condenser.lua")["condenser"]
+local unitDef = VFS.Include("units-configs-basedefs/basedefs/Fed and Loz Shared Buildings/condenser_basedef.lua")["condenser"]
 
 unitDef.unitname = "fedcondenser"
 unitDef.objectname = "fedcondenser.s3o"

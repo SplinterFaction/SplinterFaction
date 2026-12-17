@@ -101,9 +101,6 @@ local texToPreload = {
 	"unittextures/Arm_normal.dds",
 	"unittextures/cor_color_wreck_normal.dds",
 	"unittextures/cor_normal.dds",--]]
-	"unittextures/lego2skin_explorer.dds",
-	"unittextures/lego2skin_explorerglowy.dds",
-	"unittextures/lego2skin_explorernormal.dds",
 }
 -- BAR example of changing based on ModOption
 --[[if Spring.GetModOptions().experimentallegionfaction then

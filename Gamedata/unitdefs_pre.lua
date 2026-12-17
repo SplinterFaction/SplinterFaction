@@ -18,9 +18,6 @@ Shared.buildListf1landfac = {
 	[[fedstriker]],
 	[[fedgoliath]],
 	[[fedjuggernaut]],
-	-- [[fedengineer]],
-	-- [[fedengineer_up2]],
-	-- [[fedengineer_up3]],
 }
 
 Shared.buildListFedAirPlant = {
@@ -30,7 +27,6 @@ Shared.buildListFedAirPlant = {
 	[[fedcrow]],
 	[[fedhawk]],
 	[[fedcondor]],
-	-- [[airscoutxl]],
 	[[fedfalcon]],
 	[[fedeagle]],
 }
@@ -45,7 +41,6 @@ Shared.buildListFedSeaPlant = {
 
 Shared.buildListf2landfac = {
 	[[lozengineer_up1]],
-	-- [[lozflea]],
 	[[lozdiamondback]],
 	[[lozroach]],
 	[[lozscorpion]],
@@ -58,9 +53,6 @@ Shared.buildListf2landfac = {
 	[[lozmammoth]],
 	[[lozemperorscorpion]],
 	[[lozsilverback]],
-	-- [[lozengineer]],
-	-- [[lozengineer_up2]],
-	-- [[lozengineer_up3]],
 }
 
 Shared.buildListLozAirPlant = {
@@ -70,7 +62,6 @@ Shared.buildListLozAirPlant = {
 	[[lozbumblebee]],
 	[[lozdragonfly]],
 	[[lozhornet]],
-	-- [[airscoutxl]],
 	[[lozcrane]],
 	[[lozlocust]],
 	[[loztitan]],
@@ -118,7 +109,6 @@ Shared.buildListFedUniversalBuilder = {
 	[[fedimmolator]],
 	[[fedjavelin]],
 	[[fedguardian]],
-	-- [[fedbertha]],
 	[[healstation]],
 	-- [[fedanarchid]],
 }
@@ -152,7 +142,6 @@ Shared.buildListFedUniversalBuilderCommander = {
 	[[fedimmolator]],
 	[[fedjavelin]],
 	[[fedguardian]],
-	-- [[fedbertha]],
 	[[healstation]],
 	-- [[fedanarchid]],
 }
@@ -180,13 +169,11 @@ Shared.buildListLozUniversalBuilder = {
 	-- [[cloakingtower]],
 	[[smallshieldgenerator]],
 	[[largeshieldgenerator]],
-	-- [[lozearthquakemine]],
 	[[lozjericho]],
 	[[lozrazor]],
 	[[lozinferno]],
 	[[lozrattlesnake]],
 	[[lozannihilator]],
-	-- [[lozintimidator]],
 	-- [[healstation]],
 	-- [[lozeurypterid]],
 }
@@ -214,13 +201,11 @@ Shared.buildListLozUniversalBuilderCommander = {
 	-- [[cloakingtower]],
 	[[smallshieldgenerator]],
 	[[largeshieldgenerator]],
-	-- [[lozearthquakemine]],
 	[[lozjericho]],
 	[[lozrazor]],
 	[[lozinferno]],
 	[[lozrattlesnake]],
 	[[lozannihilator]],
-	-- [[lozintimidator]],
 	-- [[healstation]],
 	-- [[lozeurypterid]],
 }
