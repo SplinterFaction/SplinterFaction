@@ -140,12 +140,24 @@ common = {
 	end,
 
 	-----KILLED-----
-	-- Explode a list of pieces with shared SFX flags.
+	-- Throw the small pieces of a list (guns, nozzles, ...) with shared SFX flags. The body, legs, wheels and other
+	-- large pieces stay: they lie in the wreck that the unit leaves.
 	-- Defaults to the standard death-debris flags. Call from script.Killed().
 	ExplodePieces = function (pieces, flags)
 		flags = flags or (SFX.EXPLODE_ON_HIT + SFX.NO_HEATCLOUD)
+		local model   = UnitDefs[unitDefID].model
+		local maxSize = math.min(30, 0.2 * math.max(model.maxx - model.minx, model.maxz - model.minz))
+		local small   = {}
 		for i = 1, #pieces do
-			Explode(pieces[i], flags)
+			local info = Spring.GetUnitPieceInfo(unitID, pieces[i])
+			local lo, hi = info and info.min, info and info.max
+			if lo and hi then
+				local size = math.max(hi[1] - lo[1], hi[2] - lo[2], hi[3] - lo[3])
+				if size > 1 and size <= maxSize then small[#small + 1] = pieces[i] end
+			end
+		end
+		for i = 1, math.min(8, #small) do
+			Explode(table.remove(small, math.random(#small)), flags)
 		end
 	end,
 
