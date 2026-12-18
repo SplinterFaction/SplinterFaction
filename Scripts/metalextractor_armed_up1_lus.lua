@@ -9,7 +9,6 @@ common = include("headers/common_includes_lus.lua")
 
 -- state variables
 terrainType = "terrainType"
-skyhateEffect = "mex-fireball-small-orange"
 
 local SIG_AIM = {}
 local SIG_AIM2 = {}
@@ -19,20 +18,12 @@ local SIG_AIM4 = {}
 function script.Create()
 	StartThread(common.SmokeUnit, {base, pivotpoint, armleft, armright, armrear, armfront, sfxpoint1, bottom1, topspin1, sfxpointt1, bottom2, topspin2, sfxpointt2, laserturret1, laserbarrel1, laserfirepoint11, laserfirepoint12, laserturret2, laserbarrel2, laserfirepoint21, laserfirepoint22})
 
-	StartThread(script.Skyhateceg)
 
 	mexSpinSpeed = math.random(20,100)
 	UnitScript.Spin(pivotpoint,y_axis,math.rad(mexSpinSpeed))
 
 	UnitScript.Spin(topspin1,y_axis,math.rad(mexSpinSpeed * 0.25))
 	UnitScript.Spin(topspin2,y_axis,math.rad(-mexSpinSpeed * 0.50))
-end
-
-function script.Skyhateceg()
-	while true do
-		common.CustomEmitter(sfxpoint1, skyhateEffect) -- Second argument is the piece name, third argument needs to be a string because it will be the name of the CEG effect used
-		Sleep(500)
-	end
 end
 
 

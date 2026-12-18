@@ -13,29 +13,14 @@ isOn = false
 
 function script.Create()
 	StartThread(common.SmokeUnit, {base, beams, firepoint1})
-	StartThread(script.Skyhateceg)
-end
-
-function script.Skyhateceg()
-	while isOn do
-		common.CustomEmitter(firepoint1, "powerplant-fireball-small-purple")
-		Sleep(500)
-	end
 end
 
 function script.Activate()
 	isOn = true
-	if not skyhateThread then
-		skyhateThread = StartThread(script.Skyhateceg)
-	end
 end
 
 function script.Deactivate()
 	isOn = false
-	if skyhateThread then
-		KillThread(skyhateThread)
-		skyhateThread = nil
-	end
 end
 
 

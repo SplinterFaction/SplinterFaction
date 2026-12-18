@@ -9,16 +9,10 @@ common = include("headers/common_includes_lus.lua")
 
 -- state variables
 terrainType = "terrainType"
-skyhateEffect = "skyhatelasert3"
 
 function script.Create()
 	StartThread(common.SmokeUnit, {base, pivotpoint, armleft, armright, armrear, armfront, sfxpoint1, ball, tech1ring, tech2ring, tech3ring, bottom1, topspin1, sfxpointt1, techball1, bottom2, topspin2, sfxpointt2, techball2, bottom3, topspin3, sfxpointt3, techball3, bottom4, topspin4, sfxpointt4, techball4})
 	StartThread(common.techRingsSpin)
-	StartThread(script.Skyhateceg)
-	StartThread(script.Skyhateceg1)
-	StartThread(script.Skyhateceg2)
-	StartThread(script.Skyhateceg3)
-	StartThread(script.Skyhateceg4)
 
 	mexSpinSpeed = math.random(20,100)
 	UnitScript.Spin(pivotpoint,y_axis,math.rad(mexSpinSpeed))
@@ -47,42 +41,6 @@ function script.Create()
 
 end
 
-function script.Skyhateceg()
-	while true do
-		common.CustomEmitter(sfxpoint1, skyhateEffect) -- Second argument is the piece name, third argument needs to be a string because it will be the name of the CEG effect used
-		Sleep(500)
-	end
-end
-
-sleep1 = math.random(2000,4000)
-sleep2 = math.random(2000,4000)
-sleep3 = math.random(2000,4000)
-sleep4 = math.random(2000,4000)
-
-function script.Skyhateceg1()
-	while true do
-		common.CustomEmitter(sfxpointt1, skyhateEffect)
-		Sleep(sleep1)
-	end
-end
-function script.Skyhateceg2()
-	while true do
-		common.CustomEmitter(sfxpointt2, skyhateEffect)
-		Sleep(sleep2)
-	end
-end
-function script.Skyhateceg3()
-	while true do
-		common.CustomEmitter(sfxpointt3, skyhateEffect)
-		Sleep(sleep3)
-	end
-end
-function script.Skyhateceg4()
-	while true do
-		common.CustomEmitter(sfxpointt4, skyhateEffect)
-		Sleep(sleep4)
-	end
-end
 
 function script.Killed()
 	common.ExplodePieces(deathPieces)
