@@ -3,6 +3,7 @@
 local unitDef = VFS.Include("units-configs-basedefs/basedefs/Fed and Loz Shared Buildings/largestorage_basedef.lua")["largestorage"]
 
 unitDef.unitname = "fedlargestorage"
+unitDef.customparams.factionname = "Federation of Kala"
 unitDef.objectname = "fedlargestorage.s3o"
 unitDef.script = "fedlargestorage_lus.lua"
 unitDef.customparams.normaltex = "unittextures/fedlargestorage_normal.dds"

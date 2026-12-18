@@ -3,6 +3,7 @@
 local unitDef = VFS.Include("units-configs-basedefs/basedefs/Fed and Loz Shared Buildings/supplydepot_basedef.lua")["supplydepot"]
 
 unitDef.unitname = "fedsupplydepot"
+unitDef.customparams.factionname = "Federation of Kala"
 unitDef.objectname = "fedsupplydepot.s3o"
 unitDef.script = "fedsupplydepot_lus.lua"
 unitDef.customparams.normaltex = "unittextures/fedsupplydepot_normal.dds"

@@ -3,6 +3,7 @@
 local unitDef = VFS.Include("units-configs-basedefs/basedefs/Fed and Loz Shared Buildings/coldfusionpowerplant_basedef.lua")["coldfusionpowerplant"]
 
 unitDef.unitname = "lozcoldfusionpowerplant"
+unitDef.customparams.factionname = "Loz Alliance"
 unitDef.objectname = "lozcoldfusionpowerplant.s3o"
 unitDef.script = "lozcoldfusionpowerplant_lus.lua"
 unitDef.customparams.normaltex = "unittextures/lozcoldfusionpowerplant_normal.dds"

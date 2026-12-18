@@ -3,6 +3,7 @@
 local unitDef = VFS.Include("units-configs-basedefs/basedefs/Fed and Loz Shared Buildings/geometalmaker_shared_basedef.lua")["geometalmaker"]
 
 unitDef.unitname = "lozgeometalmaker"
+unitDef.customparams.factionname = "Loz Alliance"
 unitDef.objectname = "lozgeometalmaker.s3o"
 unitDef.script = "lozgeometalmaker_lus.lua"
 unitDef.customparams.normaltex = "unittextures/lozgeometalmaker_normal.dds"
