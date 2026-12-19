@@ -305,6 +305,12 @@ local function InitializeTeamSupply(teamID)
 end
 
 function gadget:Initialize()
+	-- WARPATH: wave units are free of supply, so the whole gadget stands down.
+	local warpath = tostring(Spring.GetModOptions().warpath or "0"):lower()
+	if warpath == "1" or warpath == "true" or warpath == "enabled" then
+		gadgetHandler:RemoveGadget(self)
+		return
+	end
 	for _, teamID in ipairs(teamList) do
 		InitializeTeamSupply(teamID)
 	end

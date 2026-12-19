@@ -124,6 +124,13 @@ function gadget:Initialize()
 		return
 	end
 
+	-- WARPATH: that mode ends when a spawner dies, and a dead commander comes back.
+	local warpath = tostring(Spring.GetModOptions().warpath or "0"):lower()
+	if warpath == "1" or warpath == "true" or warpath == "enabled" then
+		gadgetHandler:RemoveGadget(self)
+		return
+	end
+
 	-- A Coilbox scenario ("coilbox_mission" modoption, written by Coilbox) ends
 	-- through its own victory and defeat triggers: losing a commander ends nothing.
 	local mission = Spring.GetModOptions().coilbox_mission

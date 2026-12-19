@@ -824,6 +824,45 @@ local options= {
 	},
 	-- End Pregame Options
 
+	-- WARPATH game mode (everything of this mode is in folders and files named "warpath")
+	{
+		key    = 'warpathoptions',
+		name   = 'Warpath',
+		desc   = 'Warpath game mode: each side has a Spawner that sends waves of units down a lane. Buy units into your roster, defend the lane with your commander, destroy the enemy Spawner.',
+		type   = 'section',
+	},
+	{
+		key    = 'warpath',
+		name   = 'Warpath Mode',
+		desc   = 'Play Warpath instead of the normal game. A prototype for one player against one.',
+		type   = 'bool',
+		def    = false,
+		section= 'warpathoptions',
+	},
+	{
+		key    = 'warpath_wave',
+		name   = 'Seconds Between Waves',
+		desc   = 'How often each Spawner sends its roster down the lane.',
+		type   = 'number',
+		def    = 30,
+		min    = 10,
+		max    = 120,
+		step   = 1,
+		section= 'warpathoptions',
+	},
+	{
+		key    = 'warpath_income',
+		name   = 'Metal Income',
+		desc   = 'Metal each side receives every second in Warpath, on top of the base income.',
+		type   = 'number',
+		def    = 8,
+		min    = 0,
+		max    = 100,
+		step   = 1,
+		section= 'warpathoptions',
+	},
+	-- End WARPATH
+
 	-- Interface Options
 	{
 		key    = 'interfaceoptions',

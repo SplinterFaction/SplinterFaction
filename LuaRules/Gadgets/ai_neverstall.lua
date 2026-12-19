@@ -53,6 +53,12 @@ local function RefreshAiTeams()
 end
 
 function gadget:Initialize()
+	-- WARPATH: metal is that mode's whole economy, so no AI gets a free floor.
+	local warpath = tostring(Spring.GetModOptions().warpath or "0"):lower()
+	if warpath == "1" or warpath == "true" or warpath == "enabled" then
+		gadgetHandler:RemoveGadget(self)
+		return
+	end
 	RefreshAiTeams()
 end
 
