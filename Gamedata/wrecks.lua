@@ -8,7 +8,7 @@ return {
 		fedairplant = { 200, 9.7, 181 },
 		fedak = { 37, 3.6, 30 },
 		fedavalanche = { 82, 5.7, 78 },
-		fedbear = { 81, 4.8, 60 },
+		fedbear = { 81, 4.9, 64 },
 		fedblackholepowerplant = { 320, 10.0, 317 },
 		fedcobra = { 73, 5.0, 63 },
 		fedcoldfusionpowerplant = { 288, 10.0, 304 },
