@@ -177,6 +177,7 @@ local flexCallIns = {
   'DrawGenesis',
   'DrawWorld',
   'DrawWorldPreUnit',
+  'DrawWorldPreParticles',
   'DrawPreDecals',
   'DrawGroundPostForward',
   'DrawWorldShadow',
@@ -1363,6 +1364,12 @@ function widgetHandler:DrawWorldPreUnit()
     w:DrawWorldPreUnit()
   end
   return
+end
+
+function widgetHandler:DrawWorldPreParticles(drawAboveWater, drawBelowWater, drawReflection, drawRefraction)
+  for _,w in ripairs(self.DrawWorldPreParticlesList) do
+    w:DrawWorldPreParticles(drawAboveWater, drawBelowWater, drawReflection, drawRefraction)
+  end
 end
 
 function widgetHandler:DrawPreDecals()

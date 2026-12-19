@@ -8,7 +8,9 @@
 --
 --   base                          root, the hull
 --   turretN barrelN slideN spinN flareN   guns, see gun_includes_lus.lua
---   wake, wake1, wake2 ...        where bubbles rise while the ship moves
+--
+-- The wake is not drawn here: the Ship Wakes GL4 widget lays foam behind every
+-- unit with a ship move class, sized from its model.
 --
 -- Ship(config) takes the options of SetUpGuns in gun_includes_lus.lua.
 --------------------------------------------------------------------------------
@@ -16,29 +18,10 @@
 common = include("headers/common_includes_lus.lua")
 include("headers/gun_includes_lus.lua")
 
-local wakes = {}
-local SIG_WAKE = {}
-
-local function Bubbles()
-	Signal(SIG_WAKE)
-	SetSignalMask(SIG_WAKE)
-	while true do
-		for i = 1, #wakes do common.CustomEmitter(wakes[i], "bubbles") end
-		Sleep(100)
-	end
-end
-
 function Ship(cfg)
 	cfg = cfg or {}
 	local base = piece("base")
 	SetUpGuns(base, cfg)
-
-	wakes[1] = FindPiece("wake")
-	local i = 1
-	while FindPiece("wake" .. i) do
-		wakes[#wakes + 1] = FindPiece("wake" .. i)
-		i = i + 1
-	end
 
 	local debris, smoke = DebrisAndSmoke(base)
 	if #debris > 1 then -- the hull itself stays behind as the wreck
@@ -49,14 +32,6 @@ function Ship(cfg)
 
 	function script.Create()
 		StartThread(common.SmokeUnit, smoke)
-	end
-
-	function script.StartMoving()
-		StartThread(Bubbles)
-	end
-
-	function script.StopMoving()
-		Signal(SIG_WAKE)
 	end
 
 	function script.Killed()
