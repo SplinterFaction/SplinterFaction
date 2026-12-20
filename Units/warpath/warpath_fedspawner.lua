@@ -18,6 +18,7 @@ tech = [[tech0]]
 
 F1LandFacBuildList = Shared.buildListf1landfac
 rosterSource = Shared.buildListf1landfac
+rosterAir = Shared.buildListFedAirPlant
 
 explodeAs = [[largebuildingexplosiongeneric]]
 

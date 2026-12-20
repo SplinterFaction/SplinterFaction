@@ -49,6 +49,7 @@ local cfg = {
 	-- Roster ------------------------------------------------------------------
 	-- Units never offered by the spawner (matched as a plain substring).
 	rosterExclude      = {},
+	airInRoster        = true,  -- the spawner also offers the air plant's units
 
 	-- A builder on the spawner's menu is a roster unit like any other: it walks
 	-- the lane with the wave, and on the way it reclaims the wrecks it passes

@@ -333,14 +333,6 @@ local function BuildWaypoints(side)
 	side.waypoints = wps
 end
 
-local function HideForbiddenButtons(unitID, unitDefID)
-	for _, optID in ipairs(UnitDefs[unitDefID].buildOptions or {}) do
-		if not allowedStruct[optID] then
-			local idx = Spring.FindUnitCmdDesc(unitID, -optID)
-			if idx then Spring.EditUnitCmdDesc(unitID, idx, { hidden = true }) end
-		end
-	end
-end
 
 local function FinishSetup(points)
 	-- whole numbers, so the widget rebuilds exactly this spine from the
@@ -690,7 +682,6 @@ function gadget:UnitCreated(unitID, unitDefID, teamID)
 		commanders[teamID][unitID] = unitDefID
 		lastComDef[teamID] = unitDefID
 		lastComFrame = spGetGameFrame()
-		HideForbiddenButtons(unitID, unitDefID)
 		return
 	end
 	local side = sideOfTeam[teamID]

@@ -18,6 +18,7 @@ tech = [[tech0]]
 
 hoverFactoryBuildList = Shared.buildListf2landfac
 rosterSource = Shared.buildListf2landfac
+rosterAir = Shared.buildListLozAirPlant
 
 explodeAs = [[largebuildingexplosiongeneric]]
 

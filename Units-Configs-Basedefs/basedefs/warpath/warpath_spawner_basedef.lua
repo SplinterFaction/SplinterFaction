@@ -3,14 +3,20 @@
 --
 --  Included by Units/warpath/*.lua after the faction's own land factory
 --  basedef has filled in `unitDef`, so the spawner looks and animates like
---  that factory. `rosterSource` is the factory's build list.
+--  that factory. `rosterSource` is the factory's build list, `rosterAir` the air plant's.
 --------------------------------------------------------------------------------
 
 -- the roster: what the factory builds, minus what config.lua leaves out
 local warpathCfg = VFS.Include("LuaRules/Gadgets/warpath/config.lua")
-local roster = {}
-for _, name in ipairs(rosterSource) do
-	local keep = true
+local roster, listed = {}, {}
+local source = {}
+for _, name in ipairs(rosterSource) do source[#source + 1] = name end
+if warpathCfg.airInRoster and rosterAir then
+	for _, name in ipairs(rosterAir) do source[#source + 1] = name end
+end
+for _, name in ipairs(source) do
+	local keep = not listed[name]
+	listed[name] = true
 	for _, pattern in ipairs(warpathCfg.rosterExclude) do
 		if name:find(pattern, 1, true) then keep = false end
 	end
