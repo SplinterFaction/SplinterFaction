@@ -101,11 +101,9 @@ unitDef                    = {
 
 	weapons                      = {
 		[1]                      = {
-			def                  = "air2groundmissile2",
+			def                  = "bomb", -- dropped by LuaRules/Gadgets/unit_lua_bombs.lua, never by the engine
 			badTargetCategory     = "GROUND",
 			onlyTargetCategory    = "GROUND BUILDING SHIP SUBMARINE",
-			mainDir = "0 -1 1",
-			maxAngleDif = 100,
 		},
 		[2]                      = {
 			def                  = "machinegun",
@@ -224,13 +222,17 @@ weaponDefs                 = {
 		tolerance                = 5000,
 		weaponvelocity           = 100,
 		customparams             = {
+			luabomb             = 1,   -- see LuaRules/Gadgets/unit_lua_bombs.lua
+			luabomb_count       = 16,  -- bombs in one load
+			luabomb_spacing     = 30,  -- elmos between bombs on an attack order
+			luabomb_sound       = "bombdrop",
 			expl_light_color	= red, -- As a string, RGB
 			expl_light_radius	= smallExplosion, -- In Elmos
 			expl_light_life		= mediumExplosionTTL, -- In frames I.E. 30 frames = 1 second
 			expl_light_opacity  = 0.025, -- Use this sparingly
 		},
 		damage                   = {
-			default              = 110,
+			default              = 55,
 		},
 	},
 
