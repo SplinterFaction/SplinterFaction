@@ -45,6 +45,8 @@ uniform sampler2D grassWindPerturbTex;
 uniform sampler2DShadow shadowTex;
 uniform sampler2D losTex;
 uniform sampler2D heightmapTex;
+uniform sampler2D trackMaskTex; // where units drove, from the Track Normals widget
+uniform float trackPress;       // 0 when that widget is not running
 
 out DataVS {
 	//vec3 worldPos;
@@ -87,7 +89,13 @@ void main() {
   //--- Heightmap sampling
   vec2 ts = vec2(textureSize(heightmapTex, 0));
   vec2 uvHM =   vec2(clamp(grassVertWorldPos.x,8.0,mapSize.x-8.0),clamp(grassVertWorldPos.z,8.0, mapSize.y-8.0))/ mapSize.xy; // this proves to be an actually useable heightmap i think.
-  grassVertWorldPos.y = (vertexPos.y +0.5) *instancePosRotSize.w + textureLod(heightmapTex, uvHM, 0.0).x;
+  // grass lies flat where something drove over it
+  float standing = 1.0 - trackPress * textureLod(trackMaskTex, grassVertWorldPos.xz / mapSize.xy, 0.0).r;
+  if (standing < 0.06) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+  grassVertWorldPos.y = (vertexPos.y +0.5) *instancePosRotSize.w * standing + textureLod(heightmapTex, uvHM, 0.0).x;
 
   //--- LOS tex
   vec4 losTexSample = texture(losTex, vec2(grassVertWorldPos.x / mapSize.z, grassVertWorldPos.z / mapSize.w)); // lostex is PO2
@@ -138,7 +146,7 @@ void main() {
 
   instanceParamsVS.w = mix(vec3(0.0,1.0,0.0),vec3(0.0,shadeamount,0.0), texcoords0.y).y;
 
-  grassVertWorldPos = grassVertWorldPos.xyz +  grassNoise.rgb * vertexPos.y * instancePosRotSize.w * WINDSTRENGTH * grassuniforms.z; // wind is a factor of
+  grassVertWorldPos = grassVertWorldPos.xyz +  grassNoise.rgb * vertexPos.y * instancePosRotSize.w * standing * WINDSTRENGTH * grassuniforms.z; // wind is a factor of
 
 
   //--- FOG ----

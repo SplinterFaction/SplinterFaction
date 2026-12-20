@@ -795,11 +795,13 @@ local function makeShaderVAO()
 			shadowTex = 3, -- perlin
 			losTex = 4, -- perlin
 			heightmapTex = 5, -- perlin
+			trackMaskTex = 6, -- where units drove (gfx_track_normals_gl4)
 			},
 		uniformFloat = {
 			grassuniforms = {1,1,1,1},
 			distanceMult = distanceMult,
 			nightFactor = {1,1,1,1},
+			trackPress = 0,
 		  },
 		shaderConfig = grassConfig.grassShaderParams,
 		silent = true,
@@ -1140,6 +1142,8 @@ function widget:DrawWorldPreUnit()
     glTexture(3, "$shadow")
     glTexture(4, "$info")
     glTexture(5, "$heightmap")
+    local trackMask = WG.TrackNormals and WG.TrackNormals.maskTex
+    if trackMask then glTexture(6, trackMask) end
 
     grassShader:Activate()
     --spEcho("globalgrassfade",globalgrassfade)
@@ -1147,6 +1151,7 @@ function widget:DrawWorldPreUnit()
     grassShader:SetUniform("grassuniforms", offsetX, offsetZ, windStrength, smoothGrassFadeExp)
     grassShader:SetUniform("distanceMult", distanceMult)
 	grassShader:SetUniform("nightFactor", nightFactor[1], nightFactor[2], nightFactor[3], nightFactor[4])
+	grassShader:SetUniform("trackPress", trackMask and 1 or 0)
 
 
 	-- NOTE THAT INDEXED DRAWING DOESNT WORK YET!
@@ -1160,6 +1165,7 @@ function widget:DrawWorldPreUnit()
     glTexture(3, false)
     glTexture(4, false)
     glTexture(5, false)
+    glTexture(6, false)
 
     gl.DepthTest(GL.ALWAYS)
     gl.DepthMask(false)
