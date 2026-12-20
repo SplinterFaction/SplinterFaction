@@ -34,4 +34,4 @@ cp.warpath_spawner   = "1"
 cp.RequireTech       = nil
 cp.unitrole          = "Warpath Spawner"
 cp.buildmenucategory = "Production"
-cp.unitguide         = [[The Spawner is the heart of your side in Warpath. Its buttons do not build units: each click pays for a unit once and adds it to your roster, and every wave the Spawner sends one of each unit in the roster down the lane. Right click a button to take a unit back out for part of its price. If the Spawner is destroyed, you lose.]]
+cp.unitguide         = "The Spawner is the heart of your side in Warpath. Its buttons do not build units: each click pays for a unit once and adds it to your roster, and every wave the Spawner sends one of each unit in the roster down the lane. Right click a button to take a unit back out for part of its price. A builder in the roster walks with the wave and reclaims the wrecks it passes, at a steep price. If the Spawner is destroyed, you lose."

@@ -26,10 +26,17 @@ local cfg = {
 
 	-- Economy -----------------------------------------------------------------
 	metalPerSecond     = 8,     -- on top of the game's own base income (mod option warpath_income)
-	energyPerSecond    = 100,
-	storage            = 100000,-- metal and energy storage, so savings are never wasted
+	storage            = 100000,-- metal and energy storage; energy is always kept full
 	bountyFraction     = 0.15,  -- metal to the killer's team, as a share of the victim's cost
 	refundFraction     = 0.5,   -- metal returned when a unit is removed from the roster
+
+	-- Reclaim: what the builders in a wave bring in.
+	builderPrice       = 2500,  -- what a builder costs in the roster, whatever its real cost:
+	                            -- a real sacrifice of wave strength. nil: its normal cost
+	wreckFraction      = 0.10,  -- metal in a wreck, as a share of the dead unit's cost
+	                            -- (the normal game leaves 37.5% to 75%)
+	mapFeatureMetal    = false, -- false: rocks and other map features hold no metal here,
+	                            -- so builders only stop for wrecks
 
 	-- Commander ---------------------------------------------------------------
 	respawnSeconds     = 20,
@@ -41,7 +48,11 @@ local cfg = {
 
 	-- Roster ------------------------------------------------------------------
 	-- Units never offered by the spawner (matched as a plain substring).
-	rosterExclude      = { "engineer" },
+	rosterExclude      = {},
+
+	-- A builder on the spawner's menu is a roster unit like any other: it walks
+	-- the lane with the wave, and on the way it reclaims the wrecks it passes
+	-- and repairs what it can, on its own.
 
 	-- Teams run by an AI buy for their roster on their own, so that a match
 	-- can be watched or run headless. This is a test aid, not an opponent.

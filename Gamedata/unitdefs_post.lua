@@ -58,3 +58,6 @@ for name,ud in pairs(UnitDefs) do
       SaveDefToCustomParams("UnitDefs", name, ud)    
   end
 end
+
+-- WARPATH game mode (does nothing unless its mod option is on)
+VFS.Include("gamedata/warpath_defs_post.lua")

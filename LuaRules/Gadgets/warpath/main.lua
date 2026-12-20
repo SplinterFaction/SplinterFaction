@@ -12,6 +12,9 @@
 --           enemy spawner. Wave units take no orders from players. A side
 --           loses when its spawner dies.
 --
+--           A builder in the roster walks the lane with the wave like the
+--           rest; on the way it reclaims the wrecks it passes, on its own.
+--
 --           The commander goes where it likes and builds turrets and support
 --           structures, but only inside the lane (see lane.lua). A dead
 --           commander comes back at its spawner after a delay.
@@ -100,13 +103,20 @@ local function Log(...) spEcho("[Warpath]", ...) end
 local isCommander   = {}   -- unitDefID -> true
 local isSpawnerDef  = {}   -- unitDefID -> { [rosterUnitDefID] = true }
 local allowedStruct = {}   -- unitDefID -> true: a commander may build it
-local metalCost     = {}
+local isBuilderDef  = {}   -- unitDefID -> true: a mobile builder that is not a commander
+                           -- (walks with the wave, but does not decide the route)
+local metalCost     = {}   -- unitDefID -> the unit's real cost (bounty, wreck, roster value)
+local price         = {}   -- unitDefID -> what a place in the roster costs
 
 for udid, ud in pairs(UnitDefs) do
 	local cp = ud.customParams or {}
-	metalCost[udid] = ud.metalCost or 0
+	price[udid] = ud.metalCost or 0
+	-- Gamedata/warpath_defs_post.lua raises a builder's cost and keeps the old one
+	metalCost[udid] = tonumber(cp.warpath_real_cost) or price[udid]
 	if cp.iscommander then
 		isCommander[udid] = true
+	elseif not ud.isImmobile and (ud.isBuilder or ud.canReclaim) then
+		isBuilderDef[udid] = true
 	end
 	if cp.warpath_spawner then
 		local options = {}
@@ -172,6 +182,42 @@ local function Tell(teamID, text)
 end
 
 --------------------------------------------------------------------------------
+-- Reclaim
+--------------------------------------------------------------------------------
+
+-- What a feature is worth in this mode: a wreck holds a set share of its
+-- unit's cost, and (unless the config says otherwise) nothing else holds metal.
+local wreckMetal = {}    -- featureDefID -> metal, for wrecks
+for fdid, fd in pairs(FeatureDefs) do
+	if fd.customParams and fd.customParams.wreck then
+		local unit = UnitDefNames[(fd.name or ""):gsub("_dead$", "")]
+		local real = unit and (tonumber(unit.customParams.warpath_real_cost) or unit.metalCost or 0)
+		wreckMetal[fdid] = unit and floor(real * cfg.wreckFraction)
+				or floor((fd.metal or 0) * cfg.wreckFraction)
+	end
+end
+
+local function SetFeatureWorth(featureID)
+	local fdid = Spring.GetFeatureDefID(featureID)
+	local metal = wreckMetal[fdid]
+	if not metal then
+		if cfg.mapFeatureMetal then return end
+		metal = 0
+	end
+	local have, _, energy = Spring.GetFeatureResources(featureID)
+	if have == metal then return end
+	if wreckMetal[fdid] then
+		Spring.SetFeatureResources(featureID, metal, energy or 0, max(1, metal * 0.25))
+	else
+		Spring.SetFeatureResources(featureID, metal, energy or 0)
+	end
+end
+
+function gadget:FeatureCreated(featureID)
+	SetFeatureWorth(featureID)
+end
+
+--------------------------------------------------------------------------------
 -- Setup: sides, route, spawners, lane
 --------------------------------------------------------------------------------
 
@@ -204,7 +250,7 @@ local function PickTestDefs()
 		local spawnerDef = UnitDefNames[SpawnerNameFor(lastComDef[sides[i].teamID])]
 		for udid in pairs(isSpawnerDef[spawnerDef.id]) do
 			local ud = UnitDefs[udid]
-			if ud.moveDef and ud.moveDef.name and not ud.canFly then
+			if ud.moveDef and ud.moveDef.name and not ud.canFly and not isBuilderDef[udid] then
 				local name = ud.moveDef.name
 				local have = byMove[name]
 				if not have or (ud.xsize or 0) > (UnitDefs[have].xsize or 0) then
@@ -332,6 +378,11 @@ local function FinishSetup(points)
 		spSetTeamParam(teamID, "warpath_alive", 0, PUBLIC)
 	end
 
+	-- here and not at load: the game sets up the map's features in its first frames
+	for _, featureID in ipairs(Spring.GetAllFeatures()) do
+		SetFeatureWorth(featureID)
+	end
+
 	-- after the spawners: a building levels the ground it stands on
 	lane = Lane.Build(spine, cfg, testDefs)
 	Log(("lane ready: %d elmos long, %d cells"):format(floor(spine.length), lane.count))
@@ -378,7 +429,7 @@ local function Buy(side, udid, count)
 		Tell(teamID, UnitDefs[udid].humanName .. " needs a higher tech level")
 		return 0
 	end
-	local cost, bought = metalCost[udid], 0
+	local cost, bought = price[udid], 0
 	for _ = 1, count do
 		if not Spring.UseTeamResource(teamID, "metal", cost) then break end
 		bought = bought + 1
@@ -389,7 +440,7 @@ local function Buy(side, udid, count)
 	end
 	if not side.roster[udid] then side.order[#side.order + 1] = udid end
 	side.roster[udid] = (side.roster[udid] or 0) + bought
-	side.value = side.value + bought * cost
+	side.value = side.value + bought * metalCost[udid]
 	PublishRoster(side, udid)
 	return bought
 end
@@ -401,7 +452,7 @@ local function Sell(side, udid, count)
 	if n <= 0 then return end
 	side.roster[udid] = have - n
 	side.value = side.value - n * metalCost[udid]
-	Spring.AddTeamResource(side.teamID, "metal", n * metalCost[udid] * cfg.refundFraction)
+	Spring.AddTeamResource(side.teamID, "metal", n * price[udid] * cfg.refundFraction)
 	PublishRoster(side, udid)
 end
 
@@ -418,7 +469,7 @@ local function AutoBuy(side)
 	if not options then return end
 	local list = {}
 	for udid in pairs(options) do
-		if TechAllows(udid, side.teamID) then list[#list + 1] = udid end
+		if not isBuilderDef[udid] and TechAllows(udid, side.teamID) then list[#list + 1] = udid end
 	end
 	if #list == 0 then return end
 	table.sort(list)
@@ -426,7 +477,7 @@ local function AutoBuy(side)
 		local metal = Spring.GetTeamResources(side.teamID, "metal")
 		local affordable = {}
 		for i = 1, #list do
-			if metalCost[list[i]] <= metal then affordable[#affordable + 1] = list[i] end
+			if price[list[i]] <= metal then affordable[#affordable + 1] = list[i] end
 		end
 		if #affordable == 0 then return end
 		Buy(side, affordable[math.random(1, #affordable)], 1)
@@ -642,8 +693,8 @@ function gadget:UnitCreated(unitID, unitDefID, teamID)
 		HideForbiddenButtons(unitID, unitDefID)
 		return
 	end
-	-- in this mode every other mobile unit of a side is a wave unit
 	local side = sideOfTeam[teamID]
+	-- in this mode every other mobile unit of a side is a wave unit
 	if side and state == 1 and not UnitDefs[unitDefID].isImmobile then
 		waveUnits[unitID] = side
 		side.alive = side.alive + 1
@@ -709,6 +760,12 @@ function gadget:GameFrame(frame)
 		adoptQueue = {}
 	end
 
+	-- Energy is kept full: it is not part of this mode's economy, and a
+	-- builder in a wave only stops for wrecks (metal) while energy is full;
+	-- otherwise it would reclaim every tree along the lane for its energy.
+	Spring.SetTeamResource(sides[0].teamID, "e", cfg.storage)
+	Spring.SetTeamResource(sides[1].teamID, "e", cfg.storage)
+
 	if frame >= nextWave then StartWave(frame) end
 	SpawnPending(sides[0])
 	SpawnPending(sides[1])
@@ -717,7 +774,6 @@ function gadget:GameFrame(frame)
 		for i = 0, 1 do
 			local teamID = sides[i].teamID
 			Spring.AddTeamResource(teamID, "metal", cfg.metalPerSecond)
-			Spring.AddTeamResource(teamID, "energy", cfg.energyPerSecond)
 		end
 		for unitID in pairs(idleQueue) do
 			local side = waveUnits[unitID]
