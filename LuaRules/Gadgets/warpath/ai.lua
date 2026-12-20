@@ -236,7 +236,7 @@ local function Theory(side, brain, candidates, mix)
 end
 
 -- What a unit is taken to be worth: the guess, giving way to what it really did.
-local function Estimates(brain, candidates, theory)
+local function Estimates(side, brain, candidates, theory)
 	-- bring the guesses to the scale of what was seen
 	local seenDone, seenSpent, guessed = 0, 0, 0
 	for u, spent in pairs(brain.spent) do
@@ -259,6 +259,20 @@ local function Estimates(brain, candidates, theory)
 		-- a type hardly tried yet gets the benefit of the doubt, so that it is
 		-- tried: the guess could be selling it short
 		est[u] = est[u] * (1 + tune.curiosity / sqrt(1 + spent / max(1, price[u])))
+	end
+	-- no roster of one thing: what a type did, it did with the rest of the
+	-- wave around it, so the more of the roster it already is, the less
+	-- another one is worth
+	local total = 0
+	for u, n in pairs(side.roster) do
+		if not isBuilderDef[u] then total = total + n * price[u] end
+	end
+	if total > 0 then
+		for i = 1, #candidates do
+			local u = candidates[i]
+			local share = (side.roster[u] or 0) * price[u] / total
+			est[u] = est[u] / (1 + (share / tune.fullShare) ^ 3)
+		end
 	end
 	return est
 end
@@ -290,12 +304,30 @@ local function Shop(side, brain, waveNumber)
 
 	local mix = EnemyMix(side)
 	local theory = Theory(side, brain, candidates, mix)
-	local est = Estimates(brain, candidates, theory)
+	local est = Estimates(side, brain, candidates, theory)
 
-	local best
-	for i = 1, #candidates do
-		local u = candidates[i]
-		if not best or est[u] > est[best] then best = u end
+	-- builders: wrecks along the lane are worth about as much as the bounty
+	-- for making them, so a roster of some size carries one, later two
+	local reserve = 0
+	local wanted = (side.value >= tune.builderAt and 1 or 0) + (side.value >= tune.secondBuilderAt and 1 or 0)
+	if wanted > 0 then
+		local have, cheapest = 0, nil
+		local options = isSpawnerDef[Spring.GetUnitDefID(side.spawner) or -1] or {}
+		for udid in pairs(options) do
+			if isBuilderDef[udid] and not UnitDefs[udid].canFly then
+				have = have + (side.roster[udid] or 0)
+				if ctx.TechAllows(udid, teamID) and (not cheapest or udid < cheapest) then cheapest = udid end
+			end
+		end
+		if have < wanted and cheapest then
+			if price[cheapest] <= metal then
+				ctx.Buy(side, cheapest, 1)
+				metal = Spring.GetTeamResources(teamID, "metal")
+			else
+				-- half of what there is stays in the bank until it can be paid for
+				reserve = metal * tune.builderSaving
+			end
+		end
 	end
 
 	-- out with what keeps failing: a type that was fielded often enough and
@@ -328,7 +360,7 @@ local function Shop(side, brain, waveNumber)
 
 	local bought, saving = {}, nil
 	for _ = 1, 60 do
-		metal = Spring.GetTeamResources(teamID, "metal")
+		metal = Spring.GetTeamResources(teamID, "metal") - reserve
 		local top, topAffordable
 		local ranked = {}
 		for i = 1, #candidates do
@@ -366,7 +398,7 @@ local function Shop(side, brain, waveNumber)
 		bought[pick] = (bought[pick] or 0) + 1
 		-- the roster changed, and with it what is still lacking
 		theory = Theory(side, brain, candidates, mix)
-		est = Estimates(brain, candidates, theory)
+		est = Estimates(side, brain, candidates, theory)
 	end
 	brain.metalAfter = Spring.GetTeamResources(teamID, "metal")
 
@@ -386,7 +418,7 @@ local function Shop(side, brain, waveNumber)
 		Log(("ai team %d: bought %s%s%s | rates: %s"):format(teamID,
 			(#parts > 0) and table.concat(parts, ", ") or "nothing",
 			sold and ("; " .. sold) or "",
-			saving and ("; saving for " .. UnitDefs[saving].name) or "",
+			(saving and ("; saving for " .. UnitDefs[saving].name) or "") .. ((reserve > 0) and "; saving for a builder" or ""),
 			table.concat(tops, ", ")))
 	end
 
@@ -554,6 +586,14 @@ function AI.UnitDamaged(unitID, unitDefID, teamID, damage, attackerDefID, attack
 	local brain = side and brains[side]
 	if not brain or not attackerDefID or isCommander[attackerDefID] then return end
 	if UnitDefs[attackerDefID].isImmobile or Spring.AreTeamsAllied(attackerTeam, teamID) then return end
+	-- only the health the hit really took away counts: a shell that does ten
+	-- times a small unit's health has destroyed one small unit, not ten
+	local left = Spring.GetUnitHealth(unitID)
+	if left then
+		local had = left + damage
+		if had <= 0 then return end
+		if damage > had then damage = had end
+	end
 	local worth = damage / Health(unitDefID) * metalCost[unitDefID]
 	if isSpawnerDef[unitDefID] then worth = worth * tune.spawnerBonus end
 	brain.done[attackerDefID] = (brain.done[attackerDefID] or 0) + worth

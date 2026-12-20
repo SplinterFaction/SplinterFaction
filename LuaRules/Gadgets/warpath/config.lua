@@ -66,6 +66,10 @@ local cfg = {
 		focus           = 3,     -- how many enemies are taken to shoot at one unit
 		maxLife         = 40,    -- seconds: no unit is taken to live longer under fire
 		sharpness       = 4,     -- higher: buys the best unit more often than the next best
+		fullShare       = 0.3,   -- a type at this share of the roster's value is worth half as much again
+		builderAt       = 6000,  -- roster value at which it buys a builder for the wrecks
+		secondBuilderAt = 25000, -- ... and a second one
+		builderSaving   = 0.5,   -- share of its metal kept back each wave until the builder is paid for
 		curiosity       = 0.6,   -- bonus for a type not tried yet, fading as it is fielded
 		-- A roster unit comes back every wave, so metal held back is waves lost:
 		saveRatio       = 1.6,   -- saves only for a unit this much better than what it can pay for now
