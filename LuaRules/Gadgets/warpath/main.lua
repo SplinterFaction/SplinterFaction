@@ -202,6 +202,7 @@ local function NewSide(id, teamID, allyTeamID)
 		                    -- ally already marching on the same opponent
 		rank   = 0,         -- 0 for a lead, 1, 2, ... for those that joined it
 		income = 0,         -- metal per second from the mode
+		deaths = 0,         -- how often its commander has died
 	}
 end
 
@@ -1024,8 +1025,17 @@ function gadget:UnitDestroyed(unitID, unitDefID, teamID, attackerID, attackerDef
 
 	if isCommander[unitDefID] and commanders[teamID] then
 		commanders[teamID][unitID] = nil
-		if sideOfTeam[teamID] and state == 1 then
-			respawnAt[teamID] = spGetGameFrame() + cfg.respawnSeconds * 30
+		-- (a commander that upgrades is replaced by a new one: not a death)
+		local side = sideOfTeam[teamID]
+		if side and not side.out and state == 1 and not AnyCommander(teamID) then
+			-- every death costs more time than the last
+			local wait = cfg.respawnSeconds * cfg.respawnGrowth ^ side.deaths
+			if cfg.respawnMax and wait > cfg.respawnMax then wait = cfg.respawnMax end
+			side.deaths = side.deaths + 1
+			respawnAt[teamID] = spGetGameFrame() + floor(wait * 30)
+			spSetTeamParam(teamID, "warpath_respawn", respawnAt[teamID], PUBLIC)
+			lastMsg[teamID] = nil
+			Tell(teamID, ("your commander is down: back in %d seconds"):format(floor(wait + 0.5)))
 		end
 	end
 

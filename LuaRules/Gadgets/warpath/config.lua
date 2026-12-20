@@ -41,7 +41,9 @@ local cfg = {
 	                            -- so builders only stop for wrecks
 
 	-- Commander ---------------------------------------------------------------
-	respawnSeconds     = 20,
+	respawnSeconds     = 30,    -- how long a dead commander stays away the first time
+	respawnGrowth      = 2,     -- ... times this for every death after it: 30, 60, 120, 240 ...
+	respawnMax         = nil,   -- seconds: no wait is longer than this (nil: no limit)
 	-- Menu categories (customParams.buildmenucategory, lower case) of the
 	-- structures a commander may build. Everything else is refused.
 	allowedCategories  = { combat = true, utility = true },
@@ -78,6 +80,7 @@ local cfg = {
 		sellSample      = 6,     -- a type must have been fielded this many times to be sold
 		sellBelow       = 0.25,  -- sold when it does this share of the roster's average rate or less
 		guessCap        = 3,     -- no guess counts for more than this many times the middle guess
+		upgrades        = true,  -- buys the team's weapon and armor upgrades with research points
 		commandEvery    = 3,     -- seconds between looks at the commander
 		retreatHealth   = 0.35,  -- commander health below which it falls back
 		guardAhead      = 250,   -- where the commander stands, ahead of where its waves appear

@@ -415,11 +415,14 @@ local function Shop(side, brain, waveNumber)
 			tops[i] = ("%s %.2f (seen %.2f over %d)"):format(UnitDefs[u].name, est[u],
 				(brain.done[u] or 0) / max(1, brain.spent[u] or 0), floor(brain.spent[u] or 0))
 		end
-		Log(("ai team %d: bought %s%s%s | rates: %s"):format(teamID,
+		Log(("ai team %d: bought %s%s%s | rates: %s | research %d (next tech %d), weapons %d, armor %d"):format(teamID,
 			(#parts > 0) and table.concat(parts, ", ") or "nothing",
 			sold and ("; " .. sold) or "",
 			(saving and ("; saving for " .. UnitDefs[saving].name) or "") .. ((reserve > 0) and "; saving for a builder" or ""),
-			table.concat(tops, ", ")))
+			table.concat(tops, ", "),
+			GG.Research and GG.Research.Get(teamID) or 0, brain.techReserve or 0,
+			GG.TeamUpgrades and GG.TeamUpgrades.GetLevel(teamID, "weapons") or 0,
+			GG.TeamUpgrades and GG.TeamUpgrades.GetLevel(teamID, "armor") or 0))
 	end
 
 	-- what was seen fades, so that the picture follows the enemy
@@ -473,9 +476,49 @@ local function FindSpot(side, udid)
 	end
 end
 
+-- research points one commander type needs for its next tech upgrade
+local techCost = {}
+do
+	local ok, morphDefs = pcall(VFS.Include, "gamedata/morph_defs.lua")
+	if ok and type(morphDefs) == "table" then
+		for name, list in pairs(morphDefs) do
+			local ud = UnitDefNames[name]
+			local first = type(list) == "table" and (list[1] or list)
+			if ud and isCommander[ud.id] and type(first) == "table" and tonumber(first.research) then
+				techCost[ud.id] = tonumber(first.research)
+			end
+		end
+	end
+end
+
+-- Weapon and armor upgrades for the whole team (game_team_upgrades.lua), paid
+-- in research points like the commander's tech upgrades. Tech comes first:
+-- the points for the next tech level are never spent on these.
+local function Upgrades(side, brain)
+	local TU, R = GG.TeamUpgrades, GG.Research
+	if not (tune.upgrades and TU and R) then return end
+	local teamID = side.teamID
+	local track, cost
+	for _, name in ipairs({ "weapons", "armor" }) do
+		local c = TU.GetNextCost(teamID, name)
+		-- the cheaper next step first; weapons before armor when they cost the same
+		if c and (not cost or c < cost) then track, cost = name, c end
+	end
+	if not track then return end
+	if R.Get(teamID) >= cost + (brain.techReserve or 0) then
+		if TU.Purchase(teamID, track) and cfg.logAI then
+			Log(("ai team %d: %s upgrade, level %d"):format(teamID, track, TU.GetLevel(teamID, track)))
+		end
+	end
+end
+
 local function Command(side, brain, frame)
 	local teamID = side.teamID
 	local comID = ctx.AnyCommander(teamID)
+	if comID then
+		brain.techReserve = techCost[Spring.GetUnitDefID(comID)] or 0
+	end
+	Upgrades(side, brain)
 	if not comID or not side.spawner then return end
 	local comDef = Spring.GetUnitDefID(comID)
 
