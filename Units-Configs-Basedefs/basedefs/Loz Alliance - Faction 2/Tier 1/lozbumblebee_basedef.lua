@@ -101,11 +101,9 @@ unitDef                    = {
 
 	weapons                      = {
 		[1]                      = {
-			def                  = "air2groundmissile2",
+			def                  = "bomb", -- dropped by LuaRules/Gadgets/unit_lua_bombs.lua, never by the engine
 			badTargetCategory    = "GROUND",
 			onlyTargetCategory   = "GROUND BUILDING SHIP SUBMARINE",
-			mainDir = "0 -1 1",
-			maxAngleDif = 135,
 		},
 		[2]                      = {
 			def                  = "laser",
@@ -133,7 +131,7 @@ unitDef                    = {
 
 
 	customParams                 = {
-		unitguide = [[The Bumblebee is the Loz Alliance's Tier 1 assault bomber, delivering napalm-laced explosive payloads that set the impact zone ablaze long after the initial strike. A rear-facing high-velocity cannon provides limited self-defense against pursuing interceptors, though the Bumblebee should never be flying unescorted. Its slow bomb reload demands careful target selection — commit it to something worth the wait.]],
+		unitguide = [[The Bumblebee is the Loz Alliance's Tier 1 assault bomber, laying a long stick of high explosive bombs across its target. A rear-facing high-velocity cannon provides limited self-defense against pursuing interceptors, though the Bumblebee should never be flying unescorted. Its slow bomb reload demands careful target selection — commit it to something worth the wait.]],
 		unittype				 = "air",
 		unitrole				 = "Assault Bomber",
 		buildmenucategory        = "Support",
@@ -223,20 +221,19 @@ weaponDefs                 = {
 		soundHitWet				 = "subhitbomb",
 
 		customparams             = {
+			luabomb             = 1,    -- see LuaRules/Gadgets/unit_lua_bombs.lua
+			luabomb_count       = 8,    -- bombs in one load
+			luabomb_spacing     = 100,  -- elmos between bombs on an attack order
+			luabomb_maxline     = 1400, -- longest carpet line: the blasts still touch at this length
+			luabomb_sound       = "bombdrop",
+			weaponguide = [[A stick of high explosive bombs laid in a line across the target, or along a Carpet Bomb line. Widely spaced, so one pass covers a long strip of ground.]],
 			expl_light_color	= red, -- As a string, RGB
 			expl_light_radius	= largeExplosion, -- In Elmos
 			expl_light_life		= mediumExplosionTTL, -- In frames I.E. 30 frames = 1 second
 			expl_light_opacity  = 0.25, -- Use this sparingly
-
-			areadamage_ceg          = "napalm",
-			areadamage_damageceg    = "blacksmokesmall",
-			areadamage_time         = 5,
-			areadamage_damage       = 100,
-			areadamage_range        = 200,
-			-- areadamage_reistance = ,
 		},
 		damage                   = {
-			default              = 600,
+			default              = 60,
 		},
 	},
 

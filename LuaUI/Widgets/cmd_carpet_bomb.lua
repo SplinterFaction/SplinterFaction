@@ -53,6 +53,7 @@ for unitDefID, ud in pairs(UnitDefs) do
 end
 
 local dragStart, dragEnd -- {x, y, z} while the button is held
+local queuing = false    -- a line was ordered with shift held: the command stays picked until shift is let go
 
 local function SelectedBombers()
 	local list = {}
@@ -152,10 +153,27 @@ function widget:MouseRelease(mx, my, button)
 	local _, _, _, shift = Spring.GetModKeyState()
 	IssueOrders(dragStart[1], dragStart[3], dragEnd[1], dragEnd[3], shift)
 	dragStart, dragEnd = nil, nil
-	if not shift then
+	if shift then
+		queuing = true
+	else
 		Spring.SetActiveCommand(0)
 	end
 	return true
+end
+
+-- Letting go of shift after queuing lines puts the command away, like the engine does for its own commands.
+-- Otherwise the next click would give one more carpet order without shift and wipe the queue.
+function widget:Update()
+	if not queuing or dragStart then
+		return
+	end
+	local _, cmdID = spGetActiveCommand()
+	if cmdID ~= CMD_CARPET_BOMB then
+		queuing = false
+	elseif not select(4, Spring.GetModKeyState()) then
+		queuing = false
+		Spring.SetActiveCommand(0)
+	end
 end
 
 --------------------------------------------------------------------------------

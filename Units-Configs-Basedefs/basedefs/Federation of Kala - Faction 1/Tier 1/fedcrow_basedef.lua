@@ -226,6 +226,7 @@ weaponDefs                 = {
 			luabomb_count       = 16,  -- bombs in one load
 			luabomb_spacing     = 30,  -- elmos between bombs on an attack order
 			luabomb_sound       = "bombdrop",
+			weaponguide = [[A stick of high explosive bombs laid in a line across the target, or along a Carpet Bomb line. Devastating against grouped units or unprotected structures caught in its path.]],
 			expl_light_color	= red, -- As a string, RGB
 			expl_light_radius	= smallExplosion, -- In Elmos
 			expl_light_life		= mediumExplosionTTL, -- In frames I.E. 30 frames = 1 second
