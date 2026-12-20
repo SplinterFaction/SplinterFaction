@@ -99,10 +99,11 @@ local rosterValue  = 0
 local alive        = 0
 
 -- the lane
-local lane
-local spineSignature
-local laneLists    = {}     -- [mode] = display list, for the side they were built for
-local listsSide
+local lane                  -- the lane BuildList is drawing
+local built        = {}     -- [lane number] = { mask, lists = { [end] = { strong, subtle } } } or false
+local myLanes      = {}     -- lanes shown now: array of { id, mask, side (0 | 1 | nil), lists }
+local lanesSignature
+local targetTeam            -- the team my waves march on
 
 -- build placement
 local placeRefused        -- reason key, while the cursor is somewhere refused
@@ -164,45 +165,74 @@ end
 --------------------------------------------------------------------------------
 
 local function FreeLists()
-	for mode, list in pairs(laneLists) do
-		gl.DeleteList(list)
-		laneLists[mode] = nil
+	for _, entry in pairs(built) do
+		if entry then
+			for _, lists in pairs(entry.lists) do
+				for _, list in pairs(lists) do gl.DeleteList(list) end
+			end
+			entry.lists = {}
+		end
 	end
-	listsSide = nil
 end
 
--- Read the spine; build the lane once it is there (or when it changes).
-local function RefreshLane()
-	local n = spGetGameRulesParam("warpath_spine_n")
-	if not n or n < 2 then return end
-	local lx, lz = spGetGameRulesParam("warpath_spine_x_" .. n), spGetGameRulesParam("warpath_spine_z_" .. n)
-	local signature = n .. ":" .. tostring(lx) .. ":" .. tostring(lz)
-	if lane and signature == spineSignature then return end
-
+-- Reads one lane's spine and builds it the way the gadget did. false: failed.
+local function ReadLane(k)
+	local pre = "warpath_lane_" .. k
+	local n = spGetGameRulesParam(pre .. "_n")
+	if not n or n < 2 then return nil end   -- not published yet: try again later
 	local points = {}
 	for i = 1, n do
-		local x = spGetGameRulesParam("warpath_spine_x_" .. i)
-		local z = spGetGameRulesParam("warpath_spine_z_" .. i)
-		if not (x and z) then return end   -- published partly: try again later
+		local x = spGetGameRulesParam(pre .. "_x_" .. i)
+		local z = spGetGameRulesParam(pre .. "_z_" .. i)
+		if not (x and z) then return nil end
 		points[i] = { x, z }
 	end
 	-- the units whose kinds of movement decide what ground is passable
 	local testDef = {}
-	for i = 1, spGetGameRulesParam("warpath_test_def_n") or 0 do
-		local id = spGetGameRulesParam("warpath_test_def_" .. i)
+	for i = 1, spGetGameRulesParam(pre .. "_td_n") or 0 do
+		local id = spGetGameRulesParam(pre .. "_td_" .. i)
 		if id and UnitDefs[id] then testDef[#testDef + 1] = id end
 	end
-
 	local spine = Lane.FromPoints(points)   -- the gadget's own spine, point for point
-	local ok, built = pcall(Lane.Build, spine, cfg, testDef)
+	local ok, mask = pcall(Lane.Build, spine, cfg, testDef)
 	if not ok then
-		Spring.Echo("[Warpath] could not build the lane: " .. tostring(built))
-		spineSignature = signature   -- do not retry every poll
-		return
+		Spring.Echo("[Warpath] could not build lane " .. k .. ": " .. tostring(mask))
+		return false
 	end
-	lane, spineSignature = built, signature
-	Spring.Echo(("[Warpath] widget: lane drawn from %d cells"):format(lane.count))
-	FreeLists()
+	Spring.Echo(("[Warpath] widget: lane %d drawn from %d cells"):format(k, mask.count))
+	return { mask = mask, lists = {} }
+end
+
+-- The lanes to show: those in use that end at my spawner, and the one my
+-- waves march along (an ally's, when they joined one); all of them for a
+-- spectator.
+local function RefreshLanes()
+	local spec = spGetSpectatingState()
+	local marching = myTeam and spGetTeamRulesParam(myTeam, "warpath_lane")
+	local marchEnd = myTeam and spGetTeamRulesParam(myTeam, "warpath_lane_end")
+	local shown, parts = {}, {}
+	for k = 1, spGetGameRulesParam("warpath_lane_n") or 0 do
+		if spGetGameRulesParam("warpath_lane_" .. k .. "_on") == 1 then
+			local a = spGetGameRulesParam("warpath_lane_" .. k .. "_a")
+			local b = spGetGameRulesParam("warpath_lane_" .. k .. "_b")
+			local side
+			if not spec then
+				if a == myTeam then side = 0
+				elseif b == myTeam then side = 1
+				elseif k == marching then side = marchEnd end
+			end
+			if spec or side then
+				if built[k] == nil then built[k] = ReadLane(k) end
+				local entry = built[k]
+				if entry then
+					shown[#shown + 1] = { id = k, mask = entry.mask, side = side, entry = entry }
+					parts[#parts + 1] = k .. ":" .. tostring(side)
+				end
+			end
+		end
+	end
+	myLanes = shown
+	lanesSignature = table.concat(parts, ",")
 end
 
 local function GroundY(x, z)
@@ -300,17 +330,18 @@ local function BuildList(mode, side, teamColor)
 end
 
 local function EnsureLists()
-	local side = mySide
-	if listsSide ~= (side or -1) then
-		FreeLists()
-		listsSide = side or -1
-	end
-	if not laneLists.strong then
-		local r, g, b = 0.3, 0.8, 1.0
-		if myTeam then r, g, b = Spring.GetTeamColor(myTeam) end
-		local tc = { r or 0.3, g or 0.8, b or 1.0 }
-		laneLists.strong = BuildList("strong", side, tc)
-		laneLists.subtle = BuildList("subtle", side, tc)
+	for _, shown in ipairs(myLanes) do
+		local key = shown.side or -1
+		if not shown.entry.lists[key] then
+			local r, g, b = 0.3, 0.8, 1.0
+			if myTeam then r, g, b = Spring.GetTeamColor(myTeam) end
+			local tc = { r or 0.3, g or 0.8, b or 1.0 }
+			lane = shown.mask
+			shown.entry.lists[key] = {
+				strong = BuildList("strong", shown.side, tc),
+				subtle = BuildList("subtle", shown.side, tc),
+			}
+		end
 	end
 end
 
@@ -328,7 +359,7 @@ end
 
 local function UpdatePlacement()
 	placeRefused = nil
-	if not lane or mySide == nil then return end
+	if #myLanes == 0 or mySide == nil then return end
 	if spGetSpectatingState() then return end
 	local defID, ud = ActiveStructure()
 	if not defID then return end
@@ -343,7 +374,15 @@ local function UpdatePlacement()
 	end
 	local hx, hz = (ud.xsize or 2) * 4, (ud.zsize or 2) * 4
 	if facing == 1 or facing == 3 then hx, hz = hz, hx end
-	local ok, reason = Lane.CanBuild(lane, x, z, hx, hz, mySide)
+	-- allowed in any of my lanes
+	local ok, reason = false, nil
+	for _, shown in ipairs(myLanes) do
+		if shown.side then
+			local fine, why = Lane.CanBuild(shown.mask, x, z, hx, hz, shown.side)
+			if fine then ok = true; break end
+			if why ~= "outside" or not reason then reason = why end
+		end
+	end
 	if not ok then
 		placeRefused = reason or "outside"
 		placeX, placeZ, placeHX, placeHZ = x, z, hx, hz
@@ -387,12 +426,13 @@ local function Poll()
 	myTeam = spGetMyTeamID()
 	if myTeam then
 		mySide      = spGetTeamRulesParam(myTeam, "warpath_side")
+		targetTeam  = spGetTeamRulesParam(myTeam, "warpath_target")
 		rosterValue = spGetTeamRulesParam(myTeam, "warpath_roster_value") or 0
 		alive       = spGetTeamRulesParam(myTeam, "warpath_alive") or 0
 		roster      = ReadRoster(myTeam)
 	end
 
-	if state >= 1 then RefreshLane() end
+	if state >= 1 then RefreshLanes() end
 end
 
 --------------------------------------------------------------------------------
@@ -405,7 +445,7 @@ local function PanelHeight()
 	if state == 0 then
 		h = h + LINE_H
 	else
-		h = h + LINE_H + BAR_H + 6 + LINE_H + 6 + LINE_H      -- countdown, bar, wave, roster header
+		h = h + LINE_H + BAR_H + 6 + LINE_H + LINE_H + 6 + LINE_H      -- countdown, bar, wave, opponent, roster header
 		h = h + max(rows, 1) * ROW_H + 4 + LINE_H * 2          -- rows, value, alive
 	end
 	return floor((h + PAD) * scale)
@@ -478,6 +518,22 @@ local function DrawPanel()
 		y = y - LINE_H * s
 		T("Wave", x1, y + 4 * s, small, "o", 0.75, 0.75, 0.75, 1)
 		T(tostring(waveNumber), x2, y + 4 * s, small, "or", 1, 1, 1, 1)
+
+		-- who my waves march on
+		y = y - LINE_H * s
+		T("Opponent", x1, y + 4 * s, small, "o", 0.75, 0.75, 0.75, 1)
+		local who, r, g, b = "none", 0.75, 0.75, 0.75
+		if targetTeam and targetTeam >= 0 then
+			local _, leader, _, isAI = Spring.GetTeamInfo(targetTeam, false)
+			if isAI then
+				local _, name = Spring.GetAIInfo(targetTeam)
+				who = name or "AI"
+			else
+				who = (leader and Spring.GetPlayerInfo(leader, false)) or ("team " .. targetTeam)
+			end
+			r, g, b = Spring.GetTeamColor(targetTeam)
+		end
+		T(Fit(who, small, (x2 - x1) * 0.62), x2, y + 4 * s, small, "or", r or 1, g or 1, b or 1, 1)
 
 		y = y - 6 * s
 		glColor(1, 1, 1, 0.12)
@@ -583,16 +639,17 @@ function widget:PlayerChanged()
 end
 
 function widget:DrawWorldPreUnit()
-	if not lane or lane.count == 0 or spIsGUIHidden() then return end
+	if #myLanes == 0 or spIsGUIHidden() then return end
 	EnsureLists()
 	local mode = (ActiveStructure() and not spGetSpectatingState()) and "strong" or "subtle"
-	local list = laneLists[mode]
-	if not list then return end
 	gl.DepthTest(true)
 	gl.DepthMask(false)
 	gl.PolygonOffset(-2, -2)
 	gl.Blending(GL.SRC_ALPHA, GL.ONE_MINUS_SRC_ALPHA)
-	gl.CallList(list)
+	for _, shown in ipairs(myLanes) do
+		local lists = shown.entry.lists[shown.side or -1]
+		if lists and lists[mode] then gl.CallList(lists[mode]) end
+	end
 	gl.PolygonOffset(false)
 	gl.DepthMask(false)
 	gl.DepthTest(false)

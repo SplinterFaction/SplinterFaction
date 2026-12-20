@@ -395,6 +395,15 @@ function gadget:GetInfo()
 	}
 end
 
+-- WARPATH: that game mode plays every AI team itself
+-- (LuaRules/Gadgets/warpath/ai.lua), so this gadget stands down.
+do
+	local warpath = tostring((Spring.GetModOptions() or {}).warpath or "0"):lower()
+	if warpath == "1" or warpath == "true" or warpath == "enabled" then
+		return false
+	end
+end
+
 -- ============================================================
 -- GLOBAL UNIT-TYPE IDENTIFICATION SETS
 -- (used to classify live units by role; not for build orders)

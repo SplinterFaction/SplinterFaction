@@ -57,9 +57,32 @@ local cfg = {
 	-- the lane with the wave, and on the way it reclaims the wrecks it passes
 	-- and repairs what it can, on its own.
 
-	-- Teams run by an AI buy for their roster on their own, so that a match
-	-- can be watched or run headless. This is a test aid, not an opponent.
-	aiAutoBuy          = true,
+	-- Teams run by an AI play through ai.lua (false: they do nothing).
+	ai = {
+		priorUnits      = 4,     -- a guess from the unit defs weighs as much as this many units' results
+		memory          = 0.88,  -- share of what was seen that is kept from one wave to the next
+		spawnerWeight   = 0.2,   -- how much damage to the enemy spawner counts in the guess
+		spawnerBonus    = 3,     -- damage done to a spawner is booked this many times over
+		focus           = 3,     -- how many enemies are taken to shoot at one unit
+		maxLife         = 40,    -- seconds: no unit is taken to live longer under fire
+		sharpness       = 4,     -- higher: buys the best unit more often than the next best
+		curiosity       = 0.6,   -- bonus for a type not tried yet, fading as it is fielded
+		-- A roster unit comes back every wave, so metal held back is waves lost:
+		saveRatio       = 1.6,   -- saves only for a unit this much better than what it can pay for now
+		saveWaves       = 0.6,   -- ... and only if it is within this many waves of income
+		sellAfterWave   = 4,     -- no selling before this wave
+		sellSample      = 6,     -- a type must have been fielded this many times to be sold
+		sellBelow       = 0.25,  -- sold when it does this share of the roster's average rate or less
+		guessCap        = 3,     -- no guess counts for more than this many times the middle guess
+		commandEvery    = 3,     -- seconds between looks at the commander
+		retreatHealth   = 0.35,  -- commander health below which it falls back
+		guardAhead      = 250,   -- where the commander stands, ahead of where its waves appear
+		threatRadius    = 1300,  -- enemy this close to the spawner calls for a turret
+		threatUnits     = 4,
+		maxTurrets      = 6,
+		turretEverySeconds = 120, -- one more turret allowed for each of these
+	},
+	logAI              = true,  -- one line per AI team at every wave: what it bought and why
 
 	-- One line per side in the game log at every wave.
 	logWaves           = true,
