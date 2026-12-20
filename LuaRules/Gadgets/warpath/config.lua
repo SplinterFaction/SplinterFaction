@@ -21,6 +21,8 @@ local cfg = {
 	cell               = 32,    -- size of a lane mask cell, elmos
 	laneHalf           = 520,   -- how far from the route a structure may stand
 	coreHalf           = 90,    -- strip down the middle of the route that stays clear
+	minLaneShare       = 0.15,  -- a lane smaller than this share of the open band around the
+	                            -- route is rebuilt without the units that cannot use the map
 	ownFraction        = 0.5,   -- share of the route's length a side may build along
 	exitDist           = 380,   -- how far down the route from the spawner a wave appears
 

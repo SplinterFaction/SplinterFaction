@@ -274,7 +274,7 @@ end
 --   { spine, cfg values..., index = {[key] = spine index}, dist = {[key] = elmos
 --     from the spine}, count }
 -- testDefs: the unitDefID(s) whose movement decides what ground is passable.
-function Lane.Build(spine, cfg, testDefs)
+local function BuildMask(spine, cfg, testDefs)
 	local cell     = cfg.cell
 	local laneHalf = cfg.laneHalf
 	local Open     = PassTest(testDefs)
@@ -338,6 +338,42 @@ function Lane.Build(spine, cfg, testDefs)
 		end
 	end
 	return lane
+end
+
+-- The lane, as BuildMask makes it, with a guard against a lane that is hardly
+-- wider than its route. That happens when one of the test units can stand
+-- almost nowhere on this map: the ground it cannot use would otherwise be
+-- shut to building for everyone. Such units are left out of the test (their
+-- unitDefIDs are in lane.dropped), and if that is not enough the lane is the
+-- whole band around the route (lane.open). lane.band is the size of that band,
+-- lane.narrow the size the lane had before the guard stepped in.
+function Lane.Build(spine, cfg, testDefs)
+	if type(testDefs) == "number" then testDefs = { testDefs } end
+	testDefs = testDefs or {}
+	local lane = BuildMask(spine, cfg, testDefs)
+	local band = BuildMask(spine, cfg, {})
+	lane.band = band.count
+	local least = band.count * (cfg.minLaneShare or 0.15)
+	if lane.count >= least then return lane end
+
+	local kept, dropped = {}, {}
+	for i = 1, #testDefs do
+		local one = BuildMask(spine, cfg, { testDefs[i] })
+		if one.count >= least then
+			kept[#kept + 1] = testDefs[i]
+		else
+			dropped[#dropped + 1] = testDefs[i]
+		end
+	end
+	local again = (#kept > 0) and BuildMask(spine, cfg, kept) or band
+	if again.count < least then
+		again = band
+		again.open = true
+		dropped = {}
+		for i = 1, #testDefs do dropped[i] = testDefs[i] end
+	end
+	again.band, again.dropped, again.narrow = band.count, dropped, lane.count
+	return again
 end
 
 -- Is (x, z) in the lane?  returns  inLane, distance along the spine, distance from it

@@ -290,6 +290,25 @@ local function FindRoute()
 	local a, b = sides[0], sides[1]
 	local points = Lane.FindRoute(a.baseX, a.baseZ, b.baseX, b.baseZ, testDefs, cfg.routeCell)
 	if not points then
+		-- leave out the kinds of unit that cannot cross this map at all
+		local kept, lost = {}, {}
+		for _, udid in ipairs(testDefs) do
+			if Lane.FindRoute(a.baseX, a.baseZ, b.baseX, b.baseZ, { udid }, cfg.routeCell) then
+				kept[#kept + 1] = udid
+			else
+				lost[#lost + 1] = UnitDefs[udid].humanName
+			end
+		end
+		if #kept > 0 and #lost > 0 then
+			points = Lane.FindRoute(a.baseX, a.baseZ, b.baseX, b.baseZ, kept, cfg.routeCell)
+		end
+		if points then
+			testDefs = kept
+			Log("no way by land for units that move like: " .. table.concat(lost, ", ") .. "; the route ignores them")
+			Spring.SendMessage("Warpath: on this map units that move like " .. table.concat(lost, ", ") .. " cannot cross by land. The lane is laid out for the others.")
+		end
+	end
+	if not points then
 		Log("no way by land between the two bases: the lane is a straight line")
 		Spring.SendMessage("Warpath: on this map some units of these two sides cannot cross by land from one base to the other. The lane is a straight line and some units may not get through.")
 		return { { a.baseX, a.baseZ }, { b.baseX, b.baseZ } }
@@ -377,7 +396,14 @@ local function FinishSetup(points)
 
 	-- after the spawners: a building levels the ground it stands on
 	lane = Lane.Build(spine, cfg, testDefs)
-	Log(("lane ready: %d elmos long, %d cells"):format(floor(spine.length), lane.count))
+	Log(("lane ready: %d elmos long, %d cells of %d in the open band"):format(floor(spine.length), lane.count, lane.band or 0))
+	if lane.dropped then
+		local names = {}
+		for i, udid in ipairs(lane.dropped) do names[i] = UnitDefs[udid].name end
+		Log(("the lane was only %d cells: %s; left out of the ground test: %s"):format(lane.narrow,
+			lane.open and "now the whole band around the route" or "rebuilt", table.concat(names, " ")))
+		Spring.SendMessage("Warpath: some units can hardly move on this map, so the lane ignores them. They may get stuck on the way.")
+	end
 
 	for i = 1, spine.n do
 		spSetGameParam("warpath_spine_x_" .. i, spine.x[i])
