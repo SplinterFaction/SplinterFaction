@@ -131,7 +131,7 @@ unitDef                    = {
 
 
 	customParams                 = {
-		unitguide = [[The Bumblebee is the Loz Alliance's Tier 1 assault bomber, laying a long stick of high explosive bombs across its target. A rear-facing high-velocity cannon provides limited self-defense against pursuing interceptors, though the Bumblebee should never be flying unescorted. Its slow bomb reload demands careful target selection — commit it to something worth the wait.]],
+		unitguide = [[The Bumblebee is the Loz Alliance's Tier 1 assault bomber, laying a stick of high explosive bombs across its target. A rear-facing high-velocity cannon provides limited self-defense against pursuing interceptors, though the Bumblebee should never be flying unescorted. Its slow bomb reload demands careful target selection — commit it to something worth the wait.]],
 		unittype				 = "air",
 		unitrole				 = "Assault Bomber",
 		buildmenucategory        = "Support",
@@ -194,13 +194,13 @@ weaponDefs                 = {
 	},
 
 	bomb  	             = {
-		AreaOfEffect             = 200,
+		AreaOfEffect             = 250,
 		avoidFeature             = false,
 		avoidFriendly            = false,
 		collideFeature           = false,
 		collideFriendly          = false,
 
-		edgeeffectiveness		 = 1,
+		edgeeffectiveness		 = 0.5,
 		energypershot            = 0,
 		cegTag                   = "bombertrail-optimized",
 		explosionGenerator       = "custom:genericshellexplosion-bomb",
@@ -222,18 +222,17 @@ weaponDefs                 = {
 
 		customparams             = {
 			luabomb             = 1,    -- see LuaRules/Gadgets/unit_lua_bombs.lua
-			luabomb_count       = 8,    -- bombs in one load
-			luabomb_spacing     = 100,  -- elmos between bombs on an attack order
-			luabomb_maxline     = 1400, -- longest carpet line: the blasts still touch at this length
+			luabomb_count       = 16,   -- bombs in one load
+			luabomb_spacing     = 30,   -- elmos between bombs on an attack order
 			luabomb_sound       = "bombdrop",
-			weaponguide = [[A stick of high explosive bombs laid in a line across the target, or along a Carpet Bomb line. Widely spaced, so one pass covers a long strip of ground.]],
+			weaponguide = [[A stick of high explosive bombs laid in a line across the target, or along a Carpet Bomb line. Devastating against grouped units or unprotected structures caught in its path.]],
 			expl_light_color	= red, -- As a string, RGB
 			expl_light_radius	= largeExplosion, -- In Elmos
 			expl_light_life		= mediumExplosionTTL, -- In frames I.E. 30 frames = 1 second
 			expl_light_opacity  = 0.25, -- Use this sparingly
 		},
 		damage                   = {
-			default              = 60,
+			default              = 55,
 		},
 	},
 
