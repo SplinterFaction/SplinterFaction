@@ -89,13 +89,12 @@ void main() {
   //--- Heightmap sampling
   vec2 ts = vec2(textureSize(heightmapTex, 0));
   vec2 uvHM =   vec2(clamp(grassVertWorldPos.x,8.0,mapSize.x-8.0),clamp(grassVertWorldPos.z,8.0, mapSize.y-8.0))/ mapSize.xy; // this proves to be an actually useable heightmap i think.
-  // grass lies flat where something drove over it
+  // Grass lies flat where something drove over it. Every vertex is squashed by the mask at its own
+  // spot and sunk under the ground as it goes, so a flattened blade ends up hidden below the terrain.
+  // (Throwing single vertices out of the view instead would stretch their triangles across the screen.)
   float standing = 1.0 - trackPress * textureLod(trackMaskTex, grassVertWorldPos.xz / mapSize.xy, 0.0).r;
-  if (standing < 0.06) {
-    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-    return;
-  }
-  grassVertWorldPos.y = (vertexPos.y +0.5) *instancePosRotSize.w * standing + textureLod(heightmapTex, uvHM, 0.0).x;
+  standing = smoothstep(0.0, 1.0, standing);
+  grassVertWorldPos.y = (vertexPos.y +0.5) *instancePosRotSize.w * standing - (1.0 - standing) * 6.0 + textureLod(heightmapTex, uvHM, 0.0).x;
 
   //--- LOS tex
   vec4 losTexSample = texture(losTex, vec2(grassVertWorldPos.x / mapSize.z, grassVertWorldPos.z / mapSize.w)); // lostex is PO2

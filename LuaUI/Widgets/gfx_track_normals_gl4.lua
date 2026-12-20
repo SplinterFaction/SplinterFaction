@@ -43,8 +43,8 @@ end
 local cfg = {
 	life        = 75,     -- seconds a track lasts
 	fadeFrom    = 0.55,   -- fraction of its life after which it starts to fill in
-	depth       = 1.9,    -- elmos pressed into the ground by a unit 16 elmos half-wide
-	occlusion   = 0.30,   -- darkening at the bottom of a rut (0 = lighting only)
+	depth       = 1.4,    -- elmos pressed into the ground by a unit 16 elmos half-wide
+	occlusion   = 0.22,   -- darkening at the bottom of a rut (0 = lighting only)
 	minSpacing  = 8,      -- elmos between stored points while turning
 	maxSpacing  = 40,     -- elmos between stored points on a straight run
 	turnDot     = 0.9962, -- heading change (cosine) that forces a new point
