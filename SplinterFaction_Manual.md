@@ -3,7 +3,7 @@
 
 *Built on the Recoil Engine*
 
-**MANUAL VERSION 3.5** · 20 December 2026 · covers SplinterFaction 0.1.97 and the development build that follows it
+**MANUAL VERSION 3.6** · 20 December 2026 · covers SplinterFaction 0.1.97 and the development build that follows it
 
 ---
 
@@ -98,7 +98,7 @@
 - C. Troubleshooting
 - D. Unit Reference: Federation Of Kala
 - E. Unit Reference: Loz Alliance
-- F. Shared Structures And Survival Mode
+- F. Survival Mode And Warpath Structures
 - G. Revision History
 
 ---
@@ -364,7 +364,7 @@ The 80/20 split holds as a general truth and it's the right thing to believe whi
 Fed hulls **regenerate automatically** over time, out of combat. Fed also builds the **healstation**, a tower that restores hull to friendly units in its radius. So when a Fed unit takes hull damage, that damage comes back. Slowly on its own, faster near a healstation, but it comes back.
 
 **LOZ — damage is a bill.**
-Loz units carry **personal shields** that absorb damage before the hull, and those shields **recharge quickly** once out of combat. But there is no hull regeneration and no healstation. **Once a Loz shield collapses and the hull starts taking hits, that damage is permanent for the rest of the match.**
+Loz units and structures carry **personal shields** that absorb damage before the hull, and those shields **recharge quickly** once out of combat. But there is no hull regeneration and no healstation. **Once a Loz shield collapses and the hull starts taking hits, that damage is permanent for the rest of the match.**
 
 ### What that means for how you fight
 
@@ -1260,11 +1260,11 @@ This is a deliberate, defining design decision and it reshapes how the whole gam
 Only two things in the entire game restore health, and they are both faction-specific:
 
 **FEDERATION OF KALA:**
-- **Hull regeneration.** Everything the Federation builds as its own — units, and its turrets and factories too — recovers hull automatically once it has gone five seconds without taking damage: 30 hull a second at Tech 1, doubling with each tier to 240 at Tech 4. Over a long game it's an enormous cumulative advantage. (Buildings both factions share, such as power plants and storage, do not regenerate.)
+- **Hull regeneration.** Everything the Federation builds — units, turrets, factories, power plants, converters and storage alike — recovers hull automatically once it has gone five seconds without taking damage: 30 hull a second at Tech 1, doubling with each tier to 240 at Tech 4. Over a long game it's an enormous cumulative advantage.
 - **The healstation.** A Fed structure (Tech 2) that restores 100 hull a second to every friendly unit and structure within its radius, five seconds after it was last hit. **This is the only genuine healing structure in SplinterFaction, and only Fed can build it.** (It heals whatever is friendly: in a team game, a Loz ally parked beside your healstation is healed too.) Build them, and rotate damaged units through. A Fed player using healstations well can sustain aggression indefinitely in a way no other force in the game can.
 
 **LOZ ALLIANCE:**
-- **Shields recharge quickly** out of combat, and shields absorb damage before hull does. But **hull damage underneath is permanent, exactly as for everyone else.** Loz has no healstation and no hull regeneration. Once a Loz unit's hull is chewed, it is chewed forever.
+- **Shields recharge quickly** out of combat, and shields absorb damage before hull does. Every Loz unit and structure carries one. But **hull damage underneath is permanent, exactly as for everyone else.** Loz has no healstation and no hull regeneration. Once a Loz unit's hull is chewed, it is chewed forever.
 
 > **This asymmetry is the core of the matchup.** Fed can bleed, withdraw, and come back whole. Loz cannot — every point of hull damage Loz takes is permanently subtracted from their army for the rest of the game. Loz therefore must not fight battles they don't need to fight, and must win the ones they do fight decisively. Fed's entire strategy is to deny them that.
 
@@ -1534,7 +1534,7 @@ Fed fields **fast walkers** — legged chassis that reposition rapidly and prefe
 **Defining systems:**
 
 - **Cloaking — true stealth.** Not merely invisibility. See §34; in a game with no radar, this is the most powerful information tool either faction has.
-- **Hull regeneration.** Fed units recover hull automatically over time. In a game where damage is otherwise permanent (§21), this is enormous.
+- **Hull regeneration.** Fed units and structures recover hull automatically over time. In a game where damage is otherwise permanent (§21), this is enormous.
 - **The Healstation.** A repair field structure, unique to Fed, that restores health to friendly units in its radius. It pauses briefly when a unit takes damage, so it heals units rotating *off* the line rather than units still on it.
 - **Disruption weapons.** The Equalizer, Dominator and Striker stack impairment until a target is blind, then disarmed, then immobile (§24).
 - **Mobility.** Fed arrive first, leave first, and choose whether a fight happens at all.
@@ -1557,7 +1557,7 @@ Loz field **slow heavy tanks** built around **energy shields at every scale**, w
 
 **Defining systems:**
 
-- **Personal shields.** Every Loz unit carries its own regenerating barrier that absorbs damage before the hull takes any. Shields recharge quickly out of combat. **Hull damage underneath is permanent** (§21) — so the shield is the only healing Loz has.
+- **Personal shields.** Every Loz unit and structure carries its own regenerating barrier that absorbs damage before the hull takes any. Shields recharge quickly out of combat. **Hull damage underneath is permanent** (§21) — so the shield is the only healing Loz has.
 - **Projected shields.** The **Protector** is a mobile shield tank that bubbles nearby friendlies. **Small and Large Shield Generators** do the same for a fixed area — the Large fields 10,000 shield power with 300/sec regeneration and a 25-second recharge delay once collapsed.
 - **Heat weapons.** The Flashpoint, Cauterizer and the Loz Commander all cook their targets toward detonation (§24).
 - **Heavy firepower.** Loz win direct exchanges. A Loz line that gets into position and stays there is very hard to move.
@@ -1651,7 +1651,7 @@ Upgrades currently complete in about **three seconds**, so there's little vulner
 
 Loz shielding operates at three scales, and they stack.
 
-**1. Personal shields.** Every Loz unit carries one. It absorbs damage before the hull, and recharges quickly once out of combat. **The hull underneath does not recover.2. The Protector.** A mobile shield tank that projects a bubble over nearby friendlies. It carries no weapons and cannot fight — its entire value is the cover it provides. A Protector embedded in an advancing formation absorbs fire that would otherwise shred the units around it. Keep it behind the front rank and keep it alive.
+**1. Personal shields.** Every Loz unit and structure carries one. It absorbs damage before the hull, and recharges quickly once out of combat. **The hull underneath does not recover.2. The Protector.** A mobile shield tank that projects a bubble over nearby friendlies. It carries no weapons and cannot fight — its entire value is the cover it provides. A Protector embedded in an advancing formation absorbs fire that would otherwise shred the units around it. Keep it behind the front rank and keep it alive.
 
 **3. Shield Generators.** Static projected bubbles. The **Small** (Tier 2, 250 radius, 1,200 shield power) buys time under light pressure. The **Large** (Tier 3, 750 radius, 10,000 shield power, 300/sec regeneration) can absorb a serious volume of fire — but once collapsed it takes **25 seconds** to come back, and that window is when a good opponent commits.
 
@@ -2743,6 +2743,60 @@ The Large Cloaking Tower is the Tier 3 upgrade to the Cloaking Tower, projecting
 **Healstation** — *Repair field — Fed only*
 The Heal Station projects a 500-radius repair field that continuously restores health to all friendly units within range, with a brief pause after any unit takes damage before healing resumes. It does not repair during active combat — it is a recovery tool for units rotating off the front line or holding a position between engagements. Place it far enough behind the line that units can actually benefit from its field without being destroyed before healing completes.
 
+### Economy Structures
+
+*The Federation builds its own economy structures. They do the same work and cost the same as the Loz Alliance's, but like everything the Federation builds they regenerate hull once they have gone five seconds without taking damage (§21).*
+
+### Metal Production
+
+**Federation E→M Converter (Tech 1–4)**
+The E->M Converter is the Federation's primary metal income structure, converting energy into metal at a rate scaled by the map's metalSpot_value and the converter's tech tier. Output and energy consumption are set dynamically at runtime by the metal maker scaling system — the higher the map's spot value and the higher the tier, the more metal it produces and the more energy it draws. Converters are last in line for energy and share whatever is left over, so when power is short they all slow down together and the metal falls with them. Higher tiers multiply the base output substantially: Tier 1 doubles it, Tier 2 gives 6.5 times, Tier 3 fourteen times and Tier 4 twenty-eight times the base rate. Place converters on high-value spots and upgrade them as your tech and energy economy allows.
+
+**Geothermal E→M Converter**
+The Geothermal E->M Converter is the highest-output metal production structure in the game, placed on geothermal vents and operating above even the Tier 4 multiplier — 35 times the base extraction rate. Like the standard converters its output scales with the map's metalSpot_value. A single well-sited Geothermal Converter on a high-value vent generates more metal than most players can spend in real time. Protect it as the strategic asset it is.
+
+### Energy Production
+
+**Fission Energy Generator** — *T1 — 25 energy*
+The Fission Energy Generator is the game's first available power plant, producing 25 energy from a compact footprint at essentially no tech requirement. Its output is modest but its cost is low and it can be built early, making it the foundation of any energy economy before more advanced generators become available. Stack several to bridge the gap to Tier 2 power.
+
+**Fusion Energy Generator** — *T2 — 450 energy*
+The Fusion Energy Generator is the Tier 2 power plant, producing 450 energy from a medium-sized installation. It represents a meaningful step up from the Fission Generator and provides a stable energy foundation for mid-game economies without requiring the investment of higher-tier structures. Build several to sustain the energy demands that Tier 2 units and upgrades introduce.
+
+**Cold Fusion Energy Generator** — *T3 — 2700 energy*
+The Cold Fusion Energy Generator is the Tier 3 power plant, producing 2700 energy from a large footprint installation. It sits between the Fusion Generator and the Black Hole Facility in both cost and output, filling the Tier 3 energy gap for commanders who need substantial power before reaching the game's final tier. Its explosion is spectacular — build it somewhere defensible.
+
+**Black Hole Power Facility** — *T4 — 20,000 energy*
+The Black Hole Power Facility is the Federation's apex energy generator, harnessing singularity-based power conversion to produce 20,000 energy — more than any other structure in the game. Its enormous footprint, extreme cost, and Tier 4 requirement make it a late-game commitment, but a single facility can sustain an energy economy that nothing else can match at comparable size. Protect it accordingly.
+
+**Geothermal Energy Generator** — *On vents — 350 energy*
+The Geothermal Energy Generator taps into natural thermal vents to produce 350 energy at Tier 1, giving most of a Fusion Generator's output a tier earlier and at well under half the cost. It must be placed on geothermal vent terrain. If your map has accessible vents, this is one of the most efficient early energy investments available to the Federation.
+
+### Geothermal Vents
+
+**Research Center**
+The Research Center uses an immense amount of power for it's research. It must be placed upon a geothermal vent. It's power requirements are so large that the power that it is able to generate from the geothermal vent is completely consumed and it needs to draw from other power sources in order to function.
+
+### Storage and Supply
+
+**Basic Supply/Storage Depot** — *+20 supply*
+The Basic Supply Depot is the foundational supply structure available from Tier 0, providing 20 additional unit supply capacity for a minimal metal investment. It has a small footprint and builds quickly — the first structure any commander should place when army size starts bumping against the default supply limit.
+
+**Medium Supply Depot** — *T2 — +100 supply*
+The Medium Supply Depot provides 100 supply capacity at Tier 2, enabling a meaningfully larger standing army than the basic depot allows. It has no storage or other function — it exists solely to raise your unit ceiling. Build them when your army composition is consistently hitting supply limits before you run out of metal to spend.
+
+**Small Resource Storage Facility** — *T1 — 200 each*
+The Small Resource Storage Facility adds 200 units each of metal and energy storage for 50 metal. It is the cheapest buffer in the game and the only storage available before Tier 2: one or two in the opening stop the small spikes of early construction from turning into stalls or waste.
+
+**Medium Resource Storage Facility** — *T2 — 2000 each*
+The Medium Resource Storage Facility provides 2000 units each of metal and energy storage in a moderate footprint at Tier 2. Its primary value is extending the resource buffer available during mid-game expansion — preventing income spikes from going to waste and smoothing out the energy fluctuations that come with running multiple production facilities simultaneously.
+
+**Large Resource Storage Facility** — *T3 — 20,000 storage, +500 supply*
+The Large Resource Storage Facility provides 20,000 units each of metal and energy storage alongside 500 supply capacity — the largest storage structure in the game. At Tier 3 it enables the resource reserves needed to sustain prolonged Tier 3 and Tier 4 operations without income fluctuation disrupting critical build queues. The supply grant also contributes meaningfully to fielding larger armies.
+
+**Geothermal Condenser** — *On vents — 2000 storage, +100 supply*
+The Geothermal Condenser is a combined resource storage and supply depot that provides 2000 metal and energy storage alongside 100 supply capacity in a single building. It must be placed on geothermal vent sites. The combination of storage and supply in one structure makes it an efficient use of a vent location when you need both.
+
 ## E. Unit Reference: Loz Alliance
 
 *Slow heavy tanks, personal and projected energy shields, heat and railgun weaponry.*
@@ -2879,14 +2933,14 @@ The Small Shield Generator projects a 250-radius protective bubble that intercep
 **Large Shield Generator** — *T3 area shield*
 The Large Shield Generator projects a 750-radius protective bubble that intercepts incoming weapons fire on behalf of everything inside. With 10,000 shield power and 300 regeneration per second it can absorb a significant volume of fire before failing, and the 25-second recharge delay means a collapsed shield requires careful positioning until it recovers. It is the Loz Alliance's primary Tier 3 area defense against projectile weapons.
 
-## F. Shared Structures And Survival Mode
+### Economy Structures
 
-*Available to both factions.*
+*The Loz Alliance builds its own economy structures. They do the same work and cost the same as the Federation's, but like everything the Loz Alliance builds they carry a personal shield: half of the structure's toughness is hull, and the other half is a shield that recharges once it has gone fifteen seconds without taking damage (§33).*
 
 ### Metal Production
 
-**Federation / Loz E→M Converter (Tech 1–4)**
-The E->M Converter is the primary metal income structure for both factions, converting energy into metal at a rate scaled by the map's metalSpot_value and the converter's tech tier. Output and energy consumption are set dynamically at runtime by the metal maker scaling system — the higher the map's spot value and the higher the tier, the more metal it produces and the more energy it draws. Converters are last in line for energy and share whatever is left over, so when power is short they all slow down together and the metal falls with them. Higher tiers multiply the base output substantially: Tier 1 doubles it, Tier 2 gives 6.5 times, Tier 3 fourteen times and Tier 4 twenty-eight times the base rate. Place converters on high-value spots and upgrade them as your tech and energy economy allows.
+**Loz E→M Converter (Tech 1–4)**
+The E->M Converter is the Loz Alliance's primary metal income structure, converting energy into metal at a rate scaled by the map's metalSpot_value and the converter's tech tier. Output and energy consumption are set dynamically at runtime by the metal maker scaling system — the higher the map's spot value and the higher the tier, the more metal it produces and the more energy it draws. Converters are last in line for energy and share whatever is left over, so when power is short they all slow down together and the metal falls with them. Higher tiers multiply the base output substantially: Tier 1 doubles it, Tier 2 gives 6.5 times, Tier 3 fourteen times and Tier 4 twenty-eight times the base rate. Place converters on high-value spots and upgrade them as your tech and energy economy allows.
 
 **Geothermal E→M Converter**
 The Geothermal E->M Converter is the highest-output metal production structure in the game, placed on geothermal vents and operating above even the Tier 4 multiplier — 35 times the base extraction rate. Like the standard converters its output scales with the map's metalSpot_value. A single well-sited Geothermal Converter on a high-value vent generates more metal than most players can spend in real time. Protect it as the strategic asset it is.
@@ -2903,10 +2957,10 @@ The Fusion Energy Generator is the Tier 2 power plant, producing 450 energy from
 The Cold Fusion Energy Generator is the Tier 3 power plant, producing 2700 energy from a large footprint installation. It sits between the Fusion Generator and the Black Hole Facility in both cost and output, filling the Tier 3 energy gap for commanders who need substantial power before reaching the game's final tier. Its explosion is spectacular — build it somewhere defensible.
 
 **Black Hole Power Facility** — *T4 — 20,000 energy*
-The Black Hole Power Facility is the apex energy generator available to both factions, harnessing singularity-based power conversion to produce 20,000 energy — more than any other structure in the game. Its enormous footprint, extreme cost, and Tier 4 requirement make it a late-game commitment, but a single facility can sustain an energy economy that nothing else can match at comparable size. Protect it accordingly.
+The Black Hole Power Facility is the Loz Alliance's apex energy generator, harnessing singularity-based power conversion to produce 20,000 energy — more than any other structure in the game. Its enormous footprint, extreme cost, and Tier 4 requirement make it a late-game commitment, but a single facility can sustain an energy economy that nothing else can match at comparable size. Protect it accordingly.
 
 **Geothermal Energy Generator** — *On vents — 350 energy*
-The Geothermal Energy Generator taps into natural thermal vents to produce 350 energy at Tier 1, giving most of a Fusion Generator's output a tier earlier and at well under half the cost. It must be placed on geothermal vent terrain. If your map has accessible vents, this is one of the most efficient early energy investments available to either faction.
+The Geothermal Energy Generator taps into natural thermal vents to produce 350 energy at Tier 1, giving most of a Fusion Generator's output a tier earlier and at well under half the cost. It must be placed on geothermal vent terrain. If your map has accessible vents, this is one of the most efficient early energy investments available to the Loz Alliance.
 
 ### Geothermal Vents
 
@@ -2933,6 +2987,10 @@ The Large Resource Storage Facility provides 20,000 units each of metal and ener
 **Geothermal Condenser** — *On vents — 2000 storage, +100 supply*
 The Geothermal Condenser is a combined resource storage and supply depot that provides 2000 metal and energy storage alongside 100 supply capacity in a single building. It must be placed on geothermal vent sites. The combination of storage and supply in one structure makes it an efficient use of a vent location when you need both.
 
+## F. Survival Mode And Warpath Structures
+
+*Structures that belong to a game mode, not to a faction.*
+
 ### Survival Mode
 
 **Spawn Beacon**
@@ -2947,6 +3005,11 @@ Beacons are not all alike. A **Forge** beacon sends tougher, harder-hitting wave
 The Spawner is the heart of your side in Warpath. Its buttons do not build units: each click pays for a unit once and adds it to your roster, and every wave the Spawner sends one of each unit in the roster down the lane. Right click a button to take a unit back out for half its price. The Federation Spawner has 25,000 health; the Loz Spawner has 12,500 health and a 12,500 shield. Lose it and you are out of the game. See §38.
 
 ## G. Revision History
+
+**Version 3.6 — 20 December 2026.**
+
+- **Changed:** each faction has its own economy structures — converters, power plants, the Research Center, storage and supply. They are now listed in each faction's unit reference (Appendix D, Appendix E), and Appendix F holds only the Survival and Warpath structures.
+- **Corrected:** every Federation structure regenerates hull and every Loz structure carries a personal shield, economy structures included (§21, §29, §30, §33).
 
 **Version 3.5 — 20 December 2026.**
 
