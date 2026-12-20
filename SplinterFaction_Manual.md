@@ -3,7 +3,7 @@
 
 *Built on the Recoil Engine*
 
-**MANUAL VERSION 3.4** · 20 December 2026 · covers SplinterFaction 0.1.97 and the development build that follows it
+**MANUAL VERSION 3.5** · 20 December 2026 · covers SplinterFaction 0.1.97 and the development build that follows it
 
 ---
 
@@ -84,14 +84,15 @@
 35. Skirmish Vs. Ai
 36. Survivalai: Wave Defense
 37. Multiplayer
+38. Warpath: Lane Waves
 
 **PART X — STRATEGY**
 
-38. Your First Five Minutes
-39. Scouting
-40. Attacking On A Timing
-41. Turtling, Booming, Rushing
-42. Common Mistakes And Their Fixes
+39. Your First Five Minutes
+40. Scouting
+41. Attacking On A Timing
+42. Turtling, Booming, Rushing
+43. Common Mistakes And Their Fixes
 - A. Glossary
 - B. Keybindings
 - C. Troubleshooting
@@ -234,7 +235,7 @@ The lobby also exposes two sets of settings that are easy to miss and worth know
 
 **Mod options** change how the game itself behaves — rules and systems, not just cosmetics. Leave these at default for your first games; you want to learn the standard game before you start altering it.
 
-**AI settings are mod options too.** Two sections are worth knowing by name. *AI Opponent Options* holds the switch that stops AIs from ever running out of resources (on by default) and the three dials for AdaptiveAI: how hard it starts, how far ahead of you it tries to stay, and how aggressive it is. *Survival AI Options* holds a difficulty preset — Easy, Normal, Hard, Impossibru — and a couple of dozen finer settings for wave pacing, scaling and beacon behavior. This is genuinely useful rather than trivia: if survival mode is too punishing while you're learning, you don't have to grit your teeth through it. Turn the pressure down, learn the systems, turn it back up. See Part IX.
+**AI settings are mod options too.** Two sections are worth knowing by name. *AI Opponent Options* holds the switch that stops AIs from ever running out of resources (on by default) and the three dials for AdaptiveAI: how hard it starts, how far ahead of you it tries to stay, and how aggressive it is. *Survival AI Options* holds a difficulty preset — Easy, Normal, Hard, Impossibru — and a couple of dozen finer settings for wave pacing, scaling and beacon behavior. This is genuinely useful rather than trivia: if survival mode is too punishing while you're learning, you don't have to grit your teeth through it. Turn the pressure down, learn the systems, turn it back up. See Part IX. The *Warpath* section holds the switch for the Warpath game mode and its wave time and income (§38).
 
 **Three options change the start of the match itself.** *Skip Faction Chooser* uses the lobby's faction setting and drops the in-game choice. *Skip Start Placement* uses the lobby's start positions and drops the in-game placement. *Allow User Widgets* lets players' own interface add-ons load (Appendix C). All three are off by default.
 
@@ -256,7 +257,7 @@ When the match loads, the **faction chooser** puts both factions in front of you
 
 Whatever faction is set next to your name in the lobby is ignored, unless the host has turned on the *Skip Faction Chooser* mod option — in which case the lobby setting is used and this screen never appears.
 
-**Who can see your choice:** your **allies can see what you picked**. Your **enemies cannot**. This is a real strategic detail, not a technicality. Your opponent doesn't know whether they're facing cloaked walkers or shielded tanks until they scout you — and the same is true in reverse, which is one more reason §39 exists.
+**Who can see your choice:** your **allies can see what you picked**. Your **enemies cannot**. This is a real strategic detail, not a technicality. Your opponent doesn't know whether they're facing cloaked walkers or shielded tanks until they scout you — and the same is true in reverse, which is one more reason §40 exists.
 
 ### Which should a new player pick?
 
@@ -1065,7 +1066,7 @@ To build: select a constructor, open the build menu, pick a structure, place it 
 
 **Queue construction with Shift.** Select a constructor, hold Shift, and place six buildings in a row. It will build all of them in order without further input. Do this constantly.
 
-**For converters specifically, use the drag.** Right-click a resource location to queue a converter there — or **right-click and drag connect-the-dots style across several locations** to queue converters on all of them in one gesture. This is by far the fastest way to claim an area (§38).
+**For converters specifically, use the drag.** Right-click a resource location to queue a converter there — or **right-click and drag connect-the-dots style across several locations** to queue converters on all of them in one gesture. This is by far the fastest way to claim an area (§39).
 
 **Then consider putting it on repeat** (§11). A constructor with a repeating queue of structures will rebuild any of them that get destroyed, indefinitely, without you ever thinking about it again. This is the closest thing the game has to base automation.
 
@@ -1099,7 +1100,7 @@ Two more controls that make placement tidy:
 - **Turret lines at a choke:** Shift+drag along the terrain.
 - **Defensive perimeters:** Shift+Alt+Ctrl+drag a hollow box.
 - **Ringing something valuable:** Shift+Ctrl and point at it.
-- **Claiming resource locations:** right-click drag connect-the-dots across the spots (§38).
+- **Claiming resource locations:** right-click drag connect-the-dots across the spots (§39).
 
 ### Several constructors, one queue
 
@@ -1187,7 +1188,7 @@ If you're coming from another Recoil-family game, this is the single biggest adj
 - **Factory count is a real strategic commitment** — expensive, visible, and it must be paid for by an economy that can keep it fed. A factory you can't afford to run is a hole in the ground.
 - **Investment decisions are cleaner.** Metal goes into economy, or into production capacity, or into army. You can't paper over a bad choice with a pile of assistants.
 - **Build time is a real constraint on everything.** You can't rush a critical structure by throwing builders at it. If you need something up quickly, the answer is Production Boost (below) or having started it sooner.
-- **Constructor count is about coverage, not speed.** More constructors means more things being built *simultaneously in more places* — never one thing built faster. This is why the standing-role division in §38 works so well: three constructors each doing their own job in their own area is strictly better than three constructors following each other around.
+- **Constructor count is about coverage, not speed.** More constructors means more things being built *simultaneously in more places* — never one thing built faster. This is why the standing-role division in §39 works so well: three constructors each doing their own job in their own area is strictly better than three constructors following each other around.
 
 Practically: plan for your second factory well before you're floating metal, and treat "am I producing continuously from every factory I own?" as a core macro check.
 
@@ -1252,7 +1253,7 @@ This is a deliberate, defining design decision and it reshapes how the whole gam
 4. **Retreating is a real decision with a real cost.** Retreating a hurt unit costs you nothing *further* — the damage already happened — so if it's going to die without taking anything with it, pull it out. But you can't "heal up and re-engage" either, so don't retreat expecting a refund.
 5. **Structures are consumable.** A defensive turret is not a permanent installation; it is a resource that gets used up as it absorbs damage. A turret line that has held off three attacks may not hold off a fourth, and there is nothing you can do to restore it — you can only build more. *(Repeat-queued constructors will rebuild destroyed structures automatically — §11, §19 — but only once they're actually destroyed.)*
 6. **Attrition warfare is genuinely lethal.** Poking at a defended position, taking chip damage each time, and going home to "recover" is a losing pattern. There is no recovery. Either commit, or don't go.
-7. **Turtling has a shelf life.** Because defenses degrade permanently under repeated pressure, a purely defensive posture doesn't hold indefinitely — it holds until your structures are ground down. See §41.
+7. **Turtling has a shelf life.** Because defenses degrade permanently under repeated pressure, a purely defensive posture doesn't hold indefinitely — it holds until your structures are ground down. See §42.
 
 ### What healing does exist
 
@@ -1687,7 +1688,7 @@ What exists instead are **seismic sensors**, and they are far more limited:
 
 **Consequences you have to internalize:**
 
-1. **You cannot know what's on the map without going and looking.** Sensor contacts are prompts to investigate, never answers. **Scouting isn't optional in this game the way it is in others — it's your only real source of information** (§39).
+1. **You cannot know what's on the map without going and looking.** Sensor contacts are prompts to investigate, never answers. **Scouting isn't optional in this game the way it is in others — it's your only real source of information** (§40).
 2. **A still army is a hidden army.** Any player can exploit this, not just Fed. Park a force somewhere quiet and it produces nothing for the enemy to detect. Staging an ambush costs nothing but patience.
 3. **Absence of contacts means nothing.** Empty sensor coverage is consistent with empty ground, a stationary army, or a cloaked one. Never read quiet as safe.
 
@@ -1861,11 +1862,89 @@ Coilbox does a good deal more than this — replays, saved battle presets, map p
 - **Coordinate attacks.** Two armies arriving at the same place at different times is two defeats. Arriving together is one victory.
 - **Divide the map.** Decide who covers which flank before the game starts.
 
+## 38. Warpath: Lane Waves
+
+**Warpath** is a different game played with the same units. There is no base to build and no factory to keep busy. Each player has one building, the **Spawner**, and a Commander. Every thirty seconds each Spawner sends a wave of units down a **lane** to an enemy Spawner. You decide what is in the wave. Destroy the enemy Spawner and that player is out.
+
+Turn it on with the **Warpath Mode** mod option, in the *Warpath* section (§2). It works on any map and with any number of players a side, even or not.
+
+### The roster
+
+Select your Spawner and its build menu opens. The buttons do not build anything. **A click pays the unit's price once and adds that unit to your roster for good**, and every wave the Spawner sends one of each unit in the roster. Buy the same unit three times and three of them march with every wave.
+
+| Click on a Spawner button | What it does |
+|---|---|
+| Left click | Adds one of that unit to the roster |
+| Right click | Takes one out again, for half its price back |
+| With `Shift` | Five at a time |
+| With `Ctrl` | Twenty at a time |
+
+- **The number on a button** is how many of that unit are in your roster.
+- **The menu holds your faction's land and air units.** A unit above your Commander's tech level cannot be bought until the Commander has upgraded (§32).
+- **Wave units take no orders.** They fight their way along the lane on their own.
+- **If 120 of your wave units are still alive** when a wave is due, that wave is held back.
+
+### Metal
+
+Metal is the only thing you manage. Energy is always full, there is no supply limit, and there are no converters to build.
+
+- **Income:** every side is paid 8 metal a second by the mode, on top of the usual trickle (§13).
+- **Kills:** destroying an enemy unit or structure pays you 15% of its cost.
+- **Reclaim:** a **builder** bought into the roster walks with the wave and reclaims the wrecks it passes, on its own. A builder costs 2,500 metal here, and that is 2,500 metal of fighting units you do not have. Wrecks hold a tenth of the dead unit's cost, and rocks and trees hold nothing.
+
+**Every bit of metal has one question attached: roster or turret?** A unit in the roster comes back every wave for the rest of the game. A turret is built once and stays where it is. Metal that sits unspent does neither.
+
+### Your Commander
+
+The Commander is the one unit you control. It goes where it likes and fights as it does in the normal game (§32).
+
+- **It builds turrets and support structures only** — the defenses of your faction and the heal station. Nothing else is on its menu.
+- **Only in the lane.** The lane is drawn on the ground. A structure must stand inside it, off the strip down the middle where the waves walk, and on your own half. The game tells you which rule a refused spot breaks.
+- **It is your tech tree.** Upgrading the Commander with Research Points opens the higher tiers on the Spawner's menu. Weapon and armor upgrades for your whole team are bought with Research Points as usual (§18).
+- **It comes back when it dies**, at your Spawner. The wait doubles with every death: 30 seconds the first time, then a minute, two minutes, four. A tech upgrade does not count as a death.
+
+### The Spawner
+
+The Spawner is the objective. **Lose it and you are out**: your units are removed and your waves stop. It cannot be rebuilt.
+
+A Federation Spawner has 25,000 health. A Loz Spawner has 12,500 health behind a 12,500 shield (§33).
+
+### Team games
+
+- **Every player has a Spawner and one opponent**, an enemy picked for them: nearest first, and spread out so that as few players as possible are marched on by two enemies.
+- **Nobody defends two lanes.** When two allies march on the same enemy, the second one's waves use the first one's lane and appear where the first one's do.
+- **When your opponent is knocked out**, your waves are sent against the next enemy along a new lane. The game tells you who.
+- **Uneven teams are evened out.** Every team draws the same income from the mode, shared among the players it has left, so two players facing three are paid half as much again each. The smaller team also starts with more metal. When an ally is knocked out, your income goes up.
+- **The last team with a Spawner wins.**
+
+### On screen
+
+The **Warpath panel** shows the time to the next wave, the wave number, your opponent, your roster and its value, and how many of your wave units are alive. The lane is drawn on the ground, and while you place a structure the lane shows where it may stand.
+
+### Against the AI
+
+Add any AI to the battle and it plays Warpath: the mode has its own AI and the usual ones stand aside. **Sandbox** is the cleanest choice. The Warpath AI plays by your rules, with the same income and prices. It watches which of its units earn their cost against what you field and buys more of those, sells what fails, buys a builder once there are wrecks worth having, upgrades its Commander, buys weapon and armor upgrades, and builds turrets when its Spawner is under pressure.
+
+### The numbers, at default settings
+
+- **First wave** 20 seconds after the lane is ready, then **one wave every 30 seconds**. *Seconds Between Waves* sets this, from 10 to 120.
+- **Income** 8 metal a second for each side. *Metal Income* sets this, from 0 to 100.
+- **Kill reward** 15% of the victim's cost. **Refund** for a unit taken out of the roster: half its price.
+- **Builder** 2,500 metal. **Wrecks** hold 10% of the unit's cost.
+- **Commander's return** 30 seconds, doubling with each death.
+
+**How to play Warpath:**
+- **Spend it.** A roster unit bought one wave earlier is one more unit in every wave after that.
+- **Buy what beats their roster.** Look at what is walking toward you before you buy (§23, §24).
+- **Tech up on purpose.** A higher tier is stronger for the metal, but Research Points come slowly at first (§18).
+- **Fight with your Commander on your own half**, next to your turrets. Every death keeps it away for twice as long as the last.
+- **Take a builder once the lane is full of wrecks**, not before.
+
 ---
 
 # PART X — STRATEGY
 
-## 38. Your First Five Minutes
+## 39. Your First Five Minutes
 
 Here is a concrete, working opening. It isn't the only one, but it's a real one, and it will not embarrass you.
 
@@ -1906,7 +1985,7 @@ Use the second one. Sweeping across five resource locations in a single drag is 
 
 ### Then
 
-**By 3:00 — scout.** Non-negotiable, and §39 explains why it's more urgent here than in most games.
+**By 3:00 — scout.** Non-negotiable, and §40 explains why it's more urgent here than in most games.
 
 **By 5:00 — expand, add supply, keep the factory running.** Push converters outward. Add supply depots *before* the readout gets tight. Keep constructor #2 building power forever.
 
@@ -1921,7 +2000,7 @@ Every couple of minutes, ask:
 
 That list beats most opponents on its own.
 
-## 39. Scouting
+## 40. Scouting
 
 **Scouting is the highest-value action in the game, and in SplinterFaction it matters more than in most RTS games.**
 
@@ -1955,7 +2034,7 @@ In other games, scouting supplements your radar picture. **Here, scouting *is* y
 
 **Losing your scout tells you something too.** A scout that dies instantly at a specific place means something is defending that place.
 
-## 40. Attacking On A Timing
+## 41. Attacking On A Timing
 
 Random attacks fail. Attacks with a *reason* work. A **timing attack** is one launched at the specific moment you hold an advantage.
 
@@ -1978,7 +2057,7 @@ Random attacks fail. Attacks with a *reason* work. A **timing attack** is one la
 - **Have an objective.** "Kill their eastern expansion" is an objective. "Attack" is not.
 - **Remember §21.** Damage taken is permanent. An attack without a reason isn't neutral — it's a permanent cost.
 
-## 41. Turtling, Booming, Rushing
+## 42. Turtling, Booming, Rushing
 
 Three postures. Each beats one and loses to another.
 
@@ -1996,7 +2075,7 @@ Each beats one and loses to another. None is stronger.
 >
 > All three win. What loses is being predictable, and being *readable* — an opponent who knows which of the three you're doing gets to pick the counter for free.
 
-**Which is why §39 cuts both ways.** Scouting is how you find out what they've chosen. Denying scouting — killing their scouts, cloaking your expansions if you're Fed — is how you stop them finding out what you've chosen.
+**Which is why §40 cuts both ways.** Scouting is how you find out what they've chosen. Denying scouting — killing their scouts, cloaking your expansions if you're Fed — is how you stop them finding out what you've chosen.
 
 **A note on turtling in this game specifically — and it differs by faction.Loz cannot turtle indefinitely.** Nothing repairs a Loz structure. Defenses degrade permanently under repeated pressure, so every wave that hits your line leaves it weaker than before, forever. A Loz turtle has a shelf life measured in how many attacks it can absorb, and the only way to extend it is to keep building replacements.
 
@@ -2006,7 +2085,7 @@ Each beats one and loses to another. None is stronger.
 
 **For new players:** aim for the middle. Build economy hard, keep a modest army for safety, one defense at your choke, expand steadily. It beats nothing perfectly and loses to nothing catastrophically, which is what you want while learning.
 
-## 42. Common Mistakes And Their Fixes
+## 43. Common Mistakes And Their Fixes
 
 ### The five that cost the most games
 
@@ -2024,7 +2103,7 @@ Each beats one and loses to another. None is stronger.
 >
 > **Fewer things, completed, beats more things, all half-built.** Pick what matters most right now, finish it, then start the next one.
 
-**5. Never scouting.** Especially against an air opening (§39). There is no radar in this game; if you don't look, you don't know.
+**5. Never scouting.** Especially against an air opening (§40). There is no radar in this game; if you don't look, you don't know.
 
 ### The full list
 
@@ -2036,7 +2115,7 @@ Each beats one and loses to another. None is stronger.
 | 4 | Overextending your economy | Do fewer things at once. Finish them. |
 | 5 | Never scouting | Scout by minute three. Then keep doing it. |
 | 6 | Factory idle | Queue a unit mix and hit **repeat** (§11). |
-| 7 | Idle constructors | Hold `Space` to spot them. Give each a standing job (§38). |
+| 7 | Idle constructors | Hold `Space` to spot them. Give each a standing job (§39). |
 | 8 | Never expanding | Resource locations are income. Go take them. |
 | 9 | Energy stalling | Dedicate one constructor to power. All game. |
 | 10 | Forgetting converters need energy | Build power in the same breath as converters. |
@@ -2049,7 +2128,7 @@ Each beats one and loses to another. None is stronger.
 | 17 | Trusting quiet sensors vs. Fed | No pings ≠ no enemy. Sweep with scouts (§34). |
 | 18 | Ignoring heat and disruption bars | Health isn't the only clock running (§24). |
 | 19 | Attacking with no objective | Know what you're killing before you leave. |
-| 20 | Turtling forever | Defenses never heal. You must eventually leave (§41). |
+| 20 | Turtling forever | Defenses never heal. You must eventually leave (§42). |
 | 21 | Ignoring reclaim fields | Patrol constructors over old battlefields (§28). |
 | 22 | Crossing water in front of the enemy | You can't shoot while swimming (§25). |
 | 23 | Losing your Commander | 1v1: you lose. Team: you never tech again (§32). |
@@ -2862,7 +2941,17 @@ The spawn beacon is very tough to kill, but doing so will push back the invasion
 **Beacon kinds**
 Beacons are not all alike. A **Forge** beacon sends tougher, harder-hitting waves; an **Accelerator** shortens the time between waves; a **Shield** beacon gives its units an overshield; a **Jammer** beacon sends its units cloaked. Destroy every beacon on the map to win. See §36.
 
+### Warpath Mode
+
+**Federation Spawner**, **Loz Spawner**
+The Spawner is the heart of your side in Warpath. Its buttons do not build units: each click pays for a unit once and adds it to your roster, and every wave the Spawner sends one of each unit in the roster down the lane. Right click a button to take a unit back out for half its price. The Federation Spawner has 25,000 health; the Loz Spawner has 12,500 health and a 12,500 shield. Lose it and you are out of the game. See §38.
+
 ## G. Revision History
+
+**Version 3.5 — 20 December 2026.**
+
+- **New:** Warpath, the lane-wave game mode — the Spawner and its roster, metal, what the Commander may build and where, team games, the Warpath AI and the numbers (§38, Appendix F).
+- **Changed:** the Strategy sections are now §39 to §43.
 
 **Version 3.4 — 20 December 2026.**
 

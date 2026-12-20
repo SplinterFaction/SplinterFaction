@@ -834,7 +834,7 @@ local options= {
 	{
 		key    = 'warpath',
 		name   = 'Warpath Mode',
-		desc   = 'Play Warpath instead of the normal game. A prototype for one player against one.',
+		desc   = 'Play Warpath instead of the normal game. Any number of players a side.',
 		type   = 'bool',
 		def    = false,
 		section= 'warpathoptions',
