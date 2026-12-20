@@ -131,7 +131,7 @@ unitDef                    = {
 
 
 	customParams                 = {
-		unitguide = [[The Bumblebee is the Loz Alliance's Tier 1 assault bomber, laying a stick of high explosive bombs across its target. A rear-facing high-velocity cannon provides limited self-defense against pursuing interceptors, though the Bumblebee should never be flying unescorted. Its slow bomb reload demands careful target selection — commit it to something worth the wait.]],
+		unitguide = [[The Bumblebee is the Loz Alliance's Tier 1 assault bomber, laying a stick of high explosive bombs across its target, or along a line you draw with the Carpet Bomb order. A rear-facing high-velocity cannon provides limited self-defense against pursuing interceptors, though the Bumblebee should never be flying unescorted. Its slow bomb reload demands careful target selection — commit it to something worth the wait.]],
 		unittype				 = "air",
 		unitrole				 = "Assault Bomber",
 		buildmenucategory        = "Support",
@@ -195,6 +195,8 @@ weaponDefs                 = {
 
 	bomb  	             = {
 		AreaOfEffect             = 250,
+		burst                    = 16, -- bombs in one load (unit_lua_bombs.lua drops them; the engine never fires this weapon)
+		burstrate                = 0.05,
 		avoidFeature             = false,
 		avoidFriendly            = false,
 		collideFeature           = false,
@@ -222,7 +224,6 @@ weaponDefs                 = {
 
 		customparams             = {
 			luabomb             = 1,    -- see LuaRules/Gadgets/unit_lua_bombs.lua
-			luabomb_count       = 16,   -- bombs in one load
 			luabomb_spacing     = 30,   -- elmos between bombs on an attack order
 			luabomb_sound       = "bombdrop",
 			weaponguide = [[A stick of high explosive bombs laid in a line across the target, or along a Carpet Bomb line. Devastating against grouped units or unprotected structures caught in its path.]],

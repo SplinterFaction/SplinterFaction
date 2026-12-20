@@ -3,7 +3,7 @@
 
 *Built on the Recoil Engine*
 
-**MANUAL VERSION 3.3** · 13 December 2026 · covers SplinterFaction 0.1.97 and the development build that follows it
+**MANUAL VERSION 3.4** · 20 December 2026 · covers SplinterFaction 0.1.97 and the development build that follows it
 
 ---
 
@@ -584,6 +584,17 @@ This is the single best input in the game and it takes one gesture:
 - **Draw along a ridge or choke** to occupy terrain exactly the way you want it held.
 
 Most new players move armies as a blob and wonder why they lose fights to equal numbers. This is why.
+
+### Carpet Bomb — drag a line for your bombers
+
+The **Crow** and **Bumblebee** have an extra button in the orders menu: **Carpet Bomb**. Pick it, **press** where the bombs should start, **drag**, and **let go** where they should end. The bomber lines itself up behind the start of the line and lays its whole load evenly along it. While you drag, the preview shows where each bomb will land.
+
+- **Click without dragging** to bomb across a single point.
+- **Select several bombers** and each gets its own line beside the others, so they fly in side by side and cover a wider strip.
+- **Hold `Shift`** to queue line after line. Let go of `Shift` and the order is put away.
+- **There is a longest line.** Drag further and the preview stops where the bombs do. A longer line spreads the same load thinner.
+
+A plain **Attack** order works too: the bomber drops its whole load in a stick across the target on every pass, then needs about fifteen seconds to reload. Carpet Bomb is for when you want to choose the direction — along a column of tanks, down a row of generators, across a choke.
 
 ### Tech upgrades in the orders menu
 
@@ -1301,7 +1312,7 @@ Every unit occupies a role. SplinterFaction's ground rosters follow a consistent
 
 **ANTI-AIR** — Fed's **Crasher** and **Phalanx**, Loz's **Pulverizer**. Some artillery doubles as AA — Loz's **Scorpion** engages ground, air and naval targets alike. Dedicated AA generally cannot shoot ground; check before you rely on it.
 
-**AIR** — Interceptors (**Sparrow**, **Wasp**) kill only aircraft. Strike fighters (**Hawk**, **Hornet**) handle both. Bombers (**Crow**, **Bumblebee**, **Locust**) hit ground hard and need escort. Fed's **Falcon** is a strategic nuclear bomber in a category of its own.
+**AIR** — Interceptors (**Sparrow**, **Wasp**) kill only aircraft. Strike fighters (**Hawk**, **Hornet**) handle both. Bombers (**Crow**, **Bumblebee**, **Locust**) hit ground hard and need escort. The **Crow** and **Bumblebee** lay their bombs in a line, and you can draw that line yourself with Carpet Bomb (§11). Fed's **Falcon** is a strategic nuclear bomber in a category of its own.
 
 **NAVAL** — A full parallel roster built from Sea Factories in deep water: torpedo corvettes, frigates, destroyers, cruisers and capital ships. See §25.
 
@@ -2599,7 +2610,7 @@ A fast, agile interceptor purpose-built to deny enemy air operations. Its partic
 The Hawk is a versatile strike fighter armed with fast-tracking guided missiles capable of engaging both air and ground targets without switching modes. Its flexibility makes it useful in a wide range of situations, though it excels at neither role the way a dedicated interceptor or bomber would. Best deployed as a general-purpose fast response unit — redirect it wherever the enemy is least prepared to deal with it.
 
 **Crow** — *Bomber*
-The Crow is a heavy-payload bomber that delivers clusters of explosive submunitions across a broad area, making it devastating against grouped units and unprotected structures alike. A rear-facing machinegun provides minimal self-defense against pursuing interceptors, but the Crow should never be flying without an escort. Its long reload demands good timing — commit it to a target worth the wait.
+The Crow is a heavy-payload bomber that lays a stick of high explosive bombs across its target, or along a line you draw with the Carpet Bomb order, making it devastating against grouped units and unprotected structures alike. A rear-facing machinegun provides minimal self-defense against pursuing interceptors, but the Crow should never be flying without an escort. Its long reload demands good timing — commit it to a target worth the wait.
 
 **Falcon** — *Strategic nuclear bomber*
 The Falcon is the Federation's strategic bomber, delivering a single nuclear payload capable of erasing everything within a substantial blast radius in one strike. It is not a precision weapon and it is not a cheap one — it exists to end conversations, not start them. A Falcon committed to a target is a statement of intent. Keep it escorted and keep it away from anti-air until the moment it matters, because it only needs to get through once.
@@ -2735,7 +2746,7 @@ The Wasp is the Loz Alliance's Tier 1 interceptor, armed with a forward-firing p
 The Hornet is the Loz Alliance's Tier 2 strike fighter, carrying both dedicated air-to-air missiles and a burst air-to-ground missile rack. Its air-to-air missile handles interceptor duties with reliable tracking, while the ground attack rack delivers three-missile bursts against surface targets. The combination makes it genuinely flexible — it can clear airspace and then immediately turn its attention to the ground without switching modes.
 
 **Bumblebee** — *Assault bomber*
-The Bumblebee is the Loz Alliance's Tier 1 assault bomber, delivering napalm-laced explosive payloads that set the impact zone ablaze long after the initial strike. A rear-facing high-velocity cannon provides limited self-defense against pursuing interceptors, though the Bumblebee should never be flying unescorted. Its slow bomb reload demands careful target selection — commit it to something worth the wait.
+The Bumblebee is the Loz Alliance's Tier 1 assault bomber, laying a stick of high explosive bombs across its target, or along a line you draw with the Carpet Bomb order. A rear-facing high-velocity cannon provides limited self-defense against pursuing interceptors, though the Bumblebee should never be flying unescorted. Its slow bomb reload demands careful target selection — commit it to something worth the wait.
 
 **Locust** — *T3 heavy bomber*
 The Locust is a Tier 3 heavy bomber that drops massive incendiary bomb clusters and defends itself in every direction with six lightning cannons covering all approach angles simultaneously. The bombs set large areas ablaze and deal devastating damage to anything caught beneath the drop pattern, while the omnidirectional lightning coverage makes intercept attempts extremely costly. It is not fast, but aircraft that try to shoot it down from any direction face immediate return fire.
@@ -2852,6 +2863,11 @@ The spawn beacon is very tough to kill, but doing so will push back the invasion
 Beacons are not all alike. A **Forge** beacon sends tougher, harder-hitting waves; an **Accelerator** shortens the time between waves; a **Shield** beacon gives its units an overshield; a **Jammer** beacon sends its units cloaked. Destroy every beacon on the map to win. See §36.
 
 ## G. Revision History
+
+**Version 3.4 — 20 December 2026.**
+
+- **New:** the Carpet Bomb order for the Crow and Bumblebee — drag a line and the bomber lays its load along it (§11, §23).
+- **Changed:** the Crow and Bumblebee drop a stick of sixteen bombs on every pass over their target. The Bumblebee no longer leaves fire behind (unit reference).
 
 **Version 3.3 — 13 December 2026.**
 

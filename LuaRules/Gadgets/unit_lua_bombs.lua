@@ -22,7 +22,8 @@ end
 --
 -- A bomber is any flying unit with a weapon whose weaponDef has customParams.luabomb. Weapon customParams:
 --   luabomb           = 1
---   luabomb_count     bombs in one load                          (default: the weapon's burst)
+--   luabomb_count     bombs in one load                          (default: the weapon's burst; set the burst
+--                     rather than this, so the info panel shows the right damage)
 --   luabomb_spacing   elmos between bombs on an attack order     (default: 0.15 x areaOfEffect)
 --   luabomb_scatter   random miss radius of each bomb, in elmos  (default: 0.1 x areaOfEffect)
 --   luabomb_tolerance how far off to the side a pass may be and still drop (default: 0.5 x areaOfEffect)

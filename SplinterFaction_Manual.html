@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SplinterFaction — Field Manual and Commander's Handbook (v3.3)</title>
-<meta name="version" content="3.3">
-<meta name="date" content="2026-11-29">
+<title>SplinterFaction — Field Manual and Commander's Handbook (v3.4)</title>
+<meta name="version" content="3.4">
+<meta name="date" content="2026-12-20">
 <meta name="description" content="The complete SplinterFaction field manual: how to play, how real-time strategy works, and a full unit reference.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -202,7 +202,7 @@ pre code{background:none;padding:0}
 <aside class="side">
   <div class="side-head">
     <p class="brand">Splinter<span>Faction</span></p>
-    <div class="brand-sub">Field Manual · v3.3</div>
+    <div class="brand-sub">Field Manual · v3.4</div>
   </div>
   <div class="side-tools">
     <input id="filter" type="search" placeholder="Filter sections" aria-label="Filter sections">
@@ -276,10 +276,10 @@ pre code{background:none;padding:0}
     <div class="cover-meta">
       <span>Built on the Recoil Engine</span>
       <span>Federation of Kala / Loz Alliance</span>
-      <span>Manual version 3.3 · 13 December 2026</span>
+      <span>Manual version 3.4 · 20 December 2026</span>
     </div>
   </header>
-<p style="margin:18px 0 26px;padding:12px 16px;border:1px solid var(--rule);font-family:var(--disp);letter-spacing:.06em;font-size:14px"><strong>MANUAL VERSION 3.3</strong> &nbsp;·&nbsp; 13 December 2026 &nbsp;·&nbsp; covers SplinterFaction 0.1.97 and the development build that follows it &nbsp;·&nbsp; <a class="xref" href="#app-g">what changed</a></p>
+<p style="margin:18px 0 26px;padding:12px 16px;border:1px solid var(--rule);font-family:var(--disp);letter-spacing:.06em;font-size:14px"><strong>MANUAL VERSION 3.4</strong> &nbsp;·&nbsp; 20 December 2026 &nbsp;·&nbsp; covers SplinterFaction 0.1.97 and the development build that follows it &nbsp;·&nbsp; <a class="xref" href="#app-g">what changed</a></p>
 <blockquote class="cal cal-note">
 <p><strong>A NOTE TO THE NEW COMMANDER</strong></p>
 <p>If you have never played a real-time strategy game before, you are not behind. You are exactly who this manual was written for.</p>
@@ -729,6 +729,15 @@ Loz units carry <strong>personal shields</strong> that absorb damage before the 
 <li><strong>Draw along a ridge or choke</strong> to occupy terrain exactly the way you want it held.</li>
 </ul>
 <p>Most new players move armies as a blob and wonder why they lose fights to equal numbers. This is why.</p>
+<h3>Carpet Bomb — drag a line for your bombers</h3>
+<p>The <strong>Crow</strong> and <strong>Bumblebee</strong> have an extra button in the orders menu: <strong>Carpet Bomb</strong>. Pick it, <strong>press</strong> where the bombs should start, <strong>drag</strong>, and <strong>let go</strong> where they should end. The bomber lines itself up behind the start of the line and lays its whole load evenly along it. While you drag, the preview shows where each bomb will land.</p>
+<ul>
+<li><strong>Click without dragging</strong> to bomb across a single point.</li>
+<li><strong>Select several bombers</strong> and each gets its own line beside the others, so they fly in side by side and cover a wider strip.</li>
+<li><strong>Hold <kbd>Shift</kbd></strong> to queue line after line. Let go of <kbd>Shift</kbd> and the order is put away.</li>
+<li><strong>There is a longest line.</strong> Drag further and the preview stops where the bombs do. A longer line spreads the same load thinner.</li>
+</ul>
+<p>A plain <strong>Attack</strong> order works too: the bomber drops its whole load in a stick across the target on every pass, then needs about fifteen seconds to reload. Carpet Bomb is for when you want to choose the direction — along a column of tanks, down a row of generators, across a choke.</p>
 <h3>Tech upgrades in the orders menu</h3>
 <p>Units that can be upgraded show their options in the orders menu as <strong>Tech 2 Upgrade</strong>, <strong>Tech 3 Upgrade</strong>, and so on — not as "morph." Mouse over any button in the orders menu and the tooltip explains what it does.</p>
 <p><strong>You don't have to select the unit at all.</strong> Your Commander and your converters display a small <strong>clickable upgrade button floating above them</strong> in the world. Click it and the upgrade starts — no selection, no menu, no interruption to whatever else you were doing. This is by far the fastest way to keep your army current, and it's easy to miss because it looks like a status indicator rather than a control.</p>
@@ -1490,14 +1499,14 @@ Loz units carry <strong>personal shields</strong> that absorb damage before the 
 <h1 id="part-vi" class="part" data-p="6"><span class="part-num">Part VI</span><span class="part-name">Combat</span></h1>
 <h2 id="s23" class="sec" data-p="10"><span class="sec-num">23</span><span class="sec-name">Unit Roles</span></h2>
 <p>Every unit occupies a role. SplinterFaction's ground rosters follow a consistent shape at each tech tier, which makes them easy to learn: <strong>a raider, a main battle tank, and an artillery piece</strong> — with the artillery frequently doubling as anti-air.</p>
-<p><strong>SCOUT</strong> — Fast, cheap, sees far, often unarmed. Its job is <em>information</em>, not damage. Both factions use the <strong>Gnat</strong> air scout drone. Build them early and keep building them.</p>
+<p><strong>SCOUT</strong> — Fast, cheap, sees far, often unarmed. Its job is <em>information</em>, not damage. Each faction has its own air scout drone: the Federation flies the <strong>Swift</strong>, the Loz Alliance the <strong>Gnat</strong>. Build them early and keep building them.</p>
 <p><strong>RAIDER</strong> — Fast, cheap, hits hard, dies fast. Its job is to get <em>behind</em> the enemy line and kill constructors, converters and supply depots. Fed's <strong>A.K.</strong> and Loz's <strong>Diamondback</strong> are the archetypes. Raiders lose head-on fights and should never be in one.</p>
 <p><strong>MAIN BATTLE TANK / ASSAULT</strong> — The backbone. Durable, solid damage, moderate cost. Fed run <strong>Storm</strong> → <strong>Bear</strong> → <strong>Goliath</strong>; Loz run <strong>Roach</strong> → <strong>Reaper</strong> → <strong>Mammoth</strong>. This is most of your army.</p>
 <p><strong>SKIRMISHER</strong> — At Tier 1 this role is filled by the main battle tanks themselves: Fed's <strong>Storm</strong> and Loz's <strong>Roach</strong> both have the speed and range to fire, reposition, and fire again rather than standing still and trading. Loz's <strong>Flashpoint</strong> arguably counts too.</p>
 <p><strong>SKIRMISH SUPPORT</strong> — Fed's <strong>Equalizer</strong> is worth calling out separately. <strong>It cannot really kill anything on its own</strong> — its job is to stack disruption on targets so that the units around it can. Don't field it alone and don't judge it by its kill count.</p>
 <p><strong>ARTILLERY</strong> — Long range, slow, devastating, helpless up close. Fed's <strong>Thud</strong> and <strong>Avalanche</strong>, Loz's <strong>Scorpion</strong>, <strong>Luger</strong> and <strong>Emperor Scorpion</strong>. <strong>Must be screened</strong> — artillery that gets reached by anything fast is dead artillery.</p>
 <p><strong>ANTI-AIR</strong> — Fed's <strong>Crasher</strong> and <strong>Phalanx</strong>, Loz's <strong>Pulverizer</strong>. Some artillery doubles as AA — Loz's <strong>Scorpion</strong> engages ground, air and naval targets alike. Dedicated AA generally cannot shoot ground; check before you rely on it.</p>
-<p><strong>AIR</strong> — Interceptors (<strong>Sparrow</strong>, <strong>Wasp</strong>) kill only aircraft. Strike fighters (<strong>Hawk</strong>, <strong>Hornet</strong>) handle both. Bombers (<strong>Crow</strong>, <strong>Bumblebee</strong>, <strong>Locust</strong>) hit ground hard and need escort. Fed's <strong>Falcon</strong> is a strategic nuclear bomber in a category of its own.</p>
+<p><strong>AIR</strong> — Interceptors (<strong>Sparrow</strong>, <strong>Wasp</strong>) kill only aircraft. Strike fighters (<strong>Hawk</strong>, <strong>Hornet</strong>) handle both. Bombers (<strong>Crow</strong>, <strong>Bumblebee</strong>, <strong>Locust</strong>) hit ground hard and need escort. The <strong>Crow</strong> and <strong>Bumblebee</strong> lay their bombs in a line, and you can draw that line yourself with Carpet Bomb (<a class="xref" href="#s11">§11</a>). Fed's <strong>Falcon</strong> is a strategic nuclear bomber in a category of its own.</p>
 <p><strong>NAVAL</strong> — A full parallel roster built from Sea Factories in deep water: torpedo corvettes, frigates, destroyers, cruisers and capital ships. See <a class="xref" href="#s25">§25</a>.</p>
 <p><strong>SUPPORT</strong> — The units that don't shoot but decide fights. Fed's <strong>Deleter</strong> cloaks everything around it; Loz's <strong>Protector</strong> shields everything around it. Both are fragile, both are worth more than the units they protect.</p>
 <p><strong>DEFENSE STRUCTURES</strong> — Layered by tier and by target. Light anti-ground (<strong>Menlo</strong>, <strong>Jericho</strong>) stops raider swarms. Anti-air ladders from cheap (<strong>Stinger</strong>, <strong>Razor</strong>) to long-reaching (<strong>Javelin</strong>, <strong>Rattlesnake</strong>). Heavy turrets (<strong>Immolator</strong>, <strong>Inferno</strong>) punish anything that holds still.</p>
@@ -3010,7 +3019,7 @@ They can't. See <a class="xref" href="#s20">§20</a>. This is also intentional.<
 <p><em>Fast walkers, cloaking, hull regeneration, missiles and plasma.</em></p>
 <h3>Command and Construction</h3>
 <p><strong>Federation Command Unit</strong>
-The Federation Commander is the player's starting unit and the foundation of every match. It builds all structures, reclaims wreckage, and captures enemy buildings, while its EMG Disruption Cannon provides a meaningful self-defense option that stacks impairment on anything it hits. The Commander upgrades through four tiers alongside overall tech progression, gaining range and dramatically increased weapon damage at each step — by Tier 4 a single hit from its cannon is a serious statement. Losing the Commander ends the game; protecting it while using it aggressively is the central tension of every match.</p>
+The Federation Commander is the player's starting unit and the foundation of every match. It builds all structures, reclaims wreckage, and captures enemy buildings, while its EMG Disruption Cannon provides a meaningful self-defense option that stacks impairment on anything it hits. Two light particle cannons pick their own targets and cover it between shots. The Commander upgrades through four tiers alongside overall tech progression, gaining range and dramatically increased weapon damage at each step — by Tier 4 a single hit from its cannon is a serious statement. Losing the Commander ends the game; protecting it while using it aggressively is the central tension of every match.</p>
 <p><strong>Lifter — Ground Constructor</strong>
 The Federation Engineer is the dedicated ground construction unit, capable of building structures, reclaiming wreckage, and capturing enemy buildings. Engineers are the backbone of any expanding economy — build them early, build them often, and keep them busy. An engineer doing nothing is metal and supply wasted.</p>
 <p><strong>Originator — Air Constructor</strong>
@@ -3056,12 +3065,14 @@ The Juggernaut is the Federation of Kala's Tier 4 ground behemoth and the most e
 <p><strong>Deleter</strong> — <em>Mobile area cloaker</em>
 The Deleter is a support mech that projects a wide area-cloaking field, concealing all friendly units within its radius from enemy detection. It activates its cloak field immediately on deployment and maintains it passively with no energy cost. It carries no meaningful weapon and cannot survive direct engagement — its value is entirely in the cover it provides. A Deleter tucked inside a formation turns an advancing army into a ghost column, buying positioning advantages that no amount of firepower can replicate.</p>
 <h3>Air</h3>
+<p><strong>Swift</strong> — <em>Air scout drone</em>
+A fast, nimble air scout drone. Doesn’t have a lot of vision range, but it does have the ability to get in and out without getting destroyed too quickly.</p>
 <p><strong>Sparrow</strong> — <em>Interceptor</em>
 A fast, agile interceptor purpose-built to deny enemy air operations. Its particle beam hits hard and reloads quickly, and its tight turn radius lets it stay on target through evasive maneuvers. The Sparrow has no ground attack capability whatsoever — it exists solely to kill aircraft, and at that job it excels. Pair it with ground-based anti-air for layered coverage.</p>
 <p><strong>Hawk</strong> — <em>Strike fighter</em>
 The Hawk is a versatile strike fighter armed with fast-tracking guided missiles capable of engaging both air and ground targets without switching modes. Its flexibility makes it useful in a wide range of situations, though it excels at neither role the way a dedicated interceptor or bomber would. Best deployed as a general-purpose fast response unit — redirect it wherever the enemy is least prepared to deal with it.</p>
 <p><strong>Crow</strong> — <em>Bomber</em>
-The Crow is a heavy-payload bomber that delivers clusters of explosive submunitions across a broad area, making it devastating against grouped units and unprotected structures alike. A rear-facing machinegun provides minimal self-defense against pursuing interceptors, but the Crow should never be flying without an escort. Its long reload demands good timing — commit it to a target worth the wait.</p>
+The Crow is a heavy-payload bomber that lays a stick of high explosive bombs across its target, or along a line you draw with the Carpet Bomb order, making it devastating against grouped units and unprotected structures alike. A rear-facing machinegun provides minimal self-defense against pursuing interceptors, but the Crow should never be flying without an escort. Its long reload demands good timing — commit it to a target worth the wait.</p>
 <p><strong>Falcon</strong> — <em>Strategic nuclear bomber</em>
 The Falcon is the Federation's strategic bomber, delivering a single nuclear payload capable of erasing everything within a substantial blast radius in one strike. It is not a precision weapon and it is not a cheap one — it exists to end conversations, not start them. A Falcon committed to a target is a statement of intent. Keep it escorted and keep it away from anti-air until the moment it matters, because it only needs to get through once.</p>
 <p><strong>Condor</strong> — <em>Combat transport gunship</em>
@@ -3101,7 +3112,7 @@ The Heal Station projects a 500-radius repair field that continuously restores h
 <p><em>Slow heavy tanks, personal and projected energy shields, heat and railgun weaponry.</em></p>
 <h3>Command and Construction</h3>
 <p><strong>Loz Alliance Command Unit</strong>
-The Loz Alliance Commander is the player's starting unit and the irreplaceable center of every match. It builds all structures, reclaims wreckage, and captures enemy buildings, while its heat ray weapon accumulates thermal stress on targets with every burst — a sufficiently overheated unit slows to a crawl and, at full heat, explodes. The Commander upgrades through four tiers alongside tech progression, gaining range and dramatically increased damage output at each step. Losing the Commander ends the game; using it aggressively while keeping it alive is the defining challenge of every match.</p>
+The Loz Alliance Commander is the player's starting unit and the irreplaceable center of every match. It builds all structures, reclaims wreckage, and captures enemy buildings, while its heat ray weapon accumulates thermal stress on targets with every burst — a sufficiently overheated unit slows to a crawl and, at full heat, explodes. Two light pulse lasers pick their own targets and cover it between bursts. The Commander upgrades through four tiers alongside tech progression, gaining range and dramatically increased damage output at each step. Losing the Commander ends the game; using it aggressively while keeping it alive is the defining challenge of every match.</p>
 <p><strong>Architect — Ground Constructor</strong>
 The Loz Alliance Engineer is the dedicated ground construction unit, capable of building structures, reclaiming wreckage, and capturing enemy buildings. Engineers are the engine of any expanding economy — build them constantly and keep them busy. A stationary engineer is a wasted investment.</p>
 <p><strong>Fabricator — Air Constructor</strong>
@@ -3142,12 +3153,14 @@ The Emperor Scorpion is a massive Tier 3 artillery vehicle that fires enormous b
 <p><strong>Silverback</strong> — <em>Apex ground unit</em>
 The Silverback is the Loz Alliance's Tier 4 apex ground unit — an Endbringer-class mobile target evaporator that fields a sustained heavy beam railgun, a rapid-fire secondary railgun, and a forward microwave beam that scorches anything in its frontal arc. The heavy railgun alone deals damage that few units in the game can absorb; combined with the secondary railgun's constant suppression and the microwave beam's close-range annihilation capability, the Silverback represents a convergence of firepower that most armies are simply not built to answer. Move it slowly, position it carefully, and let it work.</p>
 <h3>Air</h3>
+<p><strong>Gnat</strong> — <em>Air scout drone</em>
+A fast, nimble air scout drone. Doesn’t have a lot of vision range, but it does have the ability to get in and out without getting destroyed too quickly.</p>
 <p><strong>Wasp</strong> — <em>Interceptor</em>
 The Wasp is the Loz Alliance's Tier 1 interceptor, armed with a forward-firing particle beam cannon that hits hard and reloads quickly. Purpose-built to kill aircraft, it cannot engage ground targets and has no business in any other role. What it does, it does extremely well — get it into the airspace and anything flying becomes a problem.</p>
 <p><strong>Hornet</strong> — <em>Strike fighter</em>
 The Hornet is the Loz Alliance's Tier 2 strike fighter, carrying both dedicated air-to-air missiles and a burst air-to-ground missile rack. Its air-to-air missile handles interceptor duties with reliable tracking, while the ground attack rack delivers three-missile bursts against surface targets. The combination makes it genuinely flexible — it can clear airspace and then immediately turn its attention to the ground without switching modes.</p>
 <p><strong>Bumblebee</strong> — <em>Assault bomber</em>
-The Bumblebee is the Loz Alliance's Tier 1 assault bomber, delivering napalm-laced explosive payloads that set the impact zone ablaze long after the initial strike. A rear-facing high-velocity cannon provides limited self-defense against pursuing interceptors, though the Bumblebee should never be flying unescorted. Its slow bomb reload demands careful target selection — commit it to something worth the wait.</p>
+The Bumblebee is the Loz Alliance's Tier 1 assault bomber, laying a stick of high explosive bombs across its target, or along a line you draw with the Carpet Bomb order. A rear-facing high-velocity cannon provides limited self-defense against pursuing interceptors, though the Bumblebee should never be flying unescorted. Its slow bomb reload demands careful target selection — commit it to something worth the wait.</p>
 <p><strong>Locust</strong> — <em>T3 heavy bomber</em>
 The Locust is a Tier 3 heavy bomber that drops massive incendiary bomb clusters and defends itself in every direction with six lightning cannons covering all approach angles simultaneously. The bombs set large areas ablaze and deal devastating damage to anything caught beneath the drop pattern, while the omnidirectional lightning coverage makes intercept attempts extremely costly. It is not fast, but aircraft that try to shoot it down from any direction face immediate return fire.</p>
 <p><strong>Dragonfly</strong> — <em>T1 light transport</em>
@@ -3217,15 +3230,17 @@ The Medium Resource Storage Facility provides 2000 units each of metal and energ
 The Large Resource Storage Facility provides 20,000 units each of metal and energy storage alongside 500 supply capacity — the largest storage structure in the game. At Tier 3 it enables the resource reserves needed to sustain prolonged Tier 3 and Tier 4 operations without income fluctuation disrupting critical build queues. The supply grant also contributes meaningfully to fielding larger armies.</p>
 <p><strong>Geothermal Condenser</strong> — <em>On vents — 2000 storage, +100 supply</em>
 The Geothermal Condenser is a combined resource storage and supply depot that provides 2000 metal and energy storage alongside 100 supply capacity in a single building. It must be placed on geothermal vent sites. The combination of storage and supply in one structure makes it an efficient use of a vent location when you need both.</p>
-<h3>Reconnaissance</h3>
-<p><strong>Gnat</strong> — <em>Air scout drone</em>
-A fast, nimble air scout drone. Doesn’t have a lot of vision range, but it does have the ability to get in and out without getting destroyed too quickly.</p>
 <h3>Survival Mode</h3>
 <p><strong>Spawn Beacon</strong>
 The spawn beacon is very tough to kill, but doing so will push back the invasion. The more beacons that exist on the field, the more enemies you will have to contend with. As the enemy territory expands, so do the number of beacons.</p>
 <p><strong>Beacon kinds</strong>
 Beacons are not all alike. A <strong>Forge</strong> beacon sends tougher, harder-hitting waves; an <strong>Accelerator</strong> shortens the time between waves; a <strong>Shield</strong> beacon gives its units an overshield; a <strong>Jammer</strong> beacon sends its units cloaked. Destroy every beacon on the map to win. See <a class="xref" href="#s36">§36</a>.</p>
 <h2 id="app-g" class="sec app" data-p="0"><span class="sec-num">G</span><span class="sec-name">Revision History</span></h2>
+<p><strong>Version 3.4 — 20 December 2026.</strong></p>
+<ul>
+<li><strong>New:</strong> the Carpet Bomb order for the Crow and Bumblebee — drag a line and the bomber lays its load along it (<a class="xref" href="#s11">§11</a>, <a class="xref" href="#s23">§23</a>).</li>
+<li><strong>Changed:</strong> the Crow and Bumblebee drop a stick of sixteen bombs on every pass over their target. The Bumblebee no longer leaves fire behind (unit reference).</li>
+</ul>
 <p><strong>Version 3.3 — 13 December 2026.</strong></p>
 <ul>
 <li><strong>Corrected:</strong> the Mammoth no longer carries a heat weapon. Its side guns are lightning cannons that each pick their own target, lightest first (<a class="xref" href="#s24">§24</a>, unit reference).</li>

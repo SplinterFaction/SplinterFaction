@@ -144,7 +144,7 @@ unitDef                    = {
 		trail_width              = "3.5",  -- optional
 		normaltex                = "unittextures/fedcrow_normal.dds", 
 		factionname	             = "Federation of Kala",
-		unitguide = [[The Crow is a heavy-payload bomber that delivers clusters of explosive submunitions across a broad area, making it devastating against grouped units and unprotected structures alike. A rear-facing machinegun provides minimal self-defense against pursuing interceptors, but the Crow should never be flying without an escort. Its long reload demands good timing — commit it to a target worth the wait.]],
+		unitguide = [[The Crow is a heavy-payload bomber that lays a stick of high explosive bombs across its target, or along a line you draw with the Carpet Bomb order, making it devastating against grouped units and unprotected structures alike. A rear-facing machinegun provides minimal self-defense against pursuing interceptors, but the Crow should never be flying without an escort. Its long reload demands good timing — commit it to a target worth the wait.]],
 	},
 }
 
@@ -198,7 +198,7 @@ weaponDefs                 = {
 		avoidFriendly            = false,
 		collideFeature           = false,
 		collideFriendly          = false,
-		burst                    = 10,
+		burst                    = 16, -- bombs in one load (unit_lua_bombs.lua drops them; the engine never fires this weapon)
 		burstrate                = 0.05,
 		edgeeffectiveness		 = 0.5,
 		energypershot            = 0,
@@ -223,7 +223,6 @@ weaponDefs                 = {
 		weaponvelocity           = 100,
 		customparams             = {
 			luabomb             = 1,   -- see LuaRules/Gadgets/unit_lua_bombs.lua
-			luabomb_count       = 16,  -- bombs in one load
 			luabomb_spacing     = 30,  -- elmos between bombs on an attack order
 			luabomb_sound       = "bombdrop",
 			weaponguide = [[A stick of high explosive bombs laid in a line across the target, or along a Carpet Bomb line. Devastating against grouped units or unprotected structures caught in its path.]],
