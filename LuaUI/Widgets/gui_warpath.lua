@@ -48,6 +48,7 @@ local ROW_H     = 22
 local FONT_BIG  = 17
 local FONT      = 13
 local EDGE      = 12
+local RANKS_LAYOUT = "ranks"   -- the ranks panel's name in the layout (gui_bastion_ranks.lua)
 
 -- overlay alphas: [strong] while placing a structure, [subtle] otherwise
 local ALPHA = {
@@ -453,11 +454,21 @@ end
 
 local function Place()
 	local w, h = floor(PANEL_W * scale), PanelHeight()
-	-- right edge, a little above the middle: clear of the minimap (top left),
-	-- resource bar (top centre), build menu (left), selection (bottom centre)
-	-- and the players list with the abilities above it (bottom right)
-	local x, y = vsx - w - floor(EDGE * scale), floor(vsy * 0.55)
+	-- right edge: clear of the minimap (top left), resource bar (top centre),
+	-- build menu (left), selection (bottom centre) and the players list with
+	-- the abilities above it (bottom right). The TOP edge is what stays put,
+	-- just under the ranks panel, so a growing roster makes the panel grow
+	-- downwards.
 	local L = WG.StaticLayout
+	local x = vsx - w - floor(EDGE * scale)
+	local top = floor(vsy * 0.72)
+	if L and L.GetRect then
+		local ok, rx1, ry1, rx2 = pcall(L.GetRect, RANKS_LAYOUT)
+		if ok and rx1 and rx2 > x and rx1 < x + w and ry1 > vsy * 0.5 then
+			top = min(top, floor(ry1 - EDGE * scale))
+		end
+	end
+	local y = max(0, top - h)
 	if L and L.Place then
 		local ok, px, py = pcall(L.Place, LAYOUT_NAME, x, y, w, h)
 		if ok and px and py then x, y = px, py end
