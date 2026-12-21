@@ -16,10 +16,12 @@ end
 --   Every ground unit does, with a pattern picked from its move class:
 --   WHEELED* leaves tyre ruts, WALKER* leaves footprints, anything else leaves
 --   tank treads. Ships, hovers and aircraft leave nothing.
+--   A walker on more than two legs (model pieces foot1, foot2, foot3, ...)
+--   leaves plain round pads, in the lines its feet really walk.
 --   Optional unitdef overrides:
 --
 --   customparams = {
---       track_type  = "tread",   -- tread | tyre | feet | none
+--       track_type  = "tread",   -- tread | tyre | feet | pads | none
 --       track_width = "22",      -- half width of the whole track, in elmos
 --   }
 --
@@ -81,7 +83,8 @@ local FLOATS_PER_INSTANCE = 16
 local RING       = cfg.ringSegments
 local MAX_LIVE   = cfg.maxLive
 local EXPIRED_T  = -1e9
-local KIND = { tread = 0, tyre = 1, feet = 2 }
+local KIND = { tread = 0, tyre = 1, feet = 2, pads = 3 }
+local PAD_RADIUS = 0.23 -- pad radius as a part of the track's half width (the shader uses the same number)
 local GRID_ALONG, GRID_ACROSS = 4, 4 -- quads per segment, so it follows the ground
 
 local defCache = {}   -- unitDefID -> info, or false
@@ -145,7 +148,7 @@ local function GetDefInfo(unitDefID)
 				halfW = (m.maxx and m.minx) and max(m.maxx, -m.minx) * 0.8 or foot * 0.8
 				halfW = min(halfW, foot) -- arms and guns should not widen the track
 			end
-			info = { kind = kind, halfW = max(halfW, 5) }
+			info = { kind = kind, halfW = max(halfW, 5), fixed = (cp.track_type or cp.track_width) and true or false }
 		end
 	end
 	defCache[unitDefID] = info
@@ -204,10 +207,42 @@ end
 -- Units
 --------------------------------------------------------------------------------
 
+-- A walker's feet, read once per unitdef from the first unit of it we see: one with more than
+-- two feet gets the pad pattern, as wide as the lines its feet walk in.
+local function ResolveFeet(unitID, info)
+	info.feetKnown = true
+	if info.fixed or info.kind ~= KIND.feet then return end
+	local pieces = Spring.GetUnitPieceMap and Spring.GetUnitPieceMap(unitID)
+	if not pieces or not Spring.GetUnitPiecePosition then
+		info.feetKnown = false -- not readable now, try the next unit
+		return
+	end
+	local count, sumX, sumR, sized = 0, 0, 0, 0
+	for i = 1, 16 do
+		local piece = pieces["foot" .. i]
+		if not piece then break end
+		local x = Spring.GetUnitPiecePosition(unitID, piece)
+		if x then
+			count, sumX = count + 1, sumX + math.abs(x)
+			local pi = Spring.GetUnitPieceInfo and Spring.GetUnitPieceInfo(unitID, piece)
+			if pi and pi.min and pi.max then
+				sumR, sized = sumR + (pi.max[1] - pi.min[1]) * 0.5, sized + 1
+			end
+		end
+	end
+	if count < 3 then return end
+	local footX = sumX / count
+	local radius = (sized > 0) and (sumR / sized) or footX * 0.3
+	info.kind = KIND.pads
+	-- the shader puts the pads at (1 - PAD_RADIUS) of the half width
+	info.halfW = max(footX / (1 - PAD_RADIUS), radius / PAD_RADIUS * 0.8, 5)
+end
+
 local function AddUnit(unitID, unitDefID)
 	if units[unitID] then return end
 	local info = GetDefInfo(unitDefID)
 	if not info then return end
+	if not info.feetKnown then ResolveFeet(unitID, info) end
 	units[unitID] = {
 		kind = info.kind, halfW = info.halfW, hasPrev = false, hasLive = false,
 		-- every unit starts its pattern somewhere else, so a column does not step in unison
@@ -438,6 +473,23 @@ float Profile(vec2 q, float halfW, float kind, float px) {
 		lug = mix(lug, 0.5, clamp(px / period * 2.5 - 0.5, 0.0, 1.0)); // too small to see: flat
 
 		return lip - inside * (0.58 + 0.42 * lug);
+	}
+
+	if (kind > 2.5) {
+		// many-legged walkers: a plain round pad, left and right lines out of step
+		// (no toes: they would point the wrong way whenever the unit backs up)
+		float r = max(halfW * 0.23, 2.0);
+		float gap = r * 3.6;
+		float phase = q.y / gap + ((q.x > 0.0) ? 0.5 : 0.0);
+		vec2 l = vec2(abs(q.x) - (halfW - r), (fract(phase) - 0.5) * gap);
+		float pad = r * 0.9;
+		float sd = length(l) - pad;
+		float soft = min(1.0, pad * 0.3) + px;
+		float inside = 1.0 - smoothstep(-soft, 0.0, sd);
+		float lip = 0.14 * exp(-pow((sd - 0.6) / 0.9, 2.0)) * (1.0 - inside);
+		// a shallow dish: deepest in the middle of the pad
+		float dish = smoothstep(pad, 0.0, length(l));
+		return lip - inside * (0.8 + 0.2 * dish);
 	}
 
 	// footprints, left and right alternating
