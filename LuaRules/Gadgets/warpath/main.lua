@@ -179,6 +179,8 @@ local AI                      -- ai.lua, once set up
 local waveUnits    = {}       -- unitID -> side table
 local adoptQueue   = {}       -- units created this frame, given orders next frame
 local idleQueue    = {}       -- wave units that ran out of orders
+local waveFile     = {}       -- [unitID] = its file: elmos to the side of the route (see Shifted)
+local spawnFile                -- the file of the wave unit being created right now
 local nextWave     = nil
 local waveNumber   = 0
 local issuing      = false    -- true while this gadget gives a wave unit orders
@@ -437,12 +439,57 @@ local function BuildWaypoints(side)
 		local at = side.fwd and s or (L - s)
 		local i = Lane.IndexAt(spine, at)
 		local x, z = spine.x[i], spine.z[i]
-		wps[#wps + 1] = { x, spGetGroundHeight(x, z), z, at }
+		wps[#wps + 1] = { x, spGetGroundHeight(x, z), z, at, i }
 		s = s + cfg.waypointSpacing
 	end
 	wps[#wps + 1] = { enemy.baseX, spGetGroundHeight(enemy.baseX, enemy.baseZ), enemy.baseZ,
 		side.fwd and L or 0 }
 	side.waypoints = wps
+	side.fileWaypoints = {}
+end
+
+-- The point `off` elmos to the side of the route at spine point i (positive:
+-- to the right of the direction the spine runs in). Where the lane is too
+-- narrow for that the point moves in towards the route.
+local function Shifted(rec, i, off)
+	local spine = rec.spine
+	local sx, sz = spine.x[i], spine.z[i]
+	if off == 0 then return sx, sz end
+	local a, b = max(1, i - 1), min(spine.n, i + 1)
+	local dx, dz = spine.x[b] - spine.x[a], spine.z[b] - spine.z[a]
+	local len = sqrt(dx * dx + dz * dz)
+	if len < 1 then return sx, sz end
+	local px, pz = -dz / len, dx / len
+	for _ = 1, 5 do
+		local x, z = sx + px * off, sz + pz * off
+		if x > 32 and z > 32 and x < Game.mapSizeX - 32 and z < Game.mapSizeZ - 32
+				and Lane.Query(rec.mask, x, z) then
+			return x, z
+		end
+		off = off * 0.7
+	end
+	return sx, sz
+end
+
+-- A side's waypoints for one file. The last one, the enemy spawner, is the
+-- same for every file.
+local function FileWaypoints(side, off)
+	if off == 0 then return side.waypoints end
+	local wps = side.fileWaypoints[off]
+	if wps then return wps end
+	wps = {}
+	local base = side.waypoints
+	for k = 1, #base do
+		local wp = base[k]
+		if wp[5] then
+			local x, z = Shifted(side.lane, wp[5], off)
+			wps[k] = { x, spGetGroundHeight(x, z), z, wp[4] }
+		else
+			wps[k] = wp
+		end
+	end
+	side.fileWaypoints[off] = wps
+	return wps
 end
 
 --------------------------------------------------------------------------------
@@ -749,7 +796,7 @@ function March(unitID, side)
 	local first = true
 	issuing = true
 	spGiveOrder(unitID, CMD_MOVE_STATE, { 1 }, 0)
-	local wps = side.waypoints
+	local wps = FileWaypoints(side, waveFile[unitID] or 0)
 	for k = 1, #wps do
 		local wp = wps[k]
 		if k == #wps or (wp[4] - here) * forward > 120 then
@@ -768,12 +815,22 @@ local function StartWave(frame)
 			if side.alive >= cfg.fieldCap then
 				Tell(side.teamID, "too many units in the field: this wave is held back")
 			else
-				local pending = side.pending
+				-- the last of the list appears first, in the front rank: builders
+				-- to the rear, then the longest ranges, the shortest in front
+				local wave = {}
 				for _, udid in ipairs(side.order) do
 					for _ = 1, side.roster[udid] or 0 do
-						pending[#pending + 1] = udid
+						wave[#wave + 1] = udid
 					end
 				end
+				table.sort(wave, function(a, b)
+					if isBuilderDef[a] ~= isBuilderDef[b] then return isBuilderDef[a] and true or false end
+					local ra, rb = UnitDefs[a].maxWeaponRange or 0, UnitDefs[b].maxWeaponRange or 0
+					if ra ~= rb then return ra > rb end
+					return a < b
+				end)
+				local pending = side.pending
+				for i = 1, #wave do pending[#pending + 1] = wave[i] end
 				side.slot = 0
 			end
 		end
@@ -808,13 +865,24 @@ local function SpawnPending(side)
 		local slot = side.slot
 		side.slot = slot + 1
 		-- a side that joined an ally's lane forms up behind the lead's units
-		local col, row = (slot % 5) - 2, floor(slot / 5) % 4 + side.rank * 4
-		local x = ex - dz * col * 64 - dx * row * 64
-		local z = ez + dx * col * 64 - dz * row * 64
+		local files = max(1, cfg.abreast or 1)
+		local off = ((slot % files) - (files - 1) / 2) * cfg.fileSpacing
+		local back = (floor(slot / files) % 4 + side.rank * 4) * cfg.rankSpacing
+		local x, z
+		local side_ = off
+		for _ = 1, 5 do
+			x = ex - dz * side_ - dx * back
+			z = ez + dx * side_ - dz * back
+			if Lane.Query(side.lane.mask, x, z) then break end
+			side_ = side_ * 0.7
+		end
 		x = max(32, min(Game.mapSizeX - 32, x))
 		z = max(32, min(Game.mapSizeZ - 32, z))
-		-- UnitCreated adopts it as a wave unit
+		-- UnitCreated adopts it as a wave unit and notes its file: `off` is to
+		-- the right of the way it marches, Shifted wants it along the spine
+		spawnFile = side.fwd and off or -off
 		spCreateUnit(udid, x, spGetGroundHeight(x, z), z, facing, side.teamID)
+		spawnFile = nil
 	end
 end
 
@@ -1001,6 +1069,7 @@ function gadget:UnitCreated(unitID, unitDefID, teamID)
 	-- in this mode every other mobile unit of a side is a wave unit
 	if side and state == 1 and not UnitDefs[unitDefID].isImmobile then
 		waveUnits[unitID] = side
+		waveFile[unitID] = spawnFile
 		side.alive = side.alive + 1
 		spSetTeamParam(teamID, "warpath_alive", side.alive, PUBLIC)
 		Spring.SetUnitNoSelect(unitID, true)
@@ -1013,6 +1082,7 @@ function gadget:UnitDestroyed(unitID, unitDefID, teamID, attackerID, attackerDef
 	local side = waveUnits[unitID]
 	if side then
 		waveUnits[unitID] = nil
+		waveFile[unitID] = nil
 		side.alive = max(0, side.alive - 1)
 		spSetTeamParam(side.teamID, "warpath_alive", side.alive, PUBLIC)
 	end

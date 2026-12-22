@@ -13,6 +13,14 @@ local cfg = {
 	spawnPerFrame      = 3,     -- wave units created per team per frame (spreads the cost)
 	fieldCap           = 120,   -- a team with this many wave units alive skips spawning
 	waypointSpacing    = 480,   -- elmos between the fight orders a wave unit is given
+	-- A wave marches in files side by side, not in one line down the middle:
+	-- each unit keeps its own file (its distance to the side of the route)
+	-- all the way to the enemy spawner. Where the lane is narrow the files
+	-- close up. Short-ranged units form the front ranks, long-ranged ones the
+	-- rear, builders last.
+	abreast            = 8,     -- files side by side (1: everything down the middle)
+	fileSpacing        = 72,    -- elmos between two files
+	rankSpacing        = 64,    -- elmos between two ranks where a wave appears
 
 	-- Lane --------------------------------------------------------------------
 	routeCell          = 64,    -- grid the route search runs on, elmos
