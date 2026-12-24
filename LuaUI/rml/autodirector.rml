@@ -1,0 +1,92 @@
+<rml>
+<head>
+	<title>SplinterFaction auto director</title>
+	<link type="text/rcss" href="theme.rcss"/>
+	<style>
+		/* The spectator's automatic camera (camera_auto_director.lua): one row
+		   under the chat box, a small control strip on the left and, right of
+		   it, the caption for what is being shown (or why the camera is
+		   paused). Their positions are set from Lua (hud.PlacePanel); the
+		   sizes here must match STRIP_WIDTH, CAPTION_WIDTH and ROW_HEIGHT in
+		   the widget. */
+		#autocam {
+			position: absolute;
+			left: 0px;
+			top: 0px;
+			width: 190dp;
+			height: 34dp;
+			box-sizing: border-box;
+			padding: 3dp 8dp 3dp 10dp;
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			overflow: hidden;
+			pointer-events: auto;
+		}
+		#autocam-label {
+			flex: 1;
+			white-space: nowrap;
+		}
+		/* the on/off button: the replay strip's button */
+		#autocam-toggle {
+			width: 46dp;
+			height: 26dp;
+			box-sizing: border-box;
+			text-align: center;
+			font-size: 12dp;
+			line-height: 22dp;
+			color: #8593a1;
+			background-color: #131920;
+			border: 1dp #232d38;
+			border-bottom: 2dp #232d38;
+		}
+		#autocam-toggle:hover {
+			color: #f0f4f8;
+			background-color: #1a222b;
+		}
+		#autocam-toggle.active {
+			color: #f0f4f8;
+			background-color: #1a222b;
+			border-bottom: 2dp #ff9b21;
+		}
+		#autocam-toggle.waiting {
+			border-bottom: 2dp #5fd0e8;
+		}
+
+		#autocam-caption {
+			position: absolute;
+			left: 0px;
+			top: 0px;
+			width: 452dp;
+			height: 34dp;
+			box-sizing: border-box;
+			padding: 0dp 12dp;
+			overflow: hidden;
+		}
+		#autocam-caption-text {
+			text-align: center;
+			font-size: 15dp;
+			line-height: 30dp;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			color: #f0f4f8;
+		}
+		#autocam-caption-text.note {
+			font-size: 13dp;
+			color: #8593a1;
+		}
+	</style>
+</head>
+<body>
+	<div id="autocam-caption" class="panel hidden">
+		<div class="bracket tl"/>
+		<div class="bracket br"/>
+		<div id="autocam-caption-text"/>
+	</div>
+	<div id="autocam" class="panel hidden">
+		<div id="autocam-label" class="label">Auto camera</div>
+		<div id="autocam-toggle">Off</div>
+	</div>
+</body>
+</rml>

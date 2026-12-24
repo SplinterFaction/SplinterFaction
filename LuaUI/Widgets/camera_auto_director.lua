@@ -104,7 +104,7 @@ for udid, ud in pairs(UnitDefs) do
 	end
 	defValue[udid]  = v
 	defHealth[udid] = max(ud.health or 1, 1)
-	defName[udid]   = ud.translatedHumanName or ud.humanName or ud.name
+	defName[udid]   = (ud.translatedHumanName or ud.humanName or ud.name):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
 	if ud.canFly then
 		defAir[udid] = true
 	end
@@ -162,8 +162,6 @@ local lastSet      = nil     -- camera values read back after our last set
 local cam          = {valid = false, x = 0, z = 0, dist = 2500, rx = 2.5, ry = 0}
 local SPRING_MODE  = 2
 
-local vsx, vsy = Spring.GetViewGeometry()
-local tagBox = nil
 
 --------------------------------------------------------------------------------
 -- Helpers
@@ -186,6 +184,8 @@ local function log(...)
 	end
 end
 
+local hud, document, view     -- the RmlUi panel; nil when it could not be loaded
+
 local teamNameCache = {}
 local function teamName(team)
 	local cached = teamNameCache[team]
@@ -199,9 +199,11 @@ local function teamName(team)
 		name = Spring.GetPlayerInfo(leader, false)
 	end
 	name = name or ("Team " .. team)
-	local r, g, b = Spring.GetTeamColor(team)
-	local function byte(c) return string.char(clamp(floor((c or 1) * 255), 1, 255)) end
-	name = "\255" .. byte(r) .. byte(g) .. byte(b) .. name .. "\255\255\255\255"
+	if hud then
+		-- captions are RML: the name in the team's color
+		local r, g, b = Spring.GetTeamColor(team)
+		name = string.format('<span style="color: %s;">%s</span>', hud.ReadableColor(r, g, b), hud.Escape(name))
+	end
 	teamNameCache[team] = name
 	return name
 end
@@ -785,7 +787,7 @@ end
 --------------------------------------------------------------------------------
 
 local function applyCamera()
-	local margin = min(cam.dist * 0.2, mapX * 0.45, mapZ * 0.45)
+	local margin = min(cam.dist * 0.35, mapX * 0.45, mapZ * 0.45)   -- keeps most of the void beyond the map edge out of frame
 	local px = clamp(cam.x, margin, mapX - margin)
 	local pz = clamp(cam.z, margin, mapZ - margin)
 	spSetCameraState({
@@ -906,8 +908,11 @@ local function step(dt)
 	operate(dt)
 end
 
+local updatePanel     -- defined with the panel, further down
+
 function widget:Update(dt)
 	if not simClock then step(dt) end
+	updatePanel(dt)
 end
 
 --------------------------------------------------------------------------------
@@ -1043,62 +1048,138 @@ function widget:PlayerChanged(playerID)
 end
 
 --------------------------------------------------------------------------------
--- Drawing
+-- Panel (RmlUi, Bastion): one row under the chat box, the on/off strip on the
+-- left and, right of it, the caption (or why the camera is paused)
 --------------------------------------------------------------------------------
 
-function widget:ViewResize(x, y)
-	vsx, vsy = x, y
-end
+local DOCUMENT_PATH  = "LuaUI/rml/autodirector.rml"
+local STRIP_LAYOUT   = "autocam"
+local CAPTION_LAYOUT = "autocamcaption"
 
-local function tagText()
-	if not userEnabled then
-		return "\255\160\160\160AUTO CAM  off", "Click to let the camera follow the action"
-	elseif lockedToPlayer() then
-		return "\255\160\160\160AUTO CAM  following a player's camera"
-	elseif overrideUntil then
-		return string.format("\255\255\210\90AUTO CAM  manual, resumes in %d s", max(0, math.ceil(overrideUntil - realNow)))
+-- must match autodirector.rml (dp)
+local STRIP_WIDTH    = 190
+local CAPTION_WIDTH  = 452   -- with the strip and the gap, as wide as the chat box
+local ROW_HEIGHT     = 34
+local PANEL_GAP      = 8
+
+-- The chat box (gui_bastion_chat.lua). Its live position is followed; these
+-- are its own figures, for when it is not on screen. The row is low enough
+-- to clear the selection strip at the bottom of the screen.
+local CHAT_LAYOUT      = "chat"
+local CHAT_WIDTH       = 650
+local CHAT_BOTTOM_FRAC = 0.10
+
+local chatX, chatY     -- the chat box's lower left corner as last seen, in pixels
+
+local function ChatCorner()
+	local layout = WG.StaticLayout
+	if layout and layout.GetRect then
+		local x1, y1 = layout.GetRect(CHAT_LAYOUT)
+		return x1, y1
 	end
-	return "\255\120\255\120AUTO CAM  on"
 end
 
-function widget:DrawScreen()
-	if not isSpec or gameOver or spGetGameFrame() <= 0 then
-		tagBox = nil
+local function rowOrigin(vsx, vsy, h, scale)
+	local x = chatX or (vsx - CHAT_WIDTH * scale) * 0.5
+	local y = chatY or vsy * CHAT_BOTTOM_FRAC
+	return x, max(0, y - PANEL_GAP * scale - h)
+end
+
+local function stripOrigin(vsx, vsy, w, h, scale)
+	return rowOrigin(vsx, vsy, h, scale)
+end
+
+local function captionOrigin(vsx, vsy, w, h, scale)
+	local x, y = rowOrigin(vsx, vsy, h, scale)
+	return x + (STRIP_WIDTH + PANEL_GAP) * scale, y
+end
+
+local function placePanels()
+	if not view then return end
+	chatX, chatY = ChatCorner()
+	hud.PlacePanel(view.Element("autocam"), STRIP_LAYOUT, STRIP_WIDTH, ROW_HEIGHT, stripOrigin)
+	hud.PlacePanel(view.Element("autocam-caption"), CAPTION_LAYOUT, CAPTION_WIDTH, ROW_HEIGHT, captionOrigin)
+end
+
+local function refreshPanel()
+	local show = isSpec and not gameOver and spGetGameFrame() > 0
+	view.SetClass("autocam", "hidden", not show)
+
+	local note
+	local running = false
+	if userEnabled then
+		if lockedToPlayer() then
+			note = "Following a player's camera"
+		elseif overrideUntil then
+			note = string.format("Manual camera: resumes in %d s", max(0, math.ceil(overrideUntil - realNow)))
+		else
+			running = true
+		end
+	end
+	view.SetText("autocam-toggle", userEnabled and "On" or "Off")
+	view.SetClass("autocam-toggle", "active", running)
+	view.SetClass("autocam-toggle", "waiting", userEnabled and not running)
+
+	local x, y = ChatCorner()
+	if x ~= chatX or y ~= chatY then
+		placePanels()
+	end
+
+	-- the caption, or failing that the reason the camera is not moving
+	local text
+	if show and userEnabled and caption ~= nil and realNow < captionUntil then
+		text = caption
+	elseif show then
+		text = note
+	end
+	if text then
+		view.SetText("autocam-caption-text", text)
+		view.SetClass("autocam-caption-text", "note", text == note)
+	end
+	view.SetClass("autocam-caption", "hidden", not text)
+end
+
+local function loadPanel()
+	local helpers = include("rml/hud.lua")
+	local result, reason = helpers.LoadDocument(DOCUMENT_PATH, widget)
+	if not result then
+		spEcho("[Auto Director] no panel: " .. tostring(reason))
 		return
 	end
-	local size = max(12, floor(vsy * 0.0155))
-	local text = tagText()
-	local w = gl.GetTextWidth(text) * size
-	local cx, y = vsx * 0.5, vsy * 0.12
-	tagBox = {cx - w * 0.5 - 8, y - 4, cx + w * 0.5 + 8, y + size + 4}
-	gl.Color(0, 0, 0, 0.45)
-	gl.Rect(tagBox[1], tagBox[2], tagBox[3], tagBox[4])
-	gl.Color(1, 1, 1, 1)
-	gl.Text(text, cx, y, size, "co")
+	hud = helpers
+	document = result
+	view = hud.NewView(document)
+	view.Assume("autocam", "hidden", true)           -- set in the markup
+	view.Assume("autocam-caption", "hidden", true)
 
-	if caption and userEnabled and realNow < captionUntil then
-		local a = min(1, (realNow - captionFrom) / 0.3, (captionUntil - realNow) / 0.6)
-		local csize = max(16, floor(vsy * 0.026))
-		gl.Color(1, 1, 1, a)
-		gl.Text(caption, cx, vsy * 0.17, csize, "co")
-		gl.Color(1, 1, 1, 1)
-	end
-end
-
-function widget:IsAbove(x, y)
-	return tagBox and x >= tagBox[1] and x <= tagBox[3] and y >= tagBox[2] and y <= tagBox[4]
-end
-
-function widget:GetTooltip()
-	return "Auto Director: click to turn the automatic camera on or off.\nMoving the camera yourself pauses it for a few seconds."
-end
-
-function widget:MousePress(x, y, button)
-	if button == 1 and widget:IsAbove(x, y) then
+	hud.OnClick(view, "autocam-toggle", function()
+		Spring.PlaySoundFile("leftclick", 1.0, "ui")
 		setEnabled(not userEnabled)
-		return true
+		refreshPanel()
+	end)
+
+	hud.RegisterPanel(STRIP_LAYOUT, "Auto Camera", placePanels)
+	hud.RegisterPanel(CAPTION_LAYOUT, "Auto Camera Caption", placePanels)
+	placePanels()
+	refreshPanel()
+	hud.ShowPassive(document)
+end
+
+function widget:ViewResize()
+	if hud and document then
+		hud.UpdateScale()
+		placePanels()
 	end
-	return false
+end
+
+local panelAccum = 0
+function updatePanel(dt)
+	if not document or hud.FollowGuiHidden(document) then return end
+	panelAccum = panelAccum + dt
+	if panelAccum >= 0.2 then
+		panelAccum = 0
+		refreshPanel()
+	end
 end
 
 --------------------------------------------------------------------------------
@@ -1114,6 +1195,10 @@ local function onCommand(_, _, words)
 	elseif arg == "log" then
 		logging = not logging
 		spEcho("Auto Director: decision log " .. (logging and "on" or "off"))
+	elseif arg == "test" then
+		-- a sample caption, for placing the panels
+		local team = Spring.GetTeamList()[1]
+		setCaption(teamName(team) .. " completes: " .. (defName[next(defMajor)] or "a unit"), 12)
 	elseif arg == "simclock" then
 		simClock = not simClock
 		spEcho("Auto Director: running on " .. (simClock and "game" or "real") .. " time")
@@ -1140,6 +1225,7 @@ function widget:Initialize()
 		addUnit(unitID, spGetUnitDefID(unitID), spGetUnitTeam(unitID), (bp or 1) >= 1)
 	end
 
+	loadPanel()
 	widgetHandler:AddAction("autocam", onCommand, nil, "t")
 	WG.AutoDirector = {
 		IsEnabled  = function() return userEnabled and isSpec end,
@@ -1149,6 +1235,14 @@ end
 
 function widget:Shutdown()
 	WG.AutoDirector = nil
+	if hud then
+		hud.UnregisterPanel(STRIP_LAYOUT)
+		hud.UnregisterPanel(CAPTION_LAYOUT)
+	end
+	if document then
+		document:Close()
+		document = nil
+	end
 end
 
 function widget:GetConfigData()
