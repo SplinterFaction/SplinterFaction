@@ -47,6 +47,7 @@ local LAYOUT_NAME = "chat"
 -- tooltip 320 beside it; see gui_bastion_tooltip.lua), and the gap to keep from it
 local TOOLTIP_RIGHT = 648
 local CLEARANCE     = 24
+local PLACEMENT_GAP = 8   -- between the start placement panel and the chat above it
 
 local MAX_LINES            = 6       -- messages shown at once
 local LINE_LIFETIME        = 10      -- seconds before fade starts
@@ -544,13 +545,20 @@ end
 -- widget api
 --------------------------------------------------------------------------------
 
+local placementTop   -- top edge of the start placement panel while it is up, in pixels
+
 -- Centered, but never over the tooltip and additional info panels, which
 -- stand in the bottom left and reach TOOLTIP_RIGHT dp into the screen: on a
 -- screen where the centered box would touch them it is moved right instead.
 local function DefaultOrigin(vsx, vsy, w, h, scale)
 	local x = math.max((vsx - w) * 0.5, (TOOLTIP_RIGHT + CLEARANCE) * scale)
 	x = math.max(0, math.min(x, vsx - w - CLEARANCE * scale))
-	return x, vsy * BOX_BOTTOM_FRAC
+	local y = vsy * BOX_BOTTOM_FRAC
+	-- while the start placement panel is up, stand above it
+	if placementTop then
+		y = math.max(y, placementTop + PLACEMENT_GAP * scale)
+	end
+	return x, y
 end
 
 local function Place()
@@ -652,6 +660,11 @@ function widget:Update(dt)
 	end
 	if not document then
 		return
+	end
+	-- the start placement panel came, moved or went (gui_bastion_placement.lua)
+	if WG.HudPlacementTop ~= placementTop then
+		placementTop = WG.HudPlacementTop
+		Place()
 	end
 	-- chat stays on screen during the pregame flow: it matters in multiplayer
 	if Spring.IsGUIHidden() then

@@ -863,10 +863,19 @@ local function DefaultOrigin(sizeX, sizeY, w, h, scale)
 	return (sizeX - w) * 0.5, PANEL_BOTTOM * scale
 end
 
+-- While the panel is on screen the chat stands above it (gui_bastion_chat.lua
+-- reads this): the panel's top edge, in pixels from the bottom of the screen.
+local panelTop
+local function PublishTop()
+	WG.HudPlacementTop = active and panelTop or nil
+end
+
 local function Place()
 	vsx, vsy = spGetViewGeometry()
 	widgetScale = hud.GetScale()
-	hud.PlacePanel(view.Element("placement"), LAYOUT_ID, PANEL_WIDTH, PANEL_HEIGHT, DefaultOrigin)
+	local _, y, _, h = hud.PlacePanel(view.Element("placement"), LAYOUT_ID, PANEL_WIDTH, PANEL_HEIGHT, DefaultOrigin)
+	panelTop = y and (y + h)
+	PublishTop()
 end
 
 local function LoadMinimapFont()
@@ -929,6 +938,7 @@ function widget:Shutdown()
 	-- luaui reload, manual disable), the rest of the UI must come back.
 	SetUIHidden(false)
 	WG.HudPregame = nil
+	WG.HudPlacementTop = nil
 	if hud then
 		hud.UnregisterPanel(LAYOUT_ID)
 	end
@@ -1041,6 +1051,7 @@ function widget:Update()
 	-- first frame of the placement phase: load the spots and make a marker each
 	if not active then
 		active = true
+		PublishTop()
 		mode = (spGetGameRulesParam("placementMode") == "boxes") and "boxes" or "spots"
 		if mode == "boxes" then
 			LoadBoxes()

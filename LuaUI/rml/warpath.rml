@@ -1,0 +1,135 @@
+<rml>
+<head>
+	<title>SplinterFaction Warpath panel</title>
+	<link type="text/rcss" href="theme.rcss"/>
+	<style>
+		/* The Warpath readout, on the right edge under the ranks panel. Its
+		   position and its height are set from Lua: the height depends on how
+		   many kinds of unit are in the roster, so the heights here must match
+		   the ones in gui_warpath_panel.lua (CHROME, TITLE, COUNTDOWN, BAR,
+		   LINE, RULE, ROW). */
+		#warpath {
+			position: absolute;
+			left: 0px;
+			top: 0px;
+			width: 250dp;
+			box-sizing: border-box;
+			padding: 8dp 10dp;
+			overflow: hidden;
+			/* drag it anywhere */
+			pointer-events: auto;
+			cursor: move;
+		}
+		#head {
+			height: 20dp;
+			font-size: 12dp;
+			line-height: 16dp;
+		}
+		#countdown {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			height: 34dp;
+		}
+		#count {
+			font-family: Saira SemiCondensed;
+			font-weight: bold;
+			font-size: 24dp;
+			color: #f0f4f8;
+		}
+		#count.none { color: #5c6875; }
+		#count.urgent { color: #ff9b21; }
+		#wave-track {
+			height: 4dp;
+			margin-bottom: 6dp;
+			background-color: #1a222b;
+		}
+		#wave-fill {
+			height: 4dp;
+			width: 0%;
+			background-color: #ff9b21;
+		}
+		.line {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			height: 18dp;
+			font-size: 12dp;
+		}
+		.grow {
+			flex: 1;
+		}
+		.fig {
+			color: #f0f4f8;
+		}
+		.fig.off {
+			color: #5c6875;
+		}
+		#value {
+			color: #5fd0e8;
+		}
+		.rule {
+			height: 1dp;
+			margin-top: 4dp;
+			margin-bottom: 4dp;
+			background-color: #232d38;
+		}
+		/* one kind of unit in the roster */
+		.row {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			height: 22dp;
+			font-size: 13dp;
+		}
+		.pic {
+			width: 20dp;
+			height: 20dp;
+			margin-right: 7dp;
+			border: 1dp #232d38;
+			background-color: #1a222b;
+		}
+		.name {
+			flex: 1;
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+			color: #c2ccd6;
+		}
+		.count {
+			margin-left: 6dp;
+			font-weight: bold;
+			color: #ff9b21;
+		}
+		.note {
+			flex: 1;
+			font-size: 12dp;
+			color: #5c6875;
+		}
+	</style>
+</head>
+<body>
+	<div id="warpath" class="panel hidden">
+		<div class="bracket tl"/>
+		<div class="bracket br"/>
+		<div id="head" class="title">Warpath</div>
+		<div id="setup" class="line hidden"><div class="note">Preparing the lane</div></div>
+		<div id="running">
+			<div id="countdown">
+				<div id="count-label" class="label">Next wave</div>
+				<div class="grow"/>
+				<div id="count" class="none">--:--</div>
+			</div>
+			<div id="wave-track"><div id="wave-fill"/></div>
+			<div class="line"><div class="label">Wave</div><div class="grow"/><div id="wave-number" class="fig">0</div></div>
+			<div class="line"><div class="label">Opponent</div><div class="grow"/><div id="opponent" class="fig off">none</div></div>
+			<div class="rule"/>
+			<div class="line"><div class="label">Roster</div><div class="grow"/><div id="roster-size" class="fig off">0</div></div>
+			<div id="roster"/>
+			<div class="rule"/>
+			<div class="line"><div class="label">Roster value</div><div class="grow"/><div id="value" class="fig">0</div></div>
+			<div class="line"><div class="label">Wave units alive</div><div class="grow"/><div id="alive" class="fig">0</div></div>
+		</div>
+	</div>
+</body>
+</rml>
