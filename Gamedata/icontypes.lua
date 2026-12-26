@@ -225,6 +225,75 @@ local icontypes = {
 	},
 
 
+	--Floating defenses
+	seadefenset1 = {
+		bitmap='icons/supcomish/seadefenset1.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+	seatorpedot1 = {
+		bitmap='icons/supcomish/seatorpedot1.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+	seaaat2 = {
+		bitmap='icons/supcomish/seaaat2.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+	seadefenset3 = {
+		bitmap='icons/supcomish/seadefenset3.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+
+	--Naval expansion
+	subt1 = {
+		bitmap='icons/supcomish/subt1.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+	subt2 = {
+		bitmap='icons/supcomish/subt2.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+	subt3 = {
+		bitmap='icons/supcomish/subt3.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+	shiphuntert2 = {
+		bitmap='icons/supcomish/shiphuntert2.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+	shipaat2 = {
+		bitmap='icons/supcomish/shipaat2.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+	shipsupportt2 = {
+		bitmap='icons/supcomish/shipsupportt2.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+	shipcarriert3 = {
+		bitmap='icons/supcomish/shipcarriert3.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+	shipflagshipt4 = {
+		bitmap='icons/supcomish/shipflagshipt4.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+	airtorpedot2 = {
+		bitmap='icons/supcomish/airtorpedot2.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+
 	--Ships
 	shipengineer = {
 		bitmap='icons/supcomish/shipengineer.png',

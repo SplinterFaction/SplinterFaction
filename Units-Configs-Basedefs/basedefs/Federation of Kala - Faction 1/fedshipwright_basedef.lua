@@ -83,7 +83,7 @@ unitDef                    = {
 		},
 	},
 	customParams                 = {
-		unitguide = [[The Shipwright is the Federation's construction ship, built at the Sea Factory. It builds everything that can stand on water: floating generators, storage and supply depots, sea and air factories, and extractors and geothermal plants on the seabed. It also repairs ships, reclaims wrecks and assists the Sea Factory. It is unarmed and lightly built, so keep it behind the fleet. Like all Federation units it regenerates its hull when it has not been hit for a few seconds.]],
+		unitguide = [[The Shipwright is the Federation's construction ship, built at the Sea Factory. It builds everything that can stand on water: floating generators, storage and supply depots, sea and air factories, and extractors and geothermal plants on the seabed. It also reclaims wrecks. It is unarmed and lightly built, so keep it behind the fleet. Like all Federation units it regenerates its hull when it has not been hit for a few seconds.]],
 		unittype                 = "ship",
 		unitrole                 = "Builder",
 		buildmenucategory        = "Utility",

@@ -60,7 +60,7 @@ local cfg = {
 
 	-- Roster ------------------------------------------------------------------
 	-- Units never offered by the spawner (matched as a plain substring).
-	rosterExclude      = {},
+	rosterExclude      = { "fedosprey", "lozmantis" }, -- torpedo bombers: nothing to hit on land
 	airInRoster        = true,  -- the spawner also offers the air plant's units
 
 	-- A builder on the spawner's menu is a roster unit like any other: it walks

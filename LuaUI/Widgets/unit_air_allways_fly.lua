@@ -51,6 +51,7 @@ function switchAircraftToFlyMode(unitID, unitDefID)
          unitDefID == UnitDefNames["fedairengineer"].id or
          unitDefID == UnitDefNames["fedsparrow"].id or
          unitDefID == UnitDefNames["fedcrow"].id or
+         unitDefID == UnitDefNames["fedosprey"].id or
          unitDefID == UnitDefNames["fedhawk"].id or
          unitDefID == UnitDefNames["fedcondor"].id or
          unitDefID == UnitDefNames["fedeagle"].id or
@@ -59,6 +60,7 @@ function switchAircraftToFlyMode(unitID, unitDefID)
          unitDefID == UnitDefNames["lozairengineer"].id or
          unitDefID == UnitDefNames["lozwasp"].id or
          unitDefID == UnitDefNames["lozbumblebee"].id or
+         unitDefID == UnitDefNames["lozmantis"].id or
          unitDefID == UnitDefNames["lozdragonfly"].id or
          unitDefID == UnitDefNames["lozhornet"].id or
          unitDefID == UnitDefNames["lozcrane"].id or

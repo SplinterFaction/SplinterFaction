@@ -126,7 +126,7 @@ unitDef                    = {
 		[5]                      = {
 			def                  = "torpedo",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP GROUND BUILDING",
+			onlyTargetCategory    = "SUBMARINE SHIP GROUND BUILDING",
 		},
 	},
 	customParams                 = {

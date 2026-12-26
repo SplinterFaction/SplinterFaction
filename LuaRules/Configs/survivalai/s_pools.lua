@@ -57,6 +57,7 @@ local function IsEligible(ud)
 	if ud.isFactory then return false end           -- factories build, they don't march
 	if ud.isBuilder then return false end           -- engineers / constructors
 	local cp = ud.customParams or {}
+	if cp.ai_ignore then return false end              -- naval units and naval aircraft: no land waves
 	if cp.unittype == "building" then return false end
 	if not ud.canMove then return false end
 	if (ud.weapons == nil) or (#ud.weapons == 0) then return false end

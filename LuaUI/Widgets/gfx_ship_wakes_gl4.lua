@@ -114,6 +114,8 @@ local function IsShipDef(ud)
 	if ud.canFly or ud.isBuilding or (ud.speed or 0) <= 0 then return false end
 	local md = ud.moveDef
 	if not md then return false end
+	-- submarines run under water and leave no foam on the surface
+	if md.isSubmarine or (md.name or ""):lower():find("^sub") then return false end
 	if md.family == "ship" or md.family == "boat" then return true end
 	local classes = Game.speedModClasses
 	if classes and md.smClass ~= nil and md.smClass == classes.Ship then return true end

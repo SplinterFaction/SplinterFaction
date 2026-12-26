@@ -64,7 +64,7 @@ local HOTKEY_WIDGET = "SplinterFaction Build Hotkeys"
 
 local FAMILY_CATEGORY_ORDER = {
 	Factory = {"Scout", "Skirmish", "Support", "Utility", "Unsorted"},
-	Builder = {"Economy", "Geothermal", "Production", "Combat", "Utility", "Unsorted"},
+	Builder = {"Economy", "Geothermal", "Production", "Combat", "Naval", "Utility", "Unsorted"},
 }
 
 local FAMILY_SECTION_TITLES = {

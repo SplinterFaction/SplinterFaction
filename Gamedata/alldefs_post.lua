@@ -1164,6 +1164,22 @@ function ModOptions_Post (UnitDefs, WeaponDefs)
 			if unitDef.customparams.unitrole == "Battleship" then
 				unitDef.maxdamage = unitDef.maxdamage * 0.8
 			end
+			-- Naval expansion
+			if unitDef.customparams.unitrole == "Sub Hunter" then
+				unitDef.maxdamage = unitDef.maxdamage * 0.8
+			end
+			if unitDef.customparams.unitrole == "Anti-Air Escort" then
+				unitDef.maxdamage = unitDef.maxdamage * 0.8
+			end
+			if unitDef.customparams.unitrole == "Support Ship" then
+				unitDef.maxdamage = unitDef.maxdamage * 0.9
+			end
+			if unitDef.customparams.unitrole == "Drone Carrier" then
+				unitDef.maxdamage = unitDef.maxdamage * 0.8
+			end
+			if unitDef.customparams.unitrole == "Flagship" then
+				unitDef.maxdamage = unitDef.maxdamage * 1.0
+			end
 
 			-- Turrets
 			if unitDef.customparams.unitrole == "Light Turret" then

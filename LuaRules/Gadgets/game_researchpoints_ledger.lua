@@ -322,6 +322,7 @@ function gadget:UnitDestroyed(unitID, unitDefID, teamID, attackerID, attackerDef
 
     local ud = UnitDefs[unitDefID]
     if not ud then return end
+    if ud.customParams and ud.customParams.no_kill_reward then return end  -- carrier drones are free to rebuild, so worth nothing
 
     local reward = floor((ud.metalCost or 0) * KILL_REWARD_FRACTION)
     if KILL_REWARD_MAX and KILL_REWARD_MAX > 0 and reward > KILL_REWARD_MAX then

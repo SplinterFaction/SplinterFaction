@@ -83,7 +83,7 @@ unitDef                    = {
 		},
 	},
 	customParams                 = {
-		unitguide = [[The Dredger is the Loz Alliance's construction ship, built at the Sea Factory. It builds everything that can stand on water: floating generators, storage and supply depots, sea and air factories, and extractors and geothermal plants on the seabed. It also repairs ships, reclaims wrecks and assists the Sea Factory. It is unarmed, so keep it behind the fleet. Like all Loz units it carries a personal shield that takes damage before the hull does.]],
+		unitguide = [[The Dredger is the Loz Alliance's construction ship, built at the Sea Factory. It builds everything that can stand on water: floating generators, storage and supply depots, sea and air factories, and extractors and geothermal plants on the seabed. It also reclaims wrecks. It is unarmed, so keep it behind the fleet. Like all Loz units it carries a personal shield that takes damage before the hull does.]],
 		unittype                 = "ship",
 		unitrole                 = "Builder",
 		buildmenucategory        = "Utility",

@@ -27,6 +27,7 @@ Shared.buildListFedAirPlant = {
 	[[fedcrow]],
 	[[fedhawk]],
 	[[fedcondor]],
+	[[fedosprey]],
 	[[fedfalcon]],
 	[[fedeagle]],
 }
@@ -34,8 +35,16 @@ Shared.buildListFedAirPlant = {
 Shared.buildListFedSeaPlant = {
 	[[fedshipwright]],
 	[[fedpiranha]],
+	[[fedbarracuda]],
 	[[fedcrusader]],
 	[[fedcolossus]],
+	[[fedhammerhead]],
+	[[fedinquisitor]],
+	[[fedtemplar]],
+	[[fedphantom]],
+	[[fedorca]],
+	[[fedsovereign]],
+	[[fedarchon]],
 	[[fedconqueror]],
 	[[fedharbinger]],
 }
@@ -64,6 +73,7 @@ Shared.buildListLozAirPlant = {
 	[[lozbumblebee]],
 	[[lozdragonfly]],
 	[[lozhornet]],
+	[[lozmantis]],
 	[[lozcrane]],
 	[[lozlocust]],
 	[[loztitan]],
@@ -72,8 +82,15 @@ Shared.buildListLozAirPlant = {
 Shared.buildListLozSeaPlant = {
 	[[lozdredger]],
 	[[lozsnake]],
+	[[lozlamprey]],
 	[[lozenforcer]],
 	[[lozexecutioner]],
+	[[lozstingray]],
+	[[lozarbiter]],
+	[[lozaegis]],
+	[[lozkraken]],
+	[[lozbroodmother]],
+	[[lozoverlord]],
 	[[lozwarlord]],
 	[[lozleviathan]],
 }
@@ -114,6 +131,11 @@ Shared.buildListFedUniversalBuilder = {
 	[[fedguardian]],
 	[[healstation]],
 	-- [[fedanarchid]],
+	-- water defenses
+	[[fedbulwark]],
+	[[fedharpoon]],
+	[[fedlancer]],
+	[[fedtrident]],
 }
 
 Shared.buildListFedUniversalBuilderCommander = {
@@ -147,6 +169,11 @@ Shared.buildListFedUniversalBuilderCommander = {
 	[[fedguardian]],
 	[[healstation]],
 	-- [[fedanarchid]],
+	-- water defenses
+	[[fedbulwark]],
+	[[fedharpoon]],
+	[[fedlancer]],
+	[[fedtrident]],
 }
 
 Shared.buildListLozUniversalBuilder = {
@@ -179,6 +206,11 @@ Shared.buildListLozUniversalBuilder = {
 	[[lozannihilator]],
 	-- [[healstation]],
 	-- [[lozeurypterid]],
+	-- water defenses
+	[[lozravager]],
+	[[lozcottonmouth]],
+	[[lozshredder]],
+	[[lozbabylon]],
 }
 
 Shared.buildListLozUniversalBuilderCommander = {
@@ -211,6 +243,11 @@ Shared.buildListLozUniversalBuilderCommander = {
 	[[lozannihilator]],
 	-- [[healstation]],
 	-- [[lozeurypterid]],
+	-- water defenses
+	[[lozravager]],
+	[[lozcottonmouth]],
+	[[lozshredder]],
+	[[lozbabylon]],
 }
 
 
@@ -235,6 +272,11 @@ Shared.buildListFedConstructionShip = {
 	[[cloakingtower]],
 	[[largecloakingtower]],
 	[[healstation]],
+	-- water defenses
+	[[fedbulwark]],
+	[[fedharpoon]],
+	[[fedlancer]],
+	[[fedtrident]],
 }
 
 Shared.buildListLozConstructionShip = {
@@ -256,6 +298,11 @@ Shared.buildListLozConstructionShip = {
 	[[lozcondenser]],
 	[[smallshieldgenerator]],
 	[[largeshieldgenerator]],
+	-- water defenses
+	[[lozravager]],
+	[[lozcottonmouth]],
+	[[lozshredder]],
+	[[lozbabylon]],
 }
 
 --[[
