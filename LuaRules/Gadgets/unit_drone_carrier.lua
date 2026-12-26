@@ -25,7 +25,7 @@ end
 -- pads are shared.
 --
 -- A drone is an ordinary flying unit that is in no build list. The carrier's drones are created with it,
--- docked on the pads (attached, and immune to damage while docked). When an enemy the
+-- docked on the pads (held there by this gadget, neutral and immune to damage while docked). When an enemy the
 -- team can see comes inside drone_range they launch and fight it; when nothing is left in range they fly
 -- home and dock. A drone that dies is rebuilt on its pad after drone_rebuild seconds, at no cost. Drones
 -- cannot be selected or ordered, and they die with their carrier.
@@ -83,13 +83,31 @@ local function PadPos(c, carrierID, i)
 	return x, y + 20, z, nil
 end
 
+-- A docked drone is held on its pad by the gadget (see GameFrame) and is neutral, so nothing fires at it.
 local function Dock(c, carrierID, i, droneID)
-	local _, _, _, piece = PadPos(c, carrierID, i)
 	spGiveOrderToUnit(droneID, CMD_STOP, {}, 0)
-	if piece then
-		Spring.UnitAttach(carrierID, droneID, piece)
-	end
+	Spring.MoveCtrl.Enable(droneID)
+	Spring.SetUnitNeutral(droneID, true)
 	c.slots[i].state = "docked"
+end
+
+local function Launch(c, i, droneID)
+	Spring.MoveCtrl.Disable(droneID)
+	Spring.SetUnitNeutral(droneID, false)
+	c.slots[i].state = "out"
+end
+
+local function HoldDocked(carrierID, c)
+	local heading = Spring.GetUnitHeading(carrierID)
+	for i = 1, #c.slots do
+		local s = c.slots[i]
+		if s.state == "docked" and s.drone then
+			local x, y, z = PadPos(c, carrierID, i)
+			Spring.MoveCtrl.SetPosition(s.drone, x, y, z)
+			Spring.MoveCtrl.SetHeading(s.drone, heading)
+			Spring.MoveCtrl.SetVelocity(s.drone, 0, 0, 0)
+		end
+	end
 end
 
 local function MakeDrone(c, carrierID, i)
@@ -215,8 +233,7 @@ local function Think(carrierID, c, f)
 			if s.state == "docked" then
 				if target and f - c.lastLaunch >= CFG.launchEvery then
 					c.lastLaunch = f
-					Spring.UnitDetach(d)
-					s.state = "out"
+					Launch(c, i, d)
 					local tx, ty, tz = spGetUnitPosition(target)
 					spGiveOrderToUnit(d, CMD_FIGHT, { tx, ty, tz }, 0)
 				end
@@ -255,6 +272,7 @@ function gadget:GameFrame(f)
 	for carrierID, c in pairs(carriers) do
 		any = true
 		if (f + carrierID) % CFG.thinkEvery == 0 then Think(carrierID, c, f) end
+		HoldDocked(carrierID, c)
 	end
 	alive = any
 end

@@ -3,7 +3,7 @@
 
 *Built on the Recoil Engine*
 
-**MANUAL VERSION 3.6** · 20 December 2026 · covers SplinterFaction 0.1.97 and the development build that follows it
+**MANUAL VERSION 3.7** · 27 December 2026 · covers SplinterFaction 0.1.97 and the development build that follows it
 
 ---
 
@@ -1429,11 +1429,33 @@ A ground army crossing a lake is a **defenseless army in transit.** It can move;
 
 ### Naval warfare
 
-Water maps support a full naval roster, produced from **Sea Factories** built in sufficiently deep water. The line-up mirrors ground roles: fast torpedo corvettes (**Piranha**, **Snake**) for raiding, frigates (**Crusader**, **Enforcer**) as all-rounders, destroyers and cruisers (**Colossus**, **Executioner**, **Conqueror**, **Warlord**) as the line, and capital ships (**Harbinger**, **Leviathan**) as the heavy end.
+Water maps support a full naval roster, produced from **Sea Factories** built in sufficiently deep water. The surface line-up mirrors ground roles: fast torpedo corvettes (**Piranha**, **Snake**) for raiding, frigates (**Crusader**, **Enforcer**) as all-rounders, destroyers and cruisers (**Colossus**, **Executioner**, **Conqueror**, **Warlord**) as the line, and capital ships (**Harbinger**, **Leviathan**) as the heavy end. Around that line sit the specialists described below: submarines, escorts, support ships, drone carriers and one flagship each.
 
-Naval play follows the same principles as ground play — economy, composition, positioning — with two differences: ships are generally slower to replace, and **water is often where the uncontested resource locations are**. On a water map, sea control is economy control.
+Naval play follows the same principles as ground play (economy, composition, positioning) with two differences: ships are generally slower to replace, and **water is often where the uncontested resource locations are**. On a water map, sea control is economy control.
+
+**Submarines and torpedoes.** A submarine runs fully under water. Guns, lasers, lightning and missiles cannot reach it there. **Only torpedoes can.** Torpedoes are carried by the corvettes (**Piranha**, **Snake**), the **Executioner**, the Federation's **Inquisitor** sub hunter, the floating torpedo launchers (**Harpoon**, **Cottonmouth**), the torpedo bombers (**Osprey**, **Mantis**) and by submarines themselves. There is no sonar, just as there is no radar: you see a submarine when it is inside something's sight range, like any other unit. What changes is what can hurt it. A fleet with no torpedoes can watch a submarine sink it.
+
+**Torpedoes hit everything in the water.** That includes buildings on the seabed and land units walking across the bottom. A metal extractor on the seabed can only be killed by torpedoes, which is the main job of the torpedo bombers.
+
+**The submarines.** Each side has a cheap Tier 1 boat for packs and ambushes (**Barracuda**, **Lamprey**) and a Tier 2 ship killer (**Hammerhead**, **Stingray**). The Federation boats are faster and fire more often; the Loz boats are slower, hit harder per salvo and carry the Loz personal shield. Federation submarines do not cloak on their own.
+
+**Bombardment submarines.** The Federation's **Orca** carries heavy missiles for targets on land and for floating buildings. It must **surface to fire**, it does so by itself when a target it can see is in range, and while it is up it can be shot like any ship. The Loz **Kraken** stays down and fires one enormous siege torpedo at buildings in the water and at capital ships, from beyond the range of any floating battery.
+
+**Escorts and support ships.** The **Templar** and **Arbiter** fire only at aircraft and are the fleet's answer to bombers. The Federation's **Phantom** projects a cloaking field over everything near it, submarines included. The Loz **Aegis** projects a shield bubble over the ships around it. Neither support ship is armed.
+
+**Drone carriers.** The **Sovereign** and **Broodmother** have no guns. Each holds eight drones that launch by themselves at enemies within the carrier's engagement range and return to dock when the fight is over. Drones take no orders, cost nothing, use no supply, leave no wreck and give the enemy no Research Points. A lost drone is rebuilt aboard for free, one at a time, 40 seconds each, so a carrier stripped of its whole wing needs more than five minutes to recover. Drones die with their carrier and cannot reach submarines. Shoot the drones down with anti-air, then sink the carrier.
+
+**Flagships.** The **Archon** and the **Overlord** are Tier 4 and each player may have only one. They out-range and out-last every other ship, they are very slow, and they cannot fire at submarines at all. Never send one out without torpedo carriers and anti-air around it.
+
+**Torpedo bombers.** The **Osprey** and **Mantis** come from the VTOL Factory. They fly low over the water and drop one heavy homing torpedo. They are the surest way to reach submarines and seabed buildings from the air, and they are useless over land.
+
+**Construction ships.** The **Shipwright** and the **Dredger** are built at the Sea Factory. They place everything that can stand on water, Sea Factories included, and they reclaim wrecks. As everywhere else in SplinterFaction, they do not repair and they do not assist.
+
+**Building on water.** Power plants, storage, supply depots, the Research Center, cloaking towers, shield generators and the Healstation can all be built on water as well as on land. It is the same button in the build menu: placed on water, the building gets a float base, and the largest ones stand on a rig. Every constructor can place them, not only the construction ships. Each side also has four floating defenses, found under **Naval** in the build menu: a gun turret (**Bulwark**, **Ravager**), a torpedo launcher (**Harpoon**, **Cottonmouth**), an anti-air turret (**Lancer**, **Shredder**) and a Tier 3 battery (**Trident**, **Babylon**) that fires only at ships. Floating defenses cannot be built on land.
 
 Many ships carry anti-air as a secondary. Check what yours have before assuming your fleet is safe from bombers.
+
+*The skirmish AIs, Survival waves and Warpath do not use the new naval units, the naval aircraft or the floating buildings yet.*
 
 ## 26. Micro Techniques That Actually Matter
 
@@ -2700,6 +2722,9 @@ The Condor is the Federation's Tech 2 combat transport. Its five cargo slots lif
 **Eagle** — *Tier 3 heavy transport*
 The Eagle is the Federation's Tech 3 transport, and the only one that can lift Tech 3 ground units. Its five cargo slots hold one Tech 3 unit and one Tech 2, or two Tech 2 units and one Tech 1, or five Tech 1 units; Tech 4 units are beyond any transport. It carries a burst rocket battery to suppress ground targets during deployment, though like all transports its survival depends on what it delivers, not what it fights. The strategic threat the Eagle poses is difficult to overstate — an Eagle in the air means heavy units could appear anywhere on the map without warning.
 
+**Osprey** — *Tier 2 torpedo bomber*
+The Osprey is the Federation's Tier 2 torpedo bomber. It flies low over the water and drops one heavy homing torpedo that hits ships, submarines, buildings on the seabed and land units crossing the bottom. It is the surest way to reach a submarine or a seabed extractor from the air, and a flight of them can cripple a capital ship in one pass. The torpedo only works in water, so the Osprey is useless over land, and it has to come in low and close, where anti-air escorts and floating flak are waiting. Its tail gun fires at aircraft.
+
 ### Naval
 
 **Piranha** — *Torpedo corvette*
@@ -2716,6 +2741,36 @@ The Colossus is the Federation's Tier 2 destroyer, packing three plasma cannon b
 
 **Harbinger** — *Tier 3 capital ship*
 The Harbinger is the Federation's Tier 3 naval capital ship and the most heavily armed vessel in its fleet. A central heavy plasma cannon handles long-range priority targets, four broadside plasma batteries cover both flanks with burst fire, a vertically launched missile system delivers a near-continuous rain of high-damage warheads, and a forward particle beam cannon rattles off rapid pulses at anything in its arc. No single system on the Harbinger is what makes it dangerous — it is the totality of fire it brings to bear all at once. Give it sea room and a target, and let it work.
+
+**Shipwright** — *Construction ship*
+The Shipwright is the Federation's construction ship, built at the Sea Factory. It builds everything that can stand on water: floating generators, storage and supply depots, sea and air factories, and extractors and geothermal plants on the seabed. It also reclaims wrecks. It is unarmed and lightly built, so keep it behind the fleet. Like all Federation units it regenerates its hull when it has not been hit for a few seconds.
+
+**Barracuda** — *Tier 1 light submarine*
+The Barracuda is the Federation's Tier 1 light submarine: cheap, quick and armed only with torpedoes. It runs fully under water, where guns, lasers and missiles cannot reach it. Only torpedoes can. It is built to hunt in packs, picking off corvettes, construction ships and anything on the seabed, then leaving before torpedo boats arrive. Its hull is thin, so a Snake or a Cottonmouth kills it quickly.
+
+**Hammerhead** — *Tier 2 attack submarine*
+The Hammerhead is the Federation's Tier 2 attack submarine, a fast ship killer with four bow tubes that fire in quick rotation. It runs fully under water, out of reach of every weapon except torpedoes. It is at its best running down cruisers and battleships that have outrun their torpedo escorts. It has no answer to aircraft torpedoes or to a screen of corvettes, so do not send it in alone against a mixed fleet.
+
+**Inquisitor** — *Tier 2 submarine hunter*
+The Inquisitor is the Federation's Tier 2 submarine hunter, a fast surface ship with two trainable twin mounts of homing torpedoes. It fires at submarines before anything else, and its torpedoes follow a boat that tries to turn away. It also hits ships, buildings on the seabed and land units crossing the bottom, though ship for ship a cruiser out-guns it. Keep one or two with any fleet that expects Lampreys or Stingrays. It cannot fire at aircraft.
+
+**Templar** — *Tier 2 anti-air escort*
+The Templar is the Federation's Tier 2 anti-air escort. Its two box launchers fill the sky with homing missiles at long range, which makes it the fleet's shield against bombers and torpedo bombers. It cannot fire at ships, submarines or anything on land, so it needs the fleet as much as the fleet needs it. It is fast enough to keep up with corvettes and submarines on a raid.
+
+**Phantom** — *Tier 2 area cloak support ship*
+The Phantom is the Federation's Tier 2 support ship. It carries no weapons. It projects a cloaking field that hides itself and every friendly unit near it, ships and submarines alike, until an enemy comes close enough to see through it. A fleet under a Phantom cannot be targeted from range, and submarines under one are hidden even from units that could otherwise fire at them. The field does nothing against an enemy that sails right up to it, and the Phantom itself is fragile: lose it and the whole fleet is in plain view.
+
+**Orca** — *Tier 3 bombardment submarine*
+The Orca is the Federation's Tier 3 bombardment submarine. It travels under water, out of reach of everything but torpedoes, and carries four heavy missiles for targets on land and for floating buildings. To fire it must come to the surface and open its hatches, and for as long as it stays up it can be shot like any ship. It surfaces by itself when a target is in range and dives again a few seconds after the last one is gone. It has no torpedoes and no defense against ships or aircraft: bring escorts, strike a shore position, and leave.
+
+**Sovereign** — *Tier 3 drone carrier*
+The Sovereign is the Federation's Tier 3 drone carrier. It has no guns. It carries eight Kestrel drones that launch by themselves at any enemy on or above the water or on the shore within its engagement range, and fly home to dock when the fight is over. Lost drones are rebuilt aboard for free, one at a time, but slowly: a carrier that has lost its whole wing needs minutes to recover. The drones cannot be given orders and they die with the carrier, so the answer to a Sovereign is to shoot down its drones with anti-air and then sink it. Drones cannot reach submarines.
+
+**Kestrel** — *Carrier drone*
+The Kestrel is the Sovereign's drone, a tiny unmanned fighter. It launches by itself when an enemy comes inside the carrier's engagement range, attacks ships, aircraft, buildings and land units, and returns to its pad when nothing is left to shoot at. It takes no orders, is rebuilt for free aboard the carrier, leaves no wreck and is worth no Research Points to whoever shoots it down.
+
+**Archon** — *Tier 4 flagship*
+The Archon is the Federation's Tier 4 flagship, and a player may have only one. It is the largest and toughest ship afloat: three twin main turrets that out-range every other gun at sea, four secondary guns for whatever gets close, and two anti-air missile mounts. It regenerates its hull like every Federation unit. It is also very slow and enormously expensive, it cannot fire at submarines at all, and a massed torpedo bomber strike will hurt it badly. Build it to end a naval war, and never send it anywhere without sub hunters and anti-air escorts.
 
 ### Defense Structures
 
@@ -2742,6 +2797,18 @@ The Large Cloaking Tower is the Tier 3 upgrade to the Cloaking Tower, projecting
 
 **Healstation** — *Repair field — Fed only*
 The Heal Station projects a 500-radius repair field that continuously restores health to all friendly units within range, with a brief pause after any unit takes damage before healing resumes. It does not repair during active combat — it is a recovery tool for units rotating off the front line or holding a position between engagements. Place it far enough behind the line that units can actually benefit from its field without being destroyed before healing completes.
+
+**Bulwark** — *T1 floating gun turret*
+The Bulwark is the Federation's Tier 1 floating gun turret. It carries the Menlo's rapid particle beam on a pontoon platform and is built only on water. It cuts down corvettes and anything else on the surface that comes into its short range, and it also fires at units and buildings on a nearby shore. It cannot touch submarines or aircraft, so pair it with a Harpoon and anti-air.
+
+**Harpoon** — *T1 floating torpedo launcher*
+The Harpoon is the Federation's Tier 1 floating torpedo launcher, built only on water. Its torpedoes hit ships, submarines, buildings on the seabed and land units that try to walk across the bottom. It is the basic answer to submarines for a base on the water. Torpedoes cannot leave the water, so it does nothing against aircraft or targets on dry land.
+
+**Lancer** — *T2 floating anti-air*
+The Lancer is the Federation's Tier 2 floating anti-air platform, built only on water. It fires the Javelin's long range missiles from a ship-style mount and covers a wide area of sea against bombers and torpedo aircraft. It can only fire at aircraft.
+
+**Trident** — *T3 floating anti-ship battery*
+The Trident is the Federation's Tier 3 floating anti-ship battery, built only on water. Its twin heavy plasma cannons fire only at surface ships: never at land units, buildings, submarines or aircraft. It makes a stretch of sea very costly for a fleet to enter, but cruisers and the Leviathan out-range it, and so does the Kraken's siege torpedo.
 
 ### Economy Structures
 
@@ -2893,6 +2960,9 @@ The Crane is the Loz Alliance's Tier 2 combat transport, with five cargo slots t
 **Titan** — *T3 massive transport*
 The Titan is the Loz Alliance's Tier 3 massive transport, the only one that can lift Tech 3 ground units, and armed with a microwave beam cannon that suppresses ground targets during deployment. Its five cargo slots hold one Tech 3 unit and one Tech 2, or two Tech 2 units and one Tech 1, or five Tech 1 units, delivered directly into the enemy's operational depth; Tech 4 units are beyond any transport. The strategic threat it poses is severe — an enemy that doesn't account for the Titan's reach will find heavy units appearing where they were never expected.
 
+**Mantis** — *Tier 2 torpedo bomber*
+The Mantis is the Loz Alliance's Tier 2 torpedo bomber. It flies low over the water and drops one heavy homing torpedo that hits ships, submarines, buildings on the seabed and land units crossing the bottom. It is the Loz answer to submarines that hide beyond the reach of torpedo boats, and a flight of them can cripple a capital ship in one pass. The torpedo only works in water, so the Mantis is useless over land, and it has to come in low and close, where anti-air escorts and floating flak are waiting. Its turret fires at aircraft.
+
 ### Naval
 
 **Snake** — *Torpedo corvette*
@@ -2909,6 +2979,33 @@ The Warlord is the Loz Alliance's Tier 2 heavy cruiser, packing three long-range
 
 **Leviathan** — *T3 battleship*
 The Leviathan is the Loz Alliance's Tier 3 battleship, the most powerful naval unit the faction fields below Tier 4. It carries twin forward lightning cannons for direct engagement and four broadside beam lasers — two per side — covering both flanks at extreme range. The combination of forward arc and full broadside coverage leaves very few approach vectors that don't walk into sustained fire. It is slow and expensive, but what it commits to engaging tends not to survive the experience.
+
+**Dredger** — *Construction ship*
+The Dredger is the Loz Alliance's construction ship, built at the Sea Factory. It builds everything that can stand on water: floating generators, storage and supply depots, sea and air factories, and extractors and geothermal plants on the seabed. It also reclaims wrecks. It is unarmed, so keep it behind the fleet. Like all Loz units it carries a personal shield that takes damage before the hull does.
+
+**Lamprey** — *Tier 1 light submarine*
+The Lamprey is the Loz Alliance's Tier 1 light submarine. It is slower than its Federation rival and fires one large torpedo at a time, but each hit is heavy and its personal shield soaks up the first return fire. It runs fully under water, where guns, lasers and missiles cannot reach it. Only torpedoes can. Use it to ambush corvettes, construction ships and anything on the seabed.
+
+**Stingray** — *Tier 2 attack submarine*
+The Stingray is the Loz Alliance's Tier 2 attack submarine. It is slow, but it opens a fight with a spread of six heavy torpedoes that can cripple a cruiser before it answers, and then needs eight seconds to reload. It runs fully under water, out of reach of every weapon except torpedoes, and carries the Loz personal shield. Strike, then pull back behind the fleet while the tubes reload.
+
+**Arbiter** — *Tier 2 anti-air escort*
+The Arbiter is the Loz Alliance's Tier 2 anti-air escort. Its two storm crowns strike aircraft with lightning at long range and never miss, which makes it the fleet's shield against bombers and torpedo bombers. It cannot fire at ships, submarines or anything on land, so it needs the fleet as much as the fleet needs it. Keep it in the middle of the formation, where enemy guns reach it last.
+
+**Aegis** — *Tier 2 shield support ship*
+The Aegis is the Loz Alliance's Tier 2 support ship. It carries no weapons. It projects a wide shield bubble over itself and every friendly ship near it, which absorbs incoming fire until its power runs out and then recharges when the shooting stops. A fleet under an Aegis wins the opening exchange of almost any gun duel. The bubble does not stop what is already inside it, so the answer is to close in, or to break the shield with concentrated fire and sink the Aegis before it recovers.
+
+**Kraken** — *Tier 3 bombardment submarine*
+The Kraken is the Loz Alliance's Tier 3 bombardment submarine. It stays under water, out of reach of everything but torpedoes, and fires one enormous siege torpedo at buildings in the water and at capital ships from beyond the range of any floating battery. It is the tool for breaking a fortified harbor: batteries, floating power plants and sea factories cannot shoot back at it. It cannot hit anything on land, it is very slow, and its torpedo is too clumsy to catch corvettes and submarines, so it needs escorts against anything that comes hunting for it. It needs other units to spot targets at its full range.
+
+**Broodmother** — *Tier 3 drone carrier*
+The Broodmother is the Loz Alliance's Tier 3 drone carrier. It has no guns. Its hive holds eight Midge drones that launch by themselves at any enemy on or above the water or on the shore within its engagement range, and fly home to their cells when the fight is over. Lost drones are regrown aboard for free, one at a time, but slowly: a carrier that has lost its whole brood needs minutes to recover. The drones cannot be given orders and they die with the carrier, so the answer to a Broodmother is to shoot down its drones with anti-air and then sink it. Drones cannot reach submarines. It is slower than its Federation rival and carries the Loz personal shield.
+
+**Midge** — *Carrier drone*
+The Midge is the Broodmother's drone, a tiny unmanned flier. It launches by itself when an enemy comes inside the carrier's engagement range, attacks ships, aircraft, buildings and land units, and returns to its cell when nothing is left to shoot at. It takes no orders, is regrown for free aboard the carrier, leaves no wreck and is worth no Research Points to whoever shoots it down.
+
+**Overlord** — *Tier 4 flagship*
+The Overlord is the Loz Alliance's Tier 4 flagship, and a player may have only one. It is a floating fortress: two main turrets whose lightning out-ranges every other gun at sea, four secondary twin lasers for whatever gets close, two anti-air storm emitters, and the heaviest hull and personal shield of any ship. It is slower than anything else afloat and enormously expensive, it cannot fire at submarines at all, and a massed torpedo bomber strike will hurt it badly. Build it to end a naval war, and never send it anywhere without torpedo boats and anti-air escorts.
 
 ### Defense Structures
 
@@ -2932,6 +3029,18 @@ The Small Shield Generator projects a 250-radius protective bubble that intercep
 
 **Large Shield Generator** — *T3 area shield*
 The Large Shield Generator projects a 750-radius protective bubble that intercepts incoming weapons fire on behalf of everything inside. With 10,000 shield power and 300 regeneration per second it can absorb a significant volume of fire before failing, and the 25-second recharge delay means a collapsed shield requires careful positioning until it recovers. It is the Loz Alliance's primary Tier 3 area defense against projectile weapons.
+
+**Ravager** — *T1 floating flame turret*
+The Ravager is the Loz Alliance's Tier 1 floating gun turret. It carries the Jericho's gamma ray beam on an armoured caisson and is built only on water. It burns down corvettes and anything else on the surface that comes into its short range, and it also fires at units and buildings on a nearby shore. It cannot touch submarines or aircraft, so pair it with a Cottonmouth and anti-air.
+
+**Cottonmouth** — *T1 floating torpedo launcher*
+The Cottonmouth is the Loz Alliance's Tier 1 floating torpedo launcher, built only on water. Its torpedoes hit ships, submarines, buildings on the seabed and land units that try to walk across the bottom. It is the basic answer to submarines for a base on the water. Torpedoes cannot leave the water, so it does nothing against aircraft or targets on dry land.
+
+**Shredder** — *T2 floating anti-air*
+The Shredder is the Loz Alliance's Tier 2 floating anti-air platform, built only on water. It fires the Rattlesnake's high explosive flak from an armoured tub and covers a wide area of sea against bombers and torpedo aircraft. It can only fire at aircraft.
+
+**Babylon** — *T3 floating anti-ship battery*
+The Babylon is the Loz Alliance's Tier 3 floating anti-ship battery, built only on water. Its heavy beam laser fires only at surface ships: never at land units, buildings, submarines or aircraft. It makes a stretch of sea very costly for a fleet to enter, but cruisers and the Leviathan out-range it, and so does the Kraken's siege torpedo.
 
 ### Economy Structures
 
@@ -3005,6 +3114,11 @@ Beacons are not all alike. A **Forge** beacon sends tougher, harder-hitting wave
 The Spawner is the heart of your side in Warpath. Its buttons do not build units: each click pays for a unit once and adds it to your roster, and every wave the Spawner sends one of each unit in the roster down the lane. Right click a button to take a unit back out for half its price. The Federation Spawner has 25,000 health; the Loz Spawner has 12,500 health and a 12,500 shield. Lose it and you are out of the game. See §38.
 
 ## G. Revision History
+
+**Version 3.7 — 27 December 2026.**
+
+- **New:** the naval expansion. Submarines, a sub hunter, anti-air escorts, support ships, bombardment submarines, drone carriers and their drones, flagships, construction ships, torpedo bombers and floating defenses (§25, Appendix D, Appendix E).
+- **New:** economy and support structures can be built on water, where they stand on a float base (§25).
 
 **Version 3.6 — 20 December 2026.**
 
