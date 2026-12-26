@@ -11,6 +11,9 @@
 --   turretN barrelN slideN spinN flareN   guns, see gun_includes_lus.lua
 --   tier1, tier2, tier2b ...        parts added by each upgrade
 --   pad, nanopoint1, nanopoint2 ... a factory's build pad and nano nozzles
+--   float                           the float base of a building that can stand on
+--                                   water: hidden on land, and on water the
+--                                   building bobs gently on it
 --
 -- Building(config):
 --   effect   = "ceg"                appears at every sfxpoint ...
@@ -79,6 +82,30 @@ local function StopWork()
 		for name, speed in pairs(config[key] or {}) do
 			StopSpin(piece(name), axis, math.rad(math.abs(speed) / 30))
 		end
+	end
+end
+
+-- A building on water rides on its float base and bobs a little; on land the base is hidden.
+local function Afloat(base, float)
+	local x, _, z = Spring.GetUnitPosition(unitID)
+	if Spring.GetGroundHeight(x, z) >= 0 then
+		Hide(float)
+		return
+	end
+	-- the unit itself sits at the waterline; the model is lifted onto the float
+	-- base, and the point enemies aim at goes up with it
+	local lift = (tonumber(UnitDefs[unitDefID].customParams.floatbase) or 0) + 1 -- + 1: the unit sits 1 below the surface
+	Move(base, y_axis, lift)
+	local mx, my, mz, ax, ay, az = Spring.GetUnitPosition(unitID, true, true)
+	local ux, uy, uz = Spring.GetUnitPosition(unitID)
+	Spring.SetUnitMidAndAimPos(unitID, mx - ux, my - uy + lift, mz - uz, ax - ux, ay - uy + lift, az - uz, true)
+	local side = 1
+	Sleep(math.random(0, 3000)) -- neighbours do not bob in step
+	while true do
+		Move(base, y_axis, lift + 0.6 * side, 0.3)
+		Turn(base, x_axis, math.rad(0.5 * side), math.rad(0.25))
+		Sleep(4000)
+		side = -side
 	end
 end
 
@@ -175,8 +202,11 @@ function Building(cfg)
 		end
 	end
 
+	local float = FindPiece("float")
+
 	function script.Create()
 		for p in pairs(later) do Hide(p) end
+		if float then StartThread(Afloat, base, float) end
 		StartThread(common.SmokeUnit, smoke)
 		if #nanoPieces > 0 then Spring.SetUnitNanoPieces(unitID, nanoPieces) end
 		if not config.onoff and not config.factory then StartThread(WorkWhenFinished) end

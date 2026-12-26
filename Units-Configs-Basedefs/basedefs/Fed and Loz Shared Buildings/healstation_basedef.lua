@@ -29,7 +29,9 @@ unitDef                    = {
 	levelground                  = true,
 	maxDamage                    = 600,
 	maxSlope                     = 90,
-	maxWaterDepth                = 0,
+	maxWaterDepth                 = 5000,
+	floater                       = true, -- stands on water on its float base
+	waterline                     = 1,
 	metalmake                    = 0,
 	metalStorage                 = 0,
 	moveState			         = "2",
@@ -76,6 +78,7 @@ unitDef                    = {
 		},
 	},
 	customParams                 = {
+		floatbase                     = 7, -- on water the script lifts the building this far, onto its float base
 		unitguide = [[The Heal Station projects a 500-radius repair field that continuously restores health to all friendly units within range, with a brief pause after any unit takes damage before healing resumes. It does not repair during active combat — it is a recovery tool for units rotating off the front line or holding a position between engagements. Place it far enough behind the line that units can actually benefit from its field without being destroyed before healing completes.]],
 		RequireTech				 = tech,
 		unittype				  = "building",

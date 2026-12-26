@@ -30,7 +30,9 @@ local unitDef                     = {
 	idleTime                      = 2200,
 	maxDamage                     = 100,
 	maxSlope                      = 60,
-	maxWaterDepth                 = 0,
+	maxWaterDepth                 = 5000,
+	floater                       = true, -- stands on water on its float base
+	waterline                     = 1,
 	metalStorage                  = 0,
 	name                          = "Cloaking Tower",
 	objectName                    = "fedcloakingtower.s3o",
@@ -77,6 +79,7 @@ local unitDef                     = {
 		},
 	},
 	customParams                  = {
+		floatbase                     = 7, -- on water the script lifts the building this far, onto its float base
 		unitguide = [[The Cloaking Tower projects a 300-radius area cloaking field that conceals all friendly units within it from enemy detection. It activates instantly on completion, cloaks itself, and runs at no energy cost. It is fragile and provides no defensive capability of its own — its value is entirely in the invisibility it grants to whatever you position underneath it. A well-placed tower can make an entire defensive line or advance staging area disappear.]],
 		RequireTech				 = techrequired,
 		unittype				  = "building",

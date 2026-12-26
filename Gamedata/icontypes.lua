@@ -226,6 +226,11 @@ local icontypes = {
 
 
 	--Ships
+	shipengineer = {
+		bitmap='icons/supcomish/shipengineer.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
 	shipraidert1 = {
 		bitmap='icons/supcomish/shipraidert1.png',
 		size=iconSize,

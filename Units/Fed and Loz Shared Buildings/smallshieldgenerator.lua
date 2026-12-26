@@ -32,13 +32,14 @@ local unitDef                     = {
 	explodeAs                     = "mediumBuildingExplosionGenericBlue",
 	footprintX                    = 2,
 	footprintZ                    = 2,
-	floater			              = false,
 	iconType                      = "structureshieldt2",
 	idleAutoHeal                  = .5,
 	idleTime                      = 2200,
 	maxDamage                     = maxDamage,
 	maxSlope                      = 60,
-	maxWaterDepth                 = 0,
+	maxWaterDepth                 = 5000,
+	floater                       = true, -- stands on water on its float base
+	waterline                     = 1,
 	mass				          = 1000,
 	metalStorage                  = 0,
 	name                          = "Small Shield Generator",
@@ -81,6 +82,7 @@ local unitDef                     = {
 	},
 
 	customParams                  = {
+		floatbase                     = 7, -- on water the script lifts the building this far, onto its float base
 		unitguide = [[The Small Shield Generator projects a 250-radius protective bubble that intercepts incoming fire for anything underneath it. With 1200 shield power and modest regeneration it is not designed to weather sustained fire, but it provides meaningful protection against lighter attacks and buys time for units to reposition when under pressure. The Loz Alliance's entry-level area shield at Tier 2.]],
 		RequireTech				 = techrequired,
 		unittype				  = "building",

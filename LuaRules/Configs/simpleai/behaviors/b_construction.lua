@@ -1039,6 +1039,7 @@ return function(ctx, lib, cfg, services)
 			local by = Spring.GetGroundHeight(bx, bz)
 			local facing = math.random(0, 3)
 			local testpos = Spring.TestBuildOrder(project, bx, by, bz, facing)
+			if by < 0 and UnitDefs[project].customParams.floatbase then testpos = 0 end -- float base buildings: land only for the AI
 			if testpos == 2 then
 				Spring.GiveOrderToUnit(unitID, -project, { bx, by, bz, facing }, 0)
 			else

@@ -1152,6 +1152,8 @@ return function(ctx, cfg)
 					if inLeash and bposx >= 256 and bposx <= mapsizeX - 256 and bposz >= 256 and bposz <= mapsizeZ - 256 then
 						local bposy   = Spring.GetGroundHeight(bposx, bposz)
 						local testpos = Spring.TestBuildOrder(building, bposx, bposy, bposz, r)
+						-- buildings that can ride on a float base are still land buildings to the AI
+						if bposy < 0 and UnitDefs[building].customParams.floatbase then testpos = 0 end
 						ps.sites = ps.sites + 1
 						if testpos == 2 then
 							if not SiteHasLanes(bposx, bposz, hx, hz, newIsFactory, cUnitID) then
@@ -1342,6 +1344,7 @@ return function(ctx, cfg)
 				local sx, sz = x0 + c * px, z0 + r * pz
 				local sy = Spring.GetGroundHeight(sx, sz)
 				local test = Spring.TestBuildOrder(defID, sx, sy, sz, 0)
+				if sy < 0 and UnitDefs[defID].customParams.floatbase then test = 0 end -- float base buildings: land only for the AI
 				ps.sites = ps.sites + 1
 				if test == 0 then
 					ps.blocked = ps.blocked + 1

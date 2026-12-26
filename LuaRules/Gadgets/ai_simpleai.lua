@@ -445,7 +445,11 @@ local SimpleUndefinedUnitDefs = ctx.undefinedDefs
 for unitDefID, unitDef in pairs(UnitDefs) do
 	local cp = unitDef.customParams or {}
 
-	if cp.unitrole == "Commander" then
+	if cp.ai_ignore then
+		-- a unit the AI does not know how to use (construction ship, ...):
+		-- it is in no list, so it is never trained, counted or ordered
+
+	elseif cp.unitrole == "Commander" then
 		IsCommander[unitDefID] = true
 		SimpleCommanderDefs[#SimpleCommanderDefs + 1] = unitDefID
 
@@ -628,7 +632,9 @@ local function PopulateBuildLists(teamID, faction)
 
 		-- Faction filter
 		local fn = cp.factionname
-		if fn == FACTION_FED and faction ~= "fed" then
+		if cp.ai_ignore then
+			-- not for the AI (see the def loop above)
+		elseif fn == FACTION_FED and faction ~= "fed" then
 			-- skip Federation units for Loz teams
 		elseif fn == FACTION_LOZ and faction ~= "loz" then
 			-- skip Loz units for Federation teams

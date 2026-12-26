@@ -32,6 +32,7 @@ Shared.buildListFedAirPlant = {
 }
 
 Shared.buildListFedSeaPlant = {
+	[[fedshipwright]],
 	[[fedpiranha]],
 	[[fedcrusader]],
 	[[fedcolossus]],
@@ -69,6 +70,7 @@ Shared.buildListLozAirPlant = {
 }
 
 Shared.buildListLozSeaPlant = {
+	[[lozdredger]],
 	[[lozsnake]],
 	[[lozenforcer]],
 	[[lozexecutioner]],
@@ -211,6 +213,50 @@ Shared.buildListLozUniversalBuilderCommander = {
 	-- [[lozeurypterid]],
 }
 
+
+-- Construction ships: everything that can stand on water or on the seabed
+Shared.buildListFedConstructionShip = {
+	[[fedseaplant]],
+	[[fedairplant]],
+	[[fedmetalextractor_up1]],
+	[[fedfissionpowerplant]],
+	[[fedfusionpowerplant]],
+	[[fedcoldfusionpowerplant]],
+	[[fedblackholepowerplant]],
+	[[fedsupplydepot]],
+	[[fedsmallstorage]],
+	[[fedmediumsupplydepot]],
+	[[fedmediumstorage]],
+	[[fedlargestorage]],
+	[[fedresearchcenter]],
+	[[fedgeometalmaker]],
+	[[fedgeothermalpowerplant]],
+	[[fedcondenser]],
+	[[cloakingtower]],
+	[[largecloakingtower]],
+	[[healstation]],
+}
+
+Shared.buildListLozConstructionShip = {
+	[[lozseaplant]],
+	[[lozairplant]],
+	[[lozmetalextractor_up1]],
+	[[lozfissionpowerplant]],
+	[[lozfusionpowerplant]],
+	[[lozcoldfusionpowerplant]],
+	[[lozblackholepowerplant]],
+	[[lozsupplydepot]],
+	[[lozsmallstorage]],
+	[[lozmediumsupplydepot]],
+	[[lozmediumstorage]],
+	[[lozlargestorage]],
+	[[lozresearchcenter]],
+	[[lozgeometalmaker]],
+	[[lozgeothermalpowerplant]],
+	[[lozcondenser]],
+	[[smallshieldgenerator]],
+	[[largeshieldgenerator]],
+}
 
 --[[
 Shared.buildListTurret = {}

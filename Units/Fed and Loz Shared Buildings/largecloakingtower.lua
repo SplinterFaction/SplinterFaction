@@ -30,7 +30,9 @@ local unitDef                     = {
 	idleTime                      = 2200,
 	maxDamage                     = 100,
 	maxSlope                      = 60,
-	maxWaterDepth                 = 0,
+	maxWaterDepth                 = 5000,
+	floater                       = true, -- stands on water on its float base
+	waterline                     = 1,
 	metalStorage                  = 0,
 	name                          = "Large Cloaking Tower",
 	objectName                    = "fedlargecloakingtower.s3o",
@@ -77,6 +79,7 @@ local unitDef                     = {
 		},
 	},
 	customParams                  = {
+		floatbase                     = 7, -- on water the script lifts the building this far, onto its float base
 		unitguide = [[The Large Cloaking Tower is the Tier 3 upgrade to the Cloaking Tower, projecting a 800-radius cloaking field that conceals an entire sector of the map from enemy detection. Like its smaller counterpart it costs nothing to operate and activates immediately. The coverage radius is large enough to hide substantial force concentrations, forward bases, or entire defensive lines from enemy observation.]],
 		RequireTech				 = techrequired,
 		unittype				  = "building",

@@ -32,13 +32,14 @@ local unitDef                     = {
 	explodeAs                     = "mediumBuildingExplosionGenericBlue",
 	footprintX                    = 5,
 	footprintZ                    = 5,
-	floater			              = false,
 	iconType                      = "structureshieldt3",
 	idleAutoHeal                  = .5,
 	idleTime                      = 2200,
 	maxDamage                     = maxDamage,
 	maxSlope                      = 60,
-	maxWaterDepth                 = 0,
+	maxWaterDepth                 = 5000,
+	floater                       = true, -- stands on water on its float base
+	waterline                     = 1,
 	mass				          = 1000,
 	metalStorage                  = 0,
 	name                          = "Large Shield Generator",
@@ -81,6 +82,7 @@ local unitDef                     = {
 	},
 
 	customParams                  = {
+		floatbase                     = 7, -- on water the script lifts the building this far, onto its float base
 		unitguide = [[The Large Shield Generator projects a 750-radius protective bubble that intercepts incoming weapons fire on behalf of everything inside. With 10,000 shield power and 300 regeneration per second it can absorb a significant volume of fire before failing, and the 25-second recharge delay means a collapsed shield requires careful positioning until it recovers. It is the Loz Alliance's primary Tier 3 area defense against projectile weapons.]],
 		RequireTech				 = techrequired,
 		unittype				  = "building",
