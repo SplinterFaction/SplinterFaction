@@ -1,0 +1,143 @@
+--------------------------------------------------------------------------------
+-- Templar: anti-air escort.
+-- Every number for this unit is in this file.
+--------------------------------------------------------------------------------
+
+unitDef = {
+	acceleration          = 0.05,
+	brakeRate             = 0.05,
+	buildCostEnergy       = 0,
+	buildCostMetal        = 1800,
+	builder               = false,
+	buildpic              = "fedtemplar.png",
+	buildTime             = 5,
+	canAttack             = true,
+	canGuard              = true,
+	canMove               = true,
+	canPatrol             = true,
+	canstop               = "1",
+	category              = "SHIP",
+	description           = "Anti-Air Escort",
+	energyMake            = 0,
+	energyStorage         = 0,
+	energyUse             = 0,
+	explodeAs             = "mediumexplosiongeneric",
+	floater               = true,
+	footprintX            = 5,
+	footprintZ            = 5,
+	iconType              = "shipaat2",
+	idleAutoHeal          = 0.5,
+	idleTime              = 2200,
+	leaveTracks           = false,
+	maxDamage             = 360,
+	maxSlope              = 60,
+	maxVelocity           = 3.2,
+	maxWaterDepth         = 5000,
+	metalStorage          = 0,
+	minWaterDepth         = 25,
+	movementClass         = "SHIP5",
+	name                  = humanName,
+	noChaseCategory       = "AIR GROUND",
+	objectName            = objectName,
+	radarDistance         = 0,
+	repairable            = false,
+	script                = script,
+	seismicSignature      = 2,
+	selfDestructAs        = "mediumexplosiongeneric",
+	side                  = "CORE",
+	sightDistance         = 900,
+	smoothAnim            = true,
+	stealth               = true,
+	transportbyenemy      = false,
+	turninplace           = true,
+	turnInPlaceAngleLimit = 90,
+	turninplacespeedlimit = 1,
+	turnrate              = 400,
+	unitname              = unitName,
+	waterline             = 3,
+	workerTime            = 0,
+
+	sfxtypes = {
+		explosiongenerators = { "custom:gdhcannon", "custom:emptydirt", "custom:blacksmoke" },
+		pieceExplosionGenerators = { "deathceg3", "deathceg4" },
+	},
+
+	sounds = {
+		underattack = "units_under_attack",
+		ok          = { "ack" },
+		select      = { "unitselect" },
+	},
+
+	weapons = {
+		[1] = {
+			def                = "rockets",
+			onlyTargetCategory = "AIR",
+		},
+		[2] = {
+			def                = "rockets",
+			onlyTargetCategory = "AIR",
+		},
+	},
+
+	customParams = {
+		ai_ignore         = 1, -- the skirmish AIs do not know how to use it
+		buildmenucategory = "Support",
+		corpse            = "fedtemplar_dead",
+		death_sounds      = "generic",
+		factionname       = "Federation of Kala",
+		needed_cover      = 2,
+		nofriendlyfire    = "1",
+		normaltex         = "unittextures/fedtemplar_normal.dds",
+		RequireTech       = tech,
+		supply_cost       = 1,
+		unitguide         = [[The Templar is the Federation's Tier 2 anti-air escort. Its two box launchers fill the sky with homing missiles at long range, which makes it the fleet's shield against bombers and torpedo bombers. It cannot fire at ships, submarines or anything on land, so it needs the fleet as much as the fleet needs it. It is fast enough to keep up with corvettes and submarines on a raid.]],
+		unitrole          = "Anti-Air Escort",
+		unittype          = "ship",
+	},
+}
+
+--------------------------------------------------------------------------------
+
+weaponDefs = {
+
+	rockets = {
+		avoidFeature            = false,
+		avoidFriendly           = false,
+		canAttackGround         = false,
+		cegTag                  = "gunshiptrail-optimized-longlasting",
+		collideFeature          = false,
+		collideFriendly         = false,
+		dance                   = 150,
+		energypershot           = 0,
+		explosionGenerator      = [[custom:genericshellexplosion-small-purple]],
+		fireStarter             = 70,
+		flightTime              = 1.5,
+		impulseFactor           = 0,
+		interceptedByShieldType = 4,
+		model                   = "neutralmissilex1.s3o",
+		name                    = "Anti-Air Missiles",
+		range                   = 950,
+		reloadtime              = 0.5,
+		smokeTrail              = false,
+		soundHit                = "explode5",
+		soundStart              = "sabotlaunch",
+		startVelocity           = 100,
+		tolerance               = 8000,
+		tracks                  = true,
+		turnrate                = 100000,
+		turret                  = true,
+		weaponAcceleration      = 2000,
+		weaponType              = "MissileLauncher",
+		weaponVelocity          = 2000,
+		damage = {
+			default = 200,
+		},
+		customparams = {
+			expl_light_color   = purple,
+			expl_light_life    = smallExplosionTTL,
+			expl_light_opacity = 0.25,
+			expl_light_radius  = smallExplosion,
+			weaponguide        = [[Homing anti-air missiles from two box launchers. Each launcher picks its own target, so the Templar can hold off attacks from two sides at once.]],
+		},
+	},
+}

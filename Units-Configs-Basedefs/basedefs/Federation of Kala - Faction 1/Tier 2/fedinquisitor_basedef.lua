@@ -1,0 +1,143 @@
+--------------------------------------------------------------------------------
+-- Inquisitor: submarine hunter.
+-- Every number for this unit is in this file.
+--------------------------------------------------------------------------------
+
+unitDef = {
+	acceleration          = 0.075,
+	brakeRate             = 0.075,
+	buildCostEnergy       = 0,
+	buildCostMetal        = 2200,
+	builder               = false,
+	buildpic              = "fedinquisitor.png",
+	buildTime             = 5,
+	canAttack             = true,
+	canGuard              = true,
+	canMove               = true,
+	canPatrol             = true,
+	canstop               = "1",
+	category              = "SHIP",
+	description           = "Submarine Hunter",
+	energyMake            = 0,
+	energyStorage         = 0,
+	energyUse             = 0,
+	explodeAs             = "mediumexplosiongeneric",
+	floater               = true,
+	footprintX            = 5,
+	footprintZ            = 5,
+	iconType              = "shiphuntert2",
+	idleAutoHeal          = 0.5,
+	idleTime              = 2200,
+	leaveTracks           = false,
+	maxDamage             = 360,
+	maxSlope              = 60,
+	maxVelocity           = 3.4,
+	maxWaterDepth         = 5000,
+	metalStorage          = 0,
+	minWaterDepth         = 25,
+	movementClass         = "SHIP5",
+	name                  = humanName,
+	noChaseCategory       = "AIR GROUND",
+	objectName            = objectName,
+	radarDistance         = 0,
+	repairable            = false,
+	script                = script,
+	seismicSignature      = 2,
+	selfDestructAs        = "mediumexplosiongeneric",
+	side                  = "CORE",
+	sightDistance         = 650,
+	smoothAnim            = true,
+	sonarDistance         = 500,
+	stealth               = true,
+	transportbyenemy      = false,
+	turninplace           = true,
+	turnInPlaceAngleLimit = 90,
+	turninplacespeedlimit = 1,
+	turnrate              = 400,
+	unitname              = unitName,
+	waterline             = 2,
+	workerTime            = 0,
+
+	sfxtypes = {
+		explosiongenerators = { "custom:factorysparks", "custom:emptydirt", "custom:blacksmoke" },
+		pieceExplosionGenerators = { "deathceg3", "deathceg4" },
+	},
+
+	sounds = {
+		underattack = "units_under_attack",
+		ok          = { "ack" },
+		select      = { "unitselect" },
+	},
+
+	weapons = {
+		[1] = {
+			badTargetCategory  = "SHIP BUILDING GROUND",
+			def                = "torpedo",
+			onlyTargetCategory = "SUBMARINE SHIP BUILDING GROUND",
+		},
+		[2] = {
+			badTargetCategory  = "SHIP BUILDING GROUND",
+			def                = "torpedo",
+			onlyTargetCategory = "SUBMARINE SHIP BUILDING GROUND",
+		},
+	},
+
+	customParams = {
+		ai_ignore         = 1, -- the skirmish AIs do not know how to use it
+		buildmenucategory = "Support",
+		corpse            = "fedinquisitor_dead",
+		death_sounds      = "generic",
+		factionname       = "Federation of Kala",
+		needed_cover      = 2,
+		nofriendlyfire    = "1",
+		normaltex         = "unittextures/fedinquisitor_normal.dds",
+		RequireTech       = tech,
+		supply_cost       = 1,
+		unitguide         = [[The Inquisitor is the Federation's Tier 2 submarine hunter, a fast surface ship with two trainable twin mounts of homing torpedoes. It fires at submarines before anything else, and its torpedoes follow a boat that tries to turn away. It also hits ships, buildings on the seabed and land units crossing the bottom, though ship for ship a cruiser out-guns it. Keep one or two with any fleet that expects Lampreys or Stingrays. It cannot fire at aircraft.]],
+		unitrole          = "Sub Hunter",
+		unittype          = "ship",
+	},
+}
+
+--------------------------------------------------------------------------------
+
+weaponDefs = {
+
+	torpedo = {
+		avoidFeature            = false,
+		avoidFriendly           = false,
+		collideFeature          = false,
+		collideFriendly         = false,
+		energypershot           = 0,
+		explosionGenerator      = [[custom:genericshellexplosion-small-orange]],
+		flightTime              = 10,
+		impulseFactor           = 0,
+		interceptedByShieldType = 4,
+		model                   = "neutralmissilex1.s3o",
+		name                    = "Homing Torpedo",
+		range                   = 750,
+		reloadtime              = 1.2,
+		smokeTrail              = false,
+		soundHit                = "subhitbomb",
+		soundStart              = "torpedolaunch",
+		startVelocity           = 100,
+		tolerance               = 8000,
+		tracks                  = true,
+		turnrate                = 20000,
+		turret                  = true,
+		waterweapon             = true,
+		weaponAcceleration      = 25,
+		weaponType              = "TorpedoLauncher",
+		weaponVelocity          = 320,
+		damage = {
+			default = 500,
+		},
+		customparams = {
+			expl_light_color   = purple,
+			expl_light_life    = smallExplosionTTL,
+			expl_light_opacity = 0.25,
+			expl_light_radius  = smallExplosion,
+			weaponguide        = [[A homing torpedo from a trainable twin mount. It follows its target, so a submarine cannot simply turn away from it.]],
+		},
+	},
+}
