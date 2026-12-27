@@ -1,7 +1,8 @@
 --------------------------------------------------------------------------------
 -- Orca: a submarine that comes to the surface to fire its missiles.
 --
--- Twice a second it looks for an enemy it could fire at (on land or afloat, in sight, in range).
+-- Twice a second it looks for an enemy it could fire at (on land or afloat, in sight, in range),
+-- or for an Attack order from the player on a unit or a spot in range.
 -- If there is one it switches to a ship's movement class, which brings it to the surface, opens
 -- the two hatches and only then lets the weapon fire. When nothing has been in range for
 -- DIVE_AFTER seconds it closes up and switches back to its submarine class.
@@ -24,17 +25,34 @@ local surfaced, ready = false, false
 local range = WeaponDefs[UnitDefs[unitDefID].weapons[1].weaponDef].range
 local myAllyTeam = Spring.GetUnitAllyTeam(unitID)
 
+-- can the missiles be fired at this unit: on land or afloat, not flying, not under water
+local function Reachable(u)
+	local ud = UnitDefs[Spring.GetUnitDefID(u)]
+	local _, y = Spring.GetUnitPosition(u)
+	return ud and not ud.canFly and y > -10 and (ud.modCategories.ground or ud.modCategories.building)
+end
+
+-- The player's own Attack order counts too: a spot on the map, or a unit the missiles can reach, inside range.
+local function OrderedTargetInRange(x, z)
+	local cmdID, _, _, p1, p2, p3 = Spring.GetUnitCurrentCommand(unitID)
+	if cmdID ~= CMD.ATTACK or not p1 then return false end
+	local tx, tz
+	if p3 then
+		tx, tz = p1, p3
+	elseif Spring.ValidUnitID(p1) and not Spring.GetUnitIsDead(p1) and Reachable(p1) then
+		tx, _, tz = Spring.GetUnitPosition(p1)
+	end
+	return tx ~= nil and (tx - x) ^ 2 + (tz - z) ^ 2 <= range * range
+end
+
 local function TargetInRange()
 	local x, _, z = Spring.GetUnitPosition(unitID)
+	if OrderedTargetInRange(x, z) then return true end
 	local near = Spring.GetUnitsInCylinder(x, z, range)
 	for i = 1, #near do
 		local u = near[i]
 		if Spring.GetUnitAllyTeam(u) ~= myAllyTeam and not Spring.GetUnitNeutral(u) and not Spring.GetUnitIsDead(u) and Spring.IsUnitInLos(u, myAllyTeam) then
-			local ud = UnitDefs[Spring.GetUnitDefID(u)]
-			local _, y = Spring.GetUnitPosition(u)
-			if not ud.canFly and y > -10 and (ud.modCategories.ground or ud.modCategories.building) then
-				return true
-			end
+			if Reachable(u) then return true end
 		end
 	end
 	return false
