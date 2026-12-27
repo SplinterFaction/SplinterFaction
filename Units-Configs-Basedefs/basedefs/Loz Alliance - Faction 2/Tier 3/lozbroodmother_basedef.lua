@@ -11,7 +11,7 @@ unitDef = {
 	builder               = false,
 	buildpic              = "lozbroodmother.png",
 	buildTime             = 5,
-	canAttack             = false,
+	canAttack             = true,
 	canGuard              = true,
 	canMove               = true,
 	canPatrol             = true,
@@ -70,6 +70,10 @@ unitDef = {
 	},
 
 	weapons = {
+		[1] = {
+			def                = "dronecontrol",
+			onlyTargetCategory = "AIR SHIP GROUND BUILDING",
+		},
 	},
 
 	customParams = {
@@ -87,7 +91,7 @@ unitDef = {
 		normaltex         = "unittextures/lozbroodmother_normal.dds",
 		RequireTech       = tech,
 		supply_cost       = 1,
-		unitguide         = [[The Broodmother is the Loz Alliance's Tier 3 drone carrier. It has no guns. Its hive holds eight Midge drones that launch by themselves at any enemy on or above the water or on the shore within its engagement range, and fly home to their cells when the fight is over. Lost drones are regrown aboard for free, one at a time, but slowly: a carrier that has lost its whole brood needs minutes to recover. The drones cannot be given orders and they die with the carrier, so the answer to a Broodmother is to shoot down its drones with anti-air and then sink it. Drones cannot reach submarines. It is slower than its Federation rival and carries the Loz personal shield.]],
+		unitguide         = [[The Broodmother is the Loz Alliance's Tier 3 drone carrier. It has no guns. Its hive holds eight Midge drones that launch by themselves at any enemy on or above the water or on the shore within its engagement range, and fly home to their cells when the fight is over. Lost drones are regrown aboard for free, one at a time, but slowly: a carrier that has lost its whole brood needs minutes to recover. The drones take no orders themselves, but an attack order given to the carrier sends them all at that one target, and Hold Fire keeps them docked. They die with the carrier, so the answer to a Broodmother is to shoot down its drones with anti-air and then sink it. Drones cannot reach submarines. It is slower than its Federation rival and carries the Loz personal shield.]],
 		unitrole          = "Drone Carrier",
 		unittype          = "ship",
 	},
@@ -96,4 +100,28 @@ unitDef = {
 --------------------------------------------------------------------------------
 
 weaponDefs = {
+
+	-- Not a gun: it never fires (the unit script refuses to aim it). It is here so the carrier has the
+	-- Attack order and the fire state button, which unit_drone_carrier.lua reads to direct the drones.
+	-- Its range is the carrier's drone_range, so the range ring shows how far the drones engage.
+	dronecontrol = {
+		avoidFeature       = false,
+		avoidFriendly      = false,
+		canAttackGround    = true,
+		collideFeature     = false,
+		collideFriendly    = false,
+		name               = "Drone Control",
+		range              = 1100, -- keep equal to customParams.drone_range
+		reloadtime         = 1,
+		tolerance          = 65536,
+		turret             = true,
+		weaponType         = "Cannon",
+		weaponVelocity     = 1000,
+		damage = {
+			default = 0,
+		},
+		customparams = {
+			weaponguide        = [[Not a weapon. Order the carrier to attack a unit and its whole brood goes for that unit alone; order it to attack ground and the drones fight at that spot. On Hold Fire the drones stay docked until the carrier is given an attack order.]],
+		},
+	},
 }

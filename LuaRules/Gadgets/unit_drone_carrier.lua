@@ -29,6 +29,14 @@ end
 -- team can see comes inside drone_range they launch and fight it; when nothing is left in range they fly
 -- home and dock. A drone that dies is rebuilt on its pad after drone_rebuild seconds, at no cost. Drones
 -- cannot be selected or ordered, and they die with their carrier.
+--
+-- Orders go to the carrier. It carries a weapon that never fires (its range is drone_range), which gives it
+-- the Attack order and the fire state button:
+--   Attack a unit    the whole wing attacks that unit and nothing else, for as long as the order stands
+--   Attack ground    the wing fights at that spot
+--   Hold Fire        the drones stay docked unless the carrier is given an Attack order
+-- The rebuild timer is published in the carrier's rules params drone_build_start and drone_build_end
+-- (game frames, both 0 when nothing is being rebuilt); gui_healthbars_gl4.lua draws the bar from them.
 --------------------------------------------------------------------------------
 
 local CFG = {
@@ -66,6 +74,13 @@ end
 local carriers = {}   -- [carrierID] = { def, team, pads = {piece...}, slots = { [i] = { drone = unitID or nil, state = "docked"|"out"|"home" } }, nextBuild, quiet, lastLaunch, lastOrder }
 local droneOf  = {}   -- [droneID] = { carrier = id, slot = i }
 local alive    = false
+
+-- start (frame given) or clear (nil) the rebuild timer, and publish it for the bar
+local function SetBuild(carrierID, c, readyFrame)
+	c.nextBuild = readyFrame
+	Spring.SetUnitRulesParam(carrierID, "drone_build_start", readyFrame and Spring.GetGameFrame() or 0, { inlos = true })
+	Spring.SetUnitRulesParam(carrierID, "drone_build_end", readyFrame or 0, { inlos = true })
+end
 
 local function Pads(unitID)
 	local map, pads = Spring.GetUnitPieceMap(unitID), {}
@@ -165,7 +180,7 @@ function gadget:UnitDestroyed(unitID, unitDefID)
 		if owner then
 			owner.slots[info.slot].drone = nil
 			owner.slots[info.slot].state = "none"
-			if not owner.nextBuild then owner.nextBuild = Spring.GetGameFrame() + owner.def.rebuild end
+			if not owner.nextBuild then SetBuild(info.carrier, owner, Spring.GetGameFrame() + owner.def.rebuild) end
 		end
 	end
 end
@@ -205,52 +220,85 @@ local function FindTarget(carrierID, c)
 	return best
 end
 
+-- What the player told the carrier to attack, if anything the drones can reach.
+-- Returns unitID (attack that unit), or nil, x, y, z (fight at that spot).
+local function OrderedTarget(carrierID, c)
+	local cmdID, _, _, p1, p2, p3 = Spring.GetUnitCurrentCommand(carrierID)
+	if cmdID ~= CMD_ATTACK or not p1 then return end
+	local cx, _, cz = spGetUnitPosition(carrierID)
+	if p3 then
+		if (p1 - cx) ^ 2 + (p3 - cz) ^ 2 <= c.def.leash ^ 2 then return nil, p1, p2, p3 end
+		return
+	end
+	if spValidUnitID(p1) and not spGetUnitIsDead(p1) then
+		local _, uy = spGetUnitPosition(p1)
+		if uy and uy > -10 and (spGetUnitSeparation(p1, carrierID, true) or 1e9) <= c.def.leash then return p1 end
+	end
+end
+
 local function Think(carrierID, c, f)
 	local def = c.def
 	-- rebuild one lost drone at a time
 	if c.nextBuild and f >= c.nextBuild then
-		c.nextBuild = nil
+		local made, more = false, false
 		for i = 1, #c.slots do
 			if c.slots[i].state == "none" then
-				if not c.building then MakeDrone(c, carrierID, i); c.building = true
-				else c.nextBuild = f + def.rebuild end
+				if not made then MakeDrone(c, carrierID, i); made = true else more = true end
 			end
 		end
-		c.building = nil
+		SetBuild(carrierID, c, more and (f + def.rebuild) or nil)
 	end
 
-	local target = FindTarget(carrierID, c)
-	if target then c.quiet = 0 else c.quiet = c.quiet + CFG.thinkEvery end
+	-- the player's Attack order comes first; without one the drones pick the nearest enemy, unless on Hold Fire
+	local focus, gx, gy, gz = OrderedTarget(carrierID, c)
+	local target = focus
+	if not focus and not gx then
+		local states = Spring.GetUnitStates(carrierID)
+		if not states or states.firestate ~= 0 then target = FindTarget(carrierID, c) end
+	end
+	local engaged = target or gx
+	if engaged then c.quiet = 0 else c.quiet = c.quiet + CFG.thinkEvery end
 
-	local cx, cy, cz = spGetUnitPosition(carrierID)
-	local reorder = target and (f - c.lastOrder >= CFG.reorder)
+	local key = focus and ("u" .. focus) or (gx and ("g" .. gx .. "," .. gz)) or nil
+	local changed = key ~= c.orderKey  -- a new order goes out to the drones at once
+	c.orderKey = key
+	local reorder = engaged and (changed or f - c.lastOrder >= CFG.reorder)
 	if reorder then c.lastOrder = f end
+
+	-- one order for every drone in the air: attack the chosen unit, or fight at a spot
+	local function Send(d)
+		if focus then
+			spGiveOrderToUnit(d, CMD_ATTACK, { focus }, 0)
+		elseif gx then
+			spGiveOrderToUnit(d, CMD_FIGHT, { gx, gy, gz }, 0)
+		else
+			local tx, ty, tz = spGetUnitPosition(target)
+			spGiveOrderToUnit(d, CMD_FIGHT, { tx, ty, tz }, 0)
+		end
+	end
 
 	for i = 1, #c.slots do
 		local s = c.slots[i]
 		local d = s.drone
 		if d and spValidUnitID(d) then
 			if s.state == "docked" then
-				if target and f - c.lastLaunch >= CFG.launchEvery then
+				if engaged and f - c.lastLaunch >= CFG.launchEvery then
 					c.lastLaunch = f
 					Launch(c, i, d)
-					local tx, ty, tz = spGetUnitPosition(target)
-					spGiveOrderToUnit(d, CMD_FIGHT, { tx, ty, tz }, 0)
+					Send(d)
 				end
 			elseif s.state == "out" then
 				local far = (spGetUnitSeparation(d, carrierID, true) or 0) > def.leash
 				if c.quiet >= CFG.quietTime or far then
 					s.state = "home"
 				elseif reorder then
-					local tx, ty, tz = spGetUnitPosition(target)
-					spGiveOrderToUnit(d, CMD_FIGHT, { tx, ty, tz }, 0)
+					Send(d)
 				end
 			end
 			if s.state == "home" then
-				if target and (spGetUnitSeparation(d, carrierID, true) or 0) < def.range then
+				if engaged and (spGetUnitSeparation(d, carrierID, true) or 0) < def.range then
 					s.state = "out" -- something new turned up on the way back
-					local tx, ty, tz = spGetUnitPosition(target)
-					spGiveOrderToUnit(d, CMD_FIGHT, { tx, ty, tz }, 0)
+					Send(d)
 				else
 					local px, py, pz = PadPos(c, carrierID, i)
 					local dx, dy, dz = spGetUnitPosition(d)

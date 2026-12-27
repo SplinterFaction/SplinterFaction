@@ -34,6 +34,8 @@ end
 --   9 = heat (rules param "heat", 0..1)
 --  10 = disruption (rules param "disruption", 0..1; +2.0 while the unit is
 --       fully disrupted, which the shader strips off and turns into a pulse)
+--  13 = drone rebuild progress on a drone carrier (rules params
+--       drone_build_start / drone_build_end, set by unit_drone_carrier.lua)
 -- Slots 6, 11 and 12 are owned by cus_gl4 (selectedness, height, cloak). Do
 -- not write to them from here.
 --
@@ -221,6 +223,13 @@ local barTypeMap = {
 		uniformindex = 8,
 		uvoffset     = 0.9375, -- same glyph as building
 	},
+	dronebuild = { -- SF drone carriers: the next drone being rebuilt aboard
+		mincolor     = { 0.9, 0.55, 0.1, 1.0 },
+		maxcolor     = { 1.0, 0.8, 0.2, 1.0 },
+		bartype      = bitShowGlyph + bitUseOverlay + bitPercentage,
+		uniformindex = 13,
+		uvoffset     = 0.9375, -- same glyph as building
+	},
 	paralyzed = {
 		mincolor     = { 0.6, 0.6, 1.0, 1.0 },
 		maxcolor     = { 0.6, 0.6, 1.0, 1.0 },
@@ -305,6 +314,7 @@ local unitDefSizeMultipliers = {}
 local unitDefRadius          = {}
 local unitDefHeatImmune       = {} -- customParams.heat_immune, same truthy values as game_heat_weapons.lua
 local unitDefDisruptionImmune = {} -- customParams.disruptionimmune == 1, as in game_disruption_weapons.lua
+local unitDefDroneCarrier     = {} -- customParams.drone_unit, as in unit_drone_carrier.lua
 
 -- per unitID live state
 local trackedUnits       = {} -- unitID -> unitDefID, the currently visible set
@@ -318,6 +328,7 @@ local unitStockPileWatch = {}
 local unitReloadWatch    = {} -- unitID -> last uploaded reloadFrame
 local unitHeatWatch       = {} -- unitID -> last uploaded heat, only while the bar exists
 local unitDisruptionWatch = {} -- unitID -> last uploaded packed disruption, only while the bar exists
+local unitDroneWatch      = {} -- visible drone carrier unitID -> true while its rebuild bar exists, else false
 
 local UnitMorphs = {} -- unitID -> morph table, fed by the morph gadget globals
 
@@ -356,6 +367,9 @@ for udefID, unitDef in pairs(UnitDefs) do
 		end
 		if tonumber(cp.disruptionimmune) == 1 then
 			unitDefDisruptionImmune[udefID] = true
+		end
+		if cp.drone_unit then
+			unitDefDroneCarrier[udefID] = true
 		end
 	end
 
@@ -686,6 +700,27 @@ local function updateDisruptionBar(unitID, unitDefID)
 	gl.SetUnitBufferUniforms(unitID, uniformcache, 10)
 end
 
+-- Drone carriers rebuild lost drones one at a time on a timer. The bar runs from
+-- the frame the timer started to the frame the drone is ready, and is only there
+-- while a drone is being rebuilt.
+local function updateDroneBar(unitID, unitDefID)
+	local ready = spGetUnitRulesParam(unitID, "drone_build_end") or 0
+	if ready <= gameFrame then
+		if unitDroneWatch[unitID] then
+			unitDroneWatch[unitID] = false
+			removeBarFromUnit(unitID, "dronebuild")
+		end
+		return
+	end
+	if not unitDroneWatch[unitID] then
+		addBarForUnit(unitID, unitDefID, "dronebuild")
+		unitDroneWatch[unitID] = true
+	end
+	local start = spGetUnitRulesParam(unitID, "drone_build_start") or 0
+	uniformcache[1] = mathMax(0.0, mathMin(1.0, (gameFrame - start) / mathMax(1, ready - start)))
+	gl.SetUnitBufferUniforms(unitID, uniformcache, 13)
+end
+
 local function updateReloadBar(unitID, unitDefID)
 	-- Positional form of GetUnitWeaponState: angleGood, loaded, reloadFrame
 	local _, loaded, reloadFrame = spGetUnitWeaponState(unitID, unitDefPrimaryWeapon[unitDefID])
@@ -795,6 +830,11 @@ local function addBarsForUnit(unitID, unitDefID, unitAllyTeam)
 		gl.SetUnitBufferUniforms(unitID, uniformcache, 8)
 	end
 
+	if unitDefDroneCarrier[unitDefID] then
+		unitDroneWatch[unitID] = false
+		updateDroneBar(unitID, unitDefID)
+	end
+
 	-- upright side bars, so a hot or disrupted unit scrolling into view has
 	-- them straight away instead of waiting for the next watch tick
 	updateHeatBar(unitID, unitDefID)
@@ -814,6 +854,7 @@ local function removeBarsFromUnit(unitID)
 	unitReloadWatch[unitID]     = nil
 	unitHeatWatch[unitID]       = nil
 	unitDisruptionWatch[unitID] = nil
+	unitDroneWatch[unitID]      = nil
 	unitBars[unitID]            = nil
 end
 
@@ -946,6 +987,7 @@ local function clearAllUnitState()
 	unitReloadWatch     = {}
 	unitHeatWatch       = {}
 	unitDisruptionWatch = {}
+	unitDroneWatch      = {}
 end
 
 local function refreshVisibleUnits()
@@ -1217,6 +1259,13 @@ function widget:GameFrame(n)
 					gl.SetUnitBufferUniforms(unitID, uniformcache, 2)
 				end
 			end
+		end
+	end
+
+	-- drone carriers: rebuild progress
+	if n % 5 == 3 then
+		for unitID in pairs(unitDroneWatch) do
+			updateDroneBar(unitID, trackedUnits[unitID])
 		end
 	end
 
