@@ -76,6 +76,7 @@ unitDef = {
 		buildtimemultiplier   = 0.75,
 		corpse                = "lozravager_dead",
 		death_sounds          = "generic",
+		factionname           = "Loz Alliance",
 		floatbase             = 7,
 		normaltex             = "unittextures/lozravager_normal.dds",
 		RequireTech           = tech,
