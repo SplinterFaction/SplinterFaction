@@ -684,6 +684,12 @@ function widget:DrawWorldPreParticles(drawAboveWater, drawBelowWater, drawReflec
 	preParticles = true
 	if glReady and drawAboveWater and not drawReflection and not drawRefraction then
 		Draw()
+		-- The engine sets this state just before this call and draws its own particles straight after it,
+		-- without setting it again (ProjectileDrawer::DrawAlpha). Left as Draw() leaves it, lasers, beams
+		-- and nano spray vanish: they are additive, with alpha near zero, and need the GL.ONE blend.
+		gl.Blending(GL.ONE, GL.ONE_MINUS_SRC_ALPHA)
+		gl.DepthTest(true)
+		gl.DepthMask(false)
 	end
 end
 
