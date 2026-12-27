@@ -26,6 +26,15 @@ unitDef.sightDistance    = 500
 unitDef.footprintX       = 1
 unitDef.footprintZ       = 1
 
+-- flight: a drone turns far tighter than a fighter, so a wing stays over its target instead of swinging wide
+unitDef.turnRadius       = 20
+unitDef.maxBank          = 0.9
+unitDef.maxPitch         = 0.7
+unitDef.maxAileron       = 0.05
+unitDef.maxElevator      = 0.045
+unitDef.maxRudder        = 0.012
+unitDef.maxAcc           = 2
+
 -- the interceptor's beam, lighter, and it fires at everything it can see
 local gun = weaponDefs.particlebeamcannon
 gun.name                = "Drone Pulse Gun"
