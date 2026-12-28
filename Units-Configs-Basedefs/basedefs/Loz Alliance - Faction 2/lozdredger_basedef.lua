@@ -1,6 +1,6 @@
 unitDef                    = {
 	buildCostEnergy              = 0,
-	buildCostMetal               = 200,
+	buildCostMetal               = 100,
 	buildDistance                = 400,
 	builder                      = true,
 	buildTime                    = 5,

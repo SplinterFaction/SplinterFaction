@@ -6,7 +6,7 @@ unitName = "fedairengineer"
 --------------------------------------------------------------------------------
 
 buildCostEnergy = 0
-buildCostMetal = 300
+buildCostMetal = 150
 
 buildDistance = 200
 
