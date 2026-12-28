@@ -81,7 +81,7 @@ unitDef = {
 	},
 
 	customParams = {
-		ai_ignore         = 1, -- the skirmish AIs do not know how to use it
+		ai_ignore         = 1, -- keeps it out of Survival's land waves. The skirmish AI does use it, as every armed ship (b_navy.lua)
 		buildmenucategory = "Skirmish",
 		corpse            = "fedhammerhead_dead",
 		death_sounds      = "generic",

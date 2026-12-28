@@ -80,7 +80,7 @@ unitDef = {
 	},
 
 	customParams = {
-		ai_ignore                   = 1, -- the skirmish AIs do not know how to use it
+		ai_ignore                   = 1, -- keeps it out of Survival's land waves. The skirmish AI does use it, as every armed ship (b_navy.lua)
 		area_cloak                  = 1, -- can this unit emit a cloaking field?
 		area_cloak_decloak_distance = 50, -- how close an enemy must come to decloak a unit in the field
 		area_cloak_draw             = true,

@@ -63,6 +63,12 @@
 --           same need at once (generators, turrets), recounted from real
 --           command queues each team tick.
 --
+--           Sea Factories (SeaFactory in the project selector): never
+--           offered by the factory rungs themselves. Whenever one of them
+--           is about to add a factory it first asks the navy behavior
+--           (services.Navy, see b_navy.lua) whether the team wants a Sea
+--           Factory and where.
+--
 --           Decision trace: every project selection is tallied by rung
 --           into ctx.trace[teamID]; the core publishes it for the game
 --           recorder widget. Rung labels match the PRIORITY comments.
@@ -186,6 +192,7 @@ return function(ctx, lib, cfg, services)
 		STALL_COST_POWER = 4,                       -- how hard a stall pushes factories toward cheap units
 		dbgAt       = {},     -- [teamID] = next frame a "why not" line may be echoed
 		trace       = ctx.trace or {},  -- [teamID] = { [rungKey] = count } decision tallies (core-owned, see ctx.trace)
+		services    = services,         -- the shared registry (services.Navy is looked up when a factory is about to be added)
 		INCOME_SECS = 30,     -- also want room for this many seconds of income
 		BRIM        = 0.88,   -- both stocks above this fraction of REAL storage = brimming
 		SPACING     = 900,    -- min frames between storage starts (~30s)
@@ -1085,21 +1092,37 @@ return function(ctx, lib, cfg, services)
 		local combats      = GetWeightedBuildable(unitTeam, "combat", TUNE.TECH_UNIT_BIAS, CombatRoleWeight)
 		local buildings    = GetBuildable(unitTeam, "building")
 
-		-- Split factories: only offer air/sea once we have enough land factories
+		-- Split factories: only offer air once we have enough land factories.
+		-- Sea Factories are never in the list: the navy behavior decides
+		-- whether the team wants one and where it goes (see SeaFactory below).
 		local landFacCount  = SimpleLandFacCount[unitTeam] or 0
 		local landFactories = {}
-		local extraFactories = {}
+		local landAndAir    = {}
 		for _, id in ipairs(factories) do
-			if AIR_FACTORY_NAMES[UnitDefs[id] and UnitDefs[id].name]
-					or SEA_FACTORY_NAMES[UnitDefs[id] and UnitDefs[id].name] then
-				extraFactories[#extraFactories + 1] = id
-			else
-				landFactories[#landFactories + 1] = id
+			local name = UnitDefs[id] and UnitDefs[id].name
+			if not SEA_FACTORY_NAMES[name] then
+				landAndAir[#landAndAir + 1] = id
+				if not AIR_FACTORY_NAMES[name] then
+					landFactories[#landFactories + 1] = id
+				end
 			end
 		end
 		-- Before TUNE.LAND_FAC_MIN land factories, only offer land factories
-		if landFacCount < TUNE.LAND_FAC_MIN then
-			factories = landFactories
+		factories = (landFacCount < TUNE.LAND_FAC_MIN) and landFactories or landAndAir
+
+		-- A Sea Factory instead of the factory a rung was about to add, when
+		-- the navy behavior wants one and has a site for it.
+		local function SeaFactory()
+			local navy = STOR.services.Navy
+			if not navy then return false end
+			local def, sx, sy, sz, facing = navy.FactorySite(unitTeam, unitID, buildOptions, nowFrame,
+				commHome and commHome.x, commHome and commHome.z, commLeash)
+			if not def then return false end
+			Spring.GiveOrderToUnit(unitID, -def, { sx, sy, sz, facing }, 0)
+			navy.FactoryOrdered(unitTeam, nowFrame)
+			local tally = STOR.trace[unitTeam]
+			if tally then tally["sea"] = (tally["sea"] or 0) + 1 end
+			return true
 		end
 
 		-- Dedicated AA subset of the buildable turret list. Small list,
@@ -1500,7 +1523,7 @@ return function(ctx, lib, cfg, services)
 					and facRoom
 					and facSpacingOk then
 				rung = "5c"
-				if TryBuild(factories, function(p) SimpleBuildOrder(unitID, p) end) then
+				if SeaFactory() or TryBuild(factories, function(p) SimpleBuildOrder(unitID, p) end) then
 					SimpleLastFacStart[unitTeam] = nowFrame
 					success = true
 				end
@@ -1551,7 +1574,7 @@ return function(ctx, lib, cfg, services)
 					and facRoom
 					and facSpacingOk then
 				rung = "P9"
-				if TryBuild(factories, function(p) SimpleBuildOrder(unitID, p) end) then
+				if SeaFactory() or TryBuild(factories, function(p) SimpleBuildOrder(unitID, p) end) then
 					SimpleLastFacStart[unitTeam] = nowFrame
 					success = true
 				end

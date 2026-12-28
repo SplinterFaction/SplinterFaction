@@ -6,6 +6,7 @@
 --           split). Owns everything about fielding an army: the muster point,
 --           the ground census, squad state transitions and wave launches,
 --           per-unit retreat hysteresis, and air/ground unit orders.
+--           (Ships and submarines are not its units: see b_navy.lua.)
 --
 --           Owns ctx state: ctx.squad.*, ctx.pacing.lastLaunch,
 --           ctx.pacing.lastTargetScan, ctx.retreat.
@@ -139,6 +140,11 @@ return function(ctx, lib, cfg)
 	-- killed something, by team.
 	local MEM = { x = {}, z = {}, v = {}, kills = {}, killAt = {}, HOLD_STALE = 1350 }
 	local IsTurret = ctx.IsTurret or {}
+	-- Not the ground army: aircraft, and ships (the navy behavior's). Kept in MEM
+	-- for the same reason as the rest of it: TeamTick's upvalue count.
+	MEM.offGround = {}
+	for d in pairs(IsAir) do MEM.offGround[d] = true end
+	for d in pairs(ctx.IsNaval or {}) do MEM.offGround[d] = true end
 
 	local valueOf = {}
 	local function UnitValue(unitDefID)
@@ -180,7 +186,7 @@ return function(ctx, lib, cfg)
 			local ut  = Spring.GetUnitTeam(uid)
 			if ut and ut ~= teamID and Spring.AreTeamsAllied(teamID, ut) then
 				local d = Spring.GetUnitDefID(uid)
-				if d and IsCombat[d] and not IsAir[d] then total = total + UnitValue(d) end
+				if d and IsCombat[d] and not MEM.offGround[d] then total = total + UnitValue(d) end
 			end
 		end
 		return total
@@ -205,7 +211,7 @@ return function(ctx, lib, cfg)
 				else
 					for k = 1, #tUnits do
 						local d = Spring.GetUnitDefID(tUnits[k])
-						if d and IsCombat[d] and not IsAir[d] then enemyValue = enemyValue + UnitValue(d) end
+						if d and IsCombat[d] and not MEM.offGround[d] then enemyValue = enemyValue + UnitValue(d) end
 					end
 				end
 			end
@@ -237,10 +243,10 @@ return function(ctx, lib, cfg)
 	end
 
 	--------------------------------------------------------------------------
-	-- Ownership: all combat units, air and ground.
+	-- Ownership: all combat units, air and ground (not ships: b_navy).
 	--------------------------------------------------------------------------
 	function B.unitFilter(unitDefID)
-		return IsCombat[unitDefID] == true
+		return IsCombat[unitDefID] == true and not (ctx.IsNaval and ctx.IsNaval[unitDefID])
 	end
 
 	--------------------------------------------------------------------------
@@ -309,7 +315,7 @@ return function(ctx, lib, cfg)
 		for k = 1, #units do
 			local uid    = units[k]
 			local uDefID = Spring.GetUnitDefID(uid)
-			if uDefID and IsCombat[uDefID] and not IsAir[uDefID] then
+			if uDefID and IsCombat[uDefID] and not MEM.offGround[uDefID] then
 				totalGround = totalGround + 1
 				defCount[uDefID] = (defCount[uDefID] or 0) + 1
 				local value = UnitValue(uDefID)

@@ -139,7 +139,31 @@ return function(ctx, cfg)
 		local cap = (class == "heat" and COMBAT_ROLE_WEIGHT.HeatOnly)
 				or (class == "disrupt" and COMBAT_ROLE_WEIGHT.DisruptOnly)
 		if cap and w > cap then w = cap end
+		-- A ship that can only shoot at aircraft (the anti-air escorts) is an
+		-- escort, not the fleet.
+		if ctx.IsNaval and ctx.IsNaval[defID] and w > COMBAT_ROLE_WEIGHT.NavalEscort and L.OnlyTargets(defID, "air") then
+			w = COMBAT_ROLE_WEIGHT.NavalEscort
+		end
 		return w
+	end
+
+	-- Does every weapon of this def fire only at `category` (lowercase)?
+	local onlyCache = {}
+	function L.OnlyTargets(defID, category)
+		local key = defID .. category
+		local v = onlyCache[key]
+		if v ~= nil then return v end
+		v = false
+		local weapons = UnitDefs[defID] and UnitDefs[defID].weapons
+		if weapons and #weapons > 0 then
+			v = true
+			for i = 1, #weapons do
+				local ot = weapons[i].onlyTargets
+				if not (ot and ot[category] and next(ot, next(ot)) == nil) then v = false; break end
+			end
+		end
+		onlyCache[key] = v
+		return v
 	end
 
 	-- ============================================================
@@ -688,6 +712,7 @@ return function(ctx, cfg)
 		CAL_MIN     = 0.25,    -- below this share reachable, the check is assumed wrong
 		slope  = {},           -- [cell] = steepest slope in the cell (survey)
 		height = {},           -- [cell] = lowest ground height in the cell (survey)
+		top    = {},           -- [cell] = highest ground height in the cell (survey; for ships, see SEA)
 		rowsDone = 0,          -- survey progress
 		ready  = false,
 		labels = {},           -- [moverKey] = { [cell] = region number, 0 = impassable }
@@ -733,7 +758,7 @@ return function(ctx, cfg)
 			local base = gz * RNX
 			for gx = 0, RNX - 1 do
 				-- the engine's slope figures are on a 16-elmo grid: read each one in the cell
-				local smax, hmin = 0, math.huge
+				local smax, hmin, hmax = 0, math.huge, -math.huge
 				for oz = 8, cell - 1, 16 do
 					for ox = 8, cell - 1, 16 do
 						local x, z = gx * cell + ox, gz * cell + oz
@@ -742,10 +767,12 @@ return function(ctx, cfg)
 						if s > smax then smax = s end
 						local h = Spring.GetGroundHeight(x, z)
 						if h < hmin then hmin = h end
+						if h > hmax then hmax = h end
 					end
 				end
 				slope[base + gx]  = smax
 				height[base + gx] = hmin
+				REACH.top[base + gx] = hmax
 			end
 		end
 		REACH.rowsDone = z1 + 1
@@ -935,6 +962,131 @@ return function(ctx, cfg)
 		local def = armyDef[teamID]
 		if not def then return true end
 		return L.Reachable(teamID, def, x, z, tol or REACH.TOL_ATTACK)
+	end
+
+	-- ============================================================
+	-- SEA
+	-- Where ships can go. The same survey as above, read the other way: a
+	-- cell is open water when its HIGHEST ground is at least SEA.DEPTH under
+	-- the surface, and open-water cells that touch form one body of water.
+	-- SEA.DEPTH is the deepest any ship or submarine of the game needs (and
+	-- more than the Sea Factory needs), so every ship can use every cell of
+	-- a body; a shallow lagoon only the small boats could enter does not
+	-- count. Used by the navy behavior (b_navy.lua) to decide whether a team
+	-- has a sea worth a fleet, where its Sea Factory goes and what its ships
+	-- can get at. All of it answers nil until the survey is finished.
+	-- ============================================================
+	local SEA = {
+		DEPTH  = 45,
+		labels = nil,    -- [cell] = body number, 0 = not open water
+		size   = {},     -- [body] = cells in it
+	}
+	L.SEA = SEA
+
+	local function SeaLabels()
+		if SEA.labels then return SEA.labels end
+		if not REACH.ENABLED or not REACH.ready then return nil end
+		local labels, top = {}, REACH.top
+		local limit = -SEA.DEPTH
+		local total = RNX * RNZ
+		for c = 0, total - 1 do
+			labels[c] = ((top[c] or 0) <= limit) and -1 or 0
+		end
+		local stack, body = {}, 0
+		for start = 0, total - 1 do
+			if labels[start] == -1 then
+				body = body + 1
+				labels[start] = body
+				local n, count = 1, 0
+				stack[1] = start
+				while n > 0 do
+					local c = stack[n]; n = n - 1
+					count = count + 1
+					local gx = c % RNX
+					if gx > 0 and labels[c - 1] == -1 then labels[c - 1] = body; n = n + 1; stack[n] = c - 1 end
+					if gx < RNX - 1 and labels[c + 1] == -1 then labels[c + 1] = body; n = n + 1; stack[n] = c + 1 end
+					if c >= RNX and labels[c - RNX] == -1 then labels[c - RNX] = body; n = n + 1; stack[n] = c - RNX end
+					if c < total - RNX and labels[c + RNX] == -1 then labels[c + RNX] = body; n = n + 1; stack[n] = c + RNX end
+				end
+				SEA.size[body] = count
+			end
+		end
+		SEA.labels = labels
+		return labels
+	end
+
+	-- Is the water survey done?
+	function L.SeaReady() return SeaLabels() ~= nil end
+
+	-- The body of water at (x, z): its number, or nil for land, shallows and
+	-- off the map.
+	function L.SeaAt(x, z)
+		local labels = SeaLabels()
+		if not labels or x < 0 or z < 0 or x >= mapsizeX or z >= mapsizeZ then return nil end
+		local lab = labels[math.floor(z / REACH.CELL) * RNX + math.floor(x / REACH.CELL)]
+		return (lab and lab ~= 0) and lab or nil
+	end
+
+	-- Area of a body of water, in square elmos.
+	function L.SeaArea(body)
+		return (SEA.size[body] or 0) * REACH.CELL * REACH.CELL
+	end
+
+	-- The nearest open water to (x, z) within `reach`: body, distance, and
+	-- the centre of that cell. `want` (optional) restricts it to one body;
+	-- `minArea` (optional) passes over bodies smaller than that.
+	function L.SeaNear(x, z, reach, want, minArea)
+		local labels = SeaLabels()
+		if not labels then return nil end
+		local cell = REACH.CELL
+		local minCells = minArea and (minArea / (cell * cell)) or 0
+		local gx0 = math.max(0, math.min(RNX - 1, math.floor(x / cell)))
+		local gz0 = math.max(0, math.min(RNZ - 1, math.floor(z / cell)))
+		local function Ok(lab)
+			return lab and lab ~= 0 and (not want or lab == want) and (SEA.size[lab] or 0) >= minCells
+		end
+		if Ok(labels[gz0 * RNX + gx0]) then
+			return labels[gz0 * RNX + gx0], 0, (gx0 + 0.5) * cell, (gz0 + 0.5) * cell
+		end
+		local rings = math.ceil(reach / cell)
+		local best, bestD, bestX, bestZ
+		for r = 1, rings do
+			-- a ring's nearest cell is r cells away: once something nearer than that is in hand, stop
+			if best and bestD <= r * cell then break end
+			for gz = gz0 - r, gz0 + r do
+				if gz >= 0 and gz < RNZ then
+					local edge = (gz == gz0 - r or gz == gz0 + r)
+					local step = edge and 1 or (2 * r)
+					for gx = gx0 - r, gx0 + r, step do
+						if gx >= 0 and gx < RNX and Ok(labels[gz * RNX + gx]) then
+							local dx, dz = (gx - gx0) * cell, (gz - gz0) * cell
+							local d = math.sqrt(dx * dx + dz * dz)
+							if d <= reach and (not best or d < bestD) then
+								best, bestD, bestX, bestZ = labels[gz * RNX + gx], d, (gx + 0.5) * cell, (gz + 0.5) * cell
+							end
+						end
+					end
+				end
+			end
+		end
+		return best, bestD, bestX, bestZ
+	end
+
+	-- A cheap version of SeaNear for many questions at once: is water of
+	-- `body` within about `reach` of (x, z)? Looks at the spot and at eight
+	-- directions every `step` elmos. Returns distance, x, z of the first
+	-- water found (nearest ring first), or nil.
+	local SEA_DIRS = { { 1, 0 }, { 0.7071, 0.7071 }, { 0, 1 }, { -0.7071, 0.7071 }, { -1, 0 }, { -0.7071, -0.7071 }, { 0, -1 }, { 0.7071, -0.7071 } }
+	function L.SeaProbe(x, z, reach, body, step)
+		if L.SeaAt(x, z) == body then return 0, x, z end
+		step = step or 150
+		for r = step, reach, step do
+			for i = 1, 8 do
+				local px, pz = x + SEA_DIRS[i][1] * r, z + SEA_DIRS[i][2] * r
+				if L.SeaAt(px, pz) == body then return r, px, pz end
+			end
+		end
+		return nil
 	end
 
 

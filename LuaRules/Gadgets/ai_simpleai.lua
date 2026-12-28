@@ -4,6 +4,9 @@
 --     b_adaptive.lua), NeverStall resource floor internalized (replaces
 --     the old lump-injection cheat), behavior hooks for kills/losses and
 --     finished units.
+-- v7: Navy (b_navy.lua): ships and submarines are their own class
+--     (ctx.IsNaval), with a Sea Factory, a fleet and targets of their own
+--     where the map has a sea worth one.
 -- v5: Storage growth (b_construction raises storage toward 100k over the
 --     game) plus the "signal pool": every stock/storage ratio the AI reads
 --     (overflow test, construction thresholds) is now measured against
@@ -54,6 +57,9 @@ local COMBAT_ROLE_WEIGHT = {
 	-- Detected from the weapon customparams heatweapon / disruptionweapon.
 	HeatOnly    = 0.40,
 	DisruptOnly = 0.25,
+
+	-- Ceiling for a ship whose weapons fire only at aircraft (anti-air escorts).
+	NavalEscort = 0.15,
 }
 
 -- Weak-point attack targeting
@@ -189,6 +195,7 @@ local ctx = {
 	-- ---- unit classification (defID-keyed, immutable after load) ----
 	IsCommander = {}, IsFactory = {}, IsConstructor = {}, IsExtractor = {},
 	IsCombat    = {}, IsConverter = {}, IsTurret = {}, IsAir = {},
+	IsNaval     = {},   -- [defID] = true: an armed ship or submarine (also in IsCombat); the navy behavior's units
 	IsAATurret  = {},   -- [defID] = true: turret with a dedicated AA weapon (onlyTargetCategory "AIR")
 	ShieldMax   = {},   -- [defID] = shield capacity (Loz personal shields)
 	BoostCost   = {},   -- [defID] = Build Boost RP cost (factories only)
@@ -416,6 +423,17 @@ local IsCombat      = ctx.IsCombat
 local IsConverter   = ctx.IsConverter
 local IsTurret      = ctx.IsTurret
 local IsAir         = ctx.IsAir   -- canFly units get independent orders, not squad staging
+local IsNaval       = ctx.IsNaval -- ships and submarines: the navy behavior's fleet, not the ground squads
+
+-- An armed ship or submarine. These carry customParams.ai_ignore, which keeps
+-- naval units out of Survival's land waves and keeps this AI off the naval
+-- things it does not use (construction ships, drones, torpedo bombers,
+-- floating defenses). The warships it does use: the navy behavior, b_navy.lua.
+local function IsWarship(unitDef)
+	local md = unitDef.moveDef
+	return (md and md.smClass == 3 and unitDef.canMove and not unitDef.canFly
+			and not unitDef.isBuilder and #(unitDef.weapons or {}) > 0) and true or false
+end
 local IsAATurret    = ctx.IsAATurret
 
 -- A weapon defined with onlyTargetCategory = "AIR" appears in the Lua
@@ -445,7 +463,7 @@ local SimpleUndefinedUnitDefs = ctx.undefinedDefs
 for unitDefID, unitDef in pairs(UnitDefs) do
 	local cp = unitDef.customParams or {}
 
-	if cp.ai_ignore then
+	if cp.ai_ignore and not IsWarship(unitDef) then
 		-- a unit the AI does not know how to use (construction ship, ...):
 		-- it is in no list, so it is never trained, counted or ordered
 
@@ -485,6 +503,8 @@ for unitDefID, unitDef in pairs(UnitDefs) do
 		SimpleUndefinedUnitDefs[#SimpleUndefinedUnitDefs + 1] = unitDefID
 		if unitDef.canFly then
 			IsAir[unitDefID] = true
+		elseif IsWarship(unitDef) then
+			IsNaval[unitDefID] = true
 		end
 	end
 end
@@ -559,6 +579,7 @@ local BEHAVIOR_FILES = {
 	"luarules/configs/simpleai/behaviors/b_throttle.lua",      -- order 32; pauses/cancels factory work while stalling
 	"luarules/configs/simpleai/behaviors/b_morph.lua",         -- order 33; commander tech morphs and extractor upgrades
 	"luarules/configs/simpleai/behaviors/b_upgrades.lua",      -- order 35
+	"luarules/configs/simpleai/behaviors/b_navy.lua",          -- order 45; ships and submarines (claims them before b_combat), registers services.Navy
 	"luarules/configs/simpleai/behaviors/b_combat.lua",        -- order 50
 	"luarules/configs/simpleai/behaviors/b_surrender.lua",     -- order 90; gg and self-destruct when the game is obviously lost
 }
@@ -632,7 +653,7 @@ local function PopulateBuildLists(teamID, faction)
 
 		-- Faction filter
 		local fn = cp.factionname
-		if cp.ai_ignore then
+		if cp.ai_ignore and not IsWarship(unitDef) then
 			-- not for the AI (see the def loop above)
 		elseif fn == FACTION_FED and faction ~= "fed" then
 			-- skip Federation units for Loz teams
