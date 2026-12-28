@@ -58,7 +58,7 @@ return {
 		{ id = "minimapclickmove", name = "Minimap click moves the view", type = "bool", widget = "Minimap Click Move", requires = "Minimap Click Move",
 		  desc = "With nothing selected, a left click on the minimap centres the view there. Hold and drag to keep moving." },
 		{ id = "tooltips", name = "Tooltips", type = "bool", widget = "Bastion Tooltip Panel", requires = "Bastion Tooltip Panel" },
-		{ id = "resourceprompts", name = "Resource warnings", type = "bool", config = "evo_resourceprompts",
+		{ id = "resourceprompts", name = "Resource warnings", type = "bool", config = "evo_resourceprompts", default = 1,
 		  desc = "Chat messages and audio cues when metal or energy needs attention." },
 		{ id = "pausescreen", name = "Pause overlay", type = "bool", widget = "Bastion Pause Screen", requires = "Bastion Pause Screen" },
 		{ id = "ranktracks", name = "Rank-ups", type = "bool", widget = "Bastion Ranks", requires = "Bastion Ranks",

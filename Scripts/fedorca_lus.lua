@@ -6,13 +6,19 @@
 -- If there is one it switches to a ship's movement class, which brings it to the surface, opens
 -- the two hatches and only then lets the weapon fire. When nothing has been in range for
 -- DIVE_AFTER seconds it closes up and switches back to its submarine class.
+--
+-- The engine puts the unit at its new depth in one step, a frame or two after the class changes.
+-- So that the boat is seen to rise and sink, the model is moved the other way by the same
+-- distance on that frame and then slid back over RISE_TIME (and slid down before the class
+-- changes, to dive). The collision box is moved with the model, so that the boat is hit where it
+-- is seen.
 --------------------------------------------------------------------------------
 
 common = include("headers/common_includes_lus.lua")
 
 local SURFACE_CLASS = "sub7up"   -- movement class names, lowercase
 local DIVE_CLASS    = "sub7"
-local RISE_TIME     = 1500      -- ms to come up before the hatches open
+local RISE_TIME     = 4         -- seconds to come up, and to go down
 local DIVE_AFTER    = 5         -- seconds without a target before it dives
 local HATCH_ANGLE   = math.rad(100)
 local HATCH_SPEED   = math.rad(120)
@@ -22,6 +28,7 @@ local flares = { piece("flare1_1", "flare1_2", "flare1_3", "flare1_4") }
 local nextFlare = 1
 
 local surfaced, ready = false, false
+local sunk = 0                  -- how far the surface class lifted the unit
 local range = WeaponDefs[UnitDefs[unitDefID].weapons[1].weaponDef].range
 local myAllyTeam = Spring.GetUnitAllyTeam(unitID)
 
@@ -58,10 +65,44 @@ local function TargetInRange()
 	return false
 end
 
+-- The collision box as the unit definition has it; HullAt moves it up or down with the model.
+local vol = { Spring.GetUnitCollisionVolumeData(unitID) }
+
+local function HullAt(offset)
+	Move(base, y_axis, offset)
+	Spring.SetUnitCollisionVolumeData(unitID, vol[1], vol[2], vol[3], vol[4], vol[5] + offset, vol[6], vol[7], vol[8], vol[9])
+end
+
+-- Slides the model and its collision box from one height to another over RISE_TIME.
+local function SlideHull(from, to)
+	local frames = math.max(1, math.floor(RISE_TIME * 30))
+	for i = 1, frames do
+		HullAt(from + (to - from) * i / frames)
+		Sleep(1)
+	end
+end
+
+-- Changes the movement class and returns on the frame the engine has moved the unit to its new
+-- depth, with how far up it went.
+local function SwitchClass(class)
+	local _, from = Spring.GetUnitPosition(unitID)
+	Spring.MoveCtrl.SetMoveDef(unitID, class)
+	for _ = 1, 10 do
+		Sleep(1)
+		local _, y = Spring.GetUnitPosition(unitID)
+		if math.abs(y - from) > 0.5 then return y - from end
+	end
+	return 0
+end
+
 local function Surface()
 	surfaced = true
-	Spring.MoveCtrl.SetMoveDef(unitID, SURFACE_CLASS)
-	Sleep(RISE_TIME)
+	sunk = math.max(0, SwitchClass(SURFACE_CLASS))
+	if sunk > 0 then
+		HullAt(-sunk)
+		Sleep(1)
+		SlideHull(-sunk, 0)
+	end
 	Turn(hatch1, z_axis, -HATCH_ANGLE, HATCH_SPEED)
 	Turn(hatch2, z_axis, HATCH_ANGLE, HATCH_SPEED)
 	WaitForTurn(hatch1, z_axis)
@@ -73,7 +114,11 @@ local function Dive()
 	Turn(hatch1, z_axis, 0, HATCH_SPEED)
 	Turn(hatch2, z_axis, 0, HATCH_SPEED)
 	WaitForTurn(hatch1, z_axis)
-	Spring.MoveCtrl.SetMoveDef(unitID, DIVE_CLASS)
+	if sunk > 0 then
+		SlideHull(0, -sunk)
+	end
+	SwitchClass(DIVE_CLASS)
+	HullAt(0)
 	surfaced = false
 end
 

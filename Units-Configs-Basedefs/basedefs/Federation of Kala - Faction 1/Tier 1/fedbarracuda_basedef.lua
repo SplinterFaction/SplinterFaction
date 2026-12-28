@@ -14,6 +14,10 @@ unitDef = {
 	canAttack             = true,
 	canGuard              = true,
 	canMove               = true,
+	-- a box around the hull alone (not the sail): the default sphere reached above the water
+	collisionVolumeOffsets = [[0 -1.8 -0.3]],
+	collisionVolumeScales  = [[18 7 47]],
+	collisionVolumeType    = "box",
 	canPatrol             = true,
 	canstop               = "1",
 	category              = "SUBMARINE",

@@ -467,6 +467,13 @@ local function updateNotifications(dt)
 	end
 end
 
+-- Warpath has no supply: its gadget sets this rules param when the mode is on
+local function warpathMode()
+	if Spring.GetGameRulesParam("warpath_active") == 1 then return true end
+	local mo = Spring.GetModOptions and Spring.GetModOptions() or {}
+	return mo.warpath == "1" or mo.warpath == 1 or mo.warpath == true
+end
+
 local function purgeNotificationQueue()
 	-- FIX 2: Replaced the fragile 100-iteration loop with a simple table reset.
 	-- The old approach called table.remove() up to 100 times regardless of actual queue size.
@@ -498,8 +505,9 @@ function widget:GameFrame(frame)
 
 			local resourcePrompts = Spring.GetConfigInt("evo_resourceprompts", 1)
 			if resourcePrompts == 1 then
-				-- If supply used is 85% or more, warn
-				if su >= sm * 0.85 then
+				-- If supply used is 85% or more, warn. Not in Warpath: there is no supply
+				-- there (the mode holds both values at 0, which would always warn).
+				if not warpathMode() and sm > 0 and su >= sm * 0.85 then
 					WG.AddNotification("supplyWarning")
 				end
 

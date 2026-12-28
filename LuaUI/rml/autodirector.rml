@@ -23,6 +23,11 @@
 			overflow: hidden;
 			pointer-events: auto;
 		}
+		/* an id outranks the theme's .hidden class, so say it again: without
+		   this the strip's own display keeps it on screen for a player */
+		#autocam.hidden {
+			display: none;
+		}
 		#autocam-label {
 			flex: 1;
 			white-space: nowrap;
