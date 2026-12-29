@@ -39,15 +39,11 @@ function script.AimFromWeapon(WeaponID)
 end
 
 function script.QueryWeapon(WeaponID)
-    if WeaponID == 1 then
-        return laserfirepoint1
-    end
+    return laserfirepoint1   -- both launchers (air, ground) fire from here
 end
 
 function script.FireWeapon(WeaponID)
-    if WeaponID == 1 then
-        EmitSfx (laserfirepoint1, 1024)
-    end
+    EmitSfx (laserfirepoint1, 1024)
 end
 
 function script.AimWeapon(WeaponID, heading, pitch)
@@ -58,6 +54,9 @@ function script.AimWeapon(WeaponID, heading, pitch)
     WaitForTurn(turretball1, y_axis)
 
 
+    if WeaponID == 2 then
+        return true   -- the ground launcher: guided missiles, nothing to turn
+    end
     if WeaponID == 1 then
         Signal(SIG_AIM)
         SetSignalMask(SIG_AIM)

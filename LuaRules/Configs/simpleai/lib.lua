@@ -130,6 +130,8 @@ return function(ctx, cfg)
 	L.NonDirectClass = NonDirectClass
 
 	function L.CombatRoleWeight(defID)
+		-- torpedo bombers: never part of the ordinary mix (see L.SeaStrikeWeight)
+		if ctx.IsTorpBomber and ctx.IsTorpBomber[defID] then return 0 end
 		local ud  = UnitDefs[defID]
 		local cat = ud and ud.customParams and ud.customParams.buildmenucategory
 		local w   = COMBAT_ROLE_WEIGHT[cat] or COMBAT_ROLE_WEIGHT.default
@@ -145,6 +147,26 @@ return function(ctx, cfg)
 			w = COMBAT_ROLE_WEIGHT.NavalEscort
 		end
 		return w
+	end
+
+	-- A bomber: an aircraft the game calls one (unitrole "Assault Bomber",
+	-- "Strategic Bomber", "Heavy Bomber"; not the torpedo bombers).
+	local bomberDef = {}
+	for defID, ud in pairs(UnitDefs) do
+		local role = ud.customParams and ud.customParams.unitrole
+		if ud.canFly and role and role:find("Bomber", 1, true) and role ~= "Torpedo Bomber" then bomberDef[defID] = true end
+	end
+	function L.IsBomber(defID) return bomberDef[defID] == true end
+
+	-- What an Air Plant trains against an enemy navy when the team has lost
+	-- its sea (b_navy): torpedo bombers and bombers, the big bombers rarely
+	-- (a team in that position seldom has the metal for one).
+	function L.SeaStrikeWeight(defID)
+		if ctx.IsTorpBomber and ctx.IsTorpBomber[defID] then return 1.5 end
+		if bomberDef[defID] then
+			return ((UnitDefs[defID].metalCost or 0) > 5000) and 0.05 or 1.0
+		end
+		return 0
 	end
 
 	-- Does every weapon of this def fire only at `category` (lowercase)?

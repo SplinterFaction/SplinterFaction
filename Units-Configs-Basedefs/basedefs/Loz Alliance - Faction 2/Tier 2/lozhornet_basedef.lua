@@ -14,7 +14,7 @@ unitDef                    = {
 -- Fix Spring's Awful Defaults for Planes
 -- Flight Characteristics Settings
 
-	maxVelocity        = 9,
+	maxVelocity        = 11.5,   -- as fast as the interceptors (11.25)
 	acceleration        = 0.45,   -- was 0.4
 	maxAcc              = 1.35,   -- was 1.0  (biggest “snappy” lever)
 
@@ -59,7 +59,7 @@ unitDef                    = {
 	idleAutoHeal                 = .5,
 	idleTime                     = 2200,
 	canLoopbackAttack            = true,
-	maxDamage                    = 670,
+	maxDamage                    = 2800,
 	maxSlope                     = 90,
 	maxWaterDepth                = 0,
 	metalStorage                 = 0,
@@ -69,7 +69,7 @@ unitDef                    = {
 	repairable		             = false,
 	selfDestructAs               = "smallExplosionGenericRed",
 	side                         = "CORE",
-	sightDistance                = 720,
+	sightDistance                = 900,
 	smoothAnim                   = true,
 	stealth                      = false,
 	transportbyenemy             = false;
@@ -132,7 +132,7 @@ unitDef                    = {
 
 
 	customParams                 = {
-		unitguide = [[The Hornet is the Loz Alliance's Tier 2 strike fighter, carrying both dedicated air-to-air missiles and a burst air-to-ground missile rack. Its air-to-air missile handles interceptor duties with reliable tracking, while the ground attack rack delivers three-missile bursts against surface targets. The combination makes it genuinely flexible — it can clear airspace and then immediately turn its attention to the ground without switching modes.]],
+		unitguide = [[The Hornet is the Loz Alliance's heavy strike fighter, holding the air and striking the ground at the same time. It is as fast as an interceptor and far tougher. On each pass it fires a salvo of heavy air-to-air missiles whose small blasts punish clumped aircraft, and a rack of guided ground missiles. Send it ahead of bombers to break the enemy's interceptor screen and hit what is underneath.]],
 		unittype				 = "air",
 		unitrole				 = "Strike Fighter",
 		buildmenucategory        = "Skirmish",
@@ -151,67 +151,24 @@ unitDef                    = {
 
 weaponDefs                 = {
 	air2airmissile               = {
+		areaOfEffect             = 120,
 		avoidFriendly            = false,
 		avoidFeature             = false,
 		collideFriendly          = false,
 		collideFeature           = false,
+		burst                    = 3,   -- one salvo on each pass
+		burstrate                = 0.1,
 		canAttackGround 		 = false,
-		cegTag                   = "gunshiptrail-optimized",
-		explosionGenerator       = "custom:genericshellexplosion-medium-orange",
+		edgeEffectiveness        = 0.5,
 		energypershot            = 0,
 		fireStarter              = 70,
 		impulseFactor            = 0,
 		interceptedByShieldType  = 4,
-		model                    = "neutralmissilex1.s3o",
 		name                     = "Rockets",
-		range                    = 720,
-		reloadtime               = 0.4,
+		range                    = 900,
+		reloadtime               = 1.8,
 		weaponType		         = "MissileLauncher",
 		smokeTrail               = false,
-		soundStart               = "scifi_sniper_rifle_A_single_08",
-		soundHit                 = "explode5",
-		tolerance                = 8000,
-		turnrate                 = 30000,
-		turret                   = true,
-		tracks                   = true,
-		startVelocity            = 250,
-		weaponAcceleration       = 400,
-		flightTime               = 2.5,
-		weaponVelocity           = 3000,
-		sprayangle               = 20000,
-		customparams             = {
-			weaponguide = [[A fast-tracking air-to-air missile with high maneuverability and solid damage per hit. Reliable against most aircraft that attempt to engage the Hornet or escape from it.]],
-			expl_light_color	= red, -- As a string, RGB
-			expl_light_radius	= mediumExplosion, -- In Elmos
-			expl_light_life		= mediumExplosionTTL, -- In frames I.E. 30 frames = 1 second
-			expl_light_opacity  = 0.25, -- Use this sparingly
-		},
-		damage                   = {
-			default              = 66,
-		},
-	},
-
-	air2groundmissile               = {
-		avoidFriendly            = false,
-		avoidFeature             = false,
-		collideFriendly          = false,
-		collideFeature           = false,
-		cegTag                   = "emissiletanktrail-optimized",
-		burst                    = 3,
-		burstrate                = 0.2,
-		explosionGenerator       = "custom:genericshellexplosion-medium-red",
-		energypershot            = 0,
-		fireStarter              = 70,
-		impulseFactor            = 0,
-		interceptedByShieldType  = 4,
-		model                    = "neutralmissilex1.s3o",
-		name                     = "Rockets",
-		range                    = 720,
-		reloadtime               = 3,
-		weaponType		         = "MissileLauncher",
-		smokeTrail               = false,
-		soundStart               = "scifi_sniper_rifle_A_single_08",
-		soundHit                 = "explode5",
 		tolerance                = 8000,
 		turnrate                 = 30000,
 		turret                   = true,
@@ -222,14 +179,52 @@ weaponDefs                 = {
 		weaponVelocity           = 3000,
 		sprayangle               = 20000,
 		customparams             = {
-			weaponguide = [[A burst-fire air-to-ground missile that launches three rockets per reload cycle, each tracking independently. The combined payload of a full burst is substantial enough to threaten most ground units.]],
 			expl_light_color	= red, -- As a string, RGB
 			expl_light_radius	= mediumExplosion, -- In Elmos
 			expl_light_life		= mediumExplosionTTL, -- In frames I.E. 30 frames = 1 second
 			expl_light_opacity  = 0.25, -- Use this sparingly
+			weaponguide = [[A salvo of fast-tracking air-to-air missiles, fired together on each pass. Each one bursts with a small blast, so aircraft flying close together are all hurt.]],
 		},
 		damage                   = {
-			default              = 135,
+			default              = 150,
+		},
+	},
+	air2groundmissile               = {
+		areaOfEffect             = 40,
+		avoidFriendly            = false,
+		avoidFeature             = false,
+		collideFriendly          = false,
+		collideFeature           = false,
+		burst                    = 6,   -- one salvo on each pass
+		burstrate                = 0.15,
+		edgeEffectiveness        = 0.5,
+		energypershot            = 0,
+		fireStarter              = 70,
+		impulseFactor            = 0,
+		interceptedByShieldType  = 4,
+		name                     = "Rockets",
+		range                    = 900,
+		reloadtime               = 5,
+		weaponType		         = "MissileLauncher",
+		smokeTrail               = false,
+		tolerance                = 8000,
+		turnrate                 = 30000,
+		turret                   = true,
+		tracks                   = true,
+		startVelocity            = 400,
+		weaponAcceleration       = 400,
+		flightTime               = 2.5,
+		weaponVelocity           = 3000,
+		sprayangle               = 20000,
+		customparams             = {
+			expl_light_color	= red, -- As a string, RGB
+			expl_light_radius	= mediumExplosion, -- In Elmos
+			expl_light_life		= mediumExplosionTTL, -- In frames I.E. 30 frames = 1 second
+			expl_light_opacity  = 0.25, -- Use this sparingly
+			weaponguide = [[A salvo of guided air-to-ground missiles, fired together on each pass.]],
+		},
+		damage                   = {
+			default              = 250,
 		},
 	},
 }

@@ -14,7 +14,7 @@ unitDef                    = {
 -- Fix Spring's Awful Defaults for Planes
 -- Flight Characteristics Settings
 
-	maxVelocity        = 9,
+	maxVelocity        = 11.5,   -- as fast as the interceptors (11.25)
 	acceleration        = 0.45,   -- was 0.4
 	maxAcc              = 1.35,   -- was 1.0  (biggest “snappy” lever)
 
@@ -59,7 +59,7 @@ unitDef                    = {
 	idleAutoHeal                 = .5,
 	idleTime                     = 2200,
 	canLoopbackAttack            = true,
-	maxDamage                    = 670,
+	maxDamage                    = 2800,
 	maxSlope                     = 90,
 	maxWaterDepth                = 0,
 	metalStorage                 = 0,
@@ -69,7 +69,7 @@ unitDef                    = {
 	repairable		             = false,
 	selfDestructAs               = "smallExplosionGenericRed",
 	side                         = "CORE",
-	sightDistance                = 720,
+	sightDistance                = 900,
 	smoothAnim                   = true,
 	stealth                      = false,
 	transportbyenemy             = false;
@@ -100,9 +100,15 @@ unitDef                    = {
 
 	weapons                      = {
 		[1]                      = {
-			def                  = "missile",
-			badTargetCategory    = "GROUND BUILDING",
-			onlyTargetCategory	 = "AIR GROUND BUILDING SHIP",
+			def                  = "air2airmissile",
+			onlyTargetCategory	 = "AIR",
+			mainDir = "0 0 1",
+			maxAngleDif = 200,
+		},
+		[2]                      = {
+			def                  = "air2groundmissile",
+			badTargetCategory     = "BUILDING",
+			onlyTargetCategory    = "GROUND BUILDING SHIP",
 			mainDir = "0 0 1",
 			maxAngleDif = 200,
 		},
@@ -138,30 +144,30 @@ unitDef                    = {
 		trail_width              = "7",  -- optional
 		normaltex                = "unittextures/fedhawk_normal.dds", 
 		factionname	             = "Federation of Kala",
-		unitguide = [[The Hawk is a versatile strike fighter armed with fast-tracking guided missiles capable of engaging both air and ground targets without switching modes. Its flexibility makes it useful in a wide range of situations, though it excels at neither role the way a dedicated interceptor or bomber would. Best deployed as a general-purpose fast response unit — redirect it wherever the enemy is least prepared to deal with it.]],
+		unitguide = [[The Hawk is a heavy strike fighter that holds the air and strikes the ground at the same time. It is as fast as an interceptor and far tougher. On each pass it fires a salvo of air-to-air missiles whose small blasts punish clumped aircraft, and a salvo of guided ground missiles. Send it ahead of bombers to break the enemy's interceptor screen and hit what is underneath.]],
 	},
 }
 
 weaponDefs                 = {
-	missile           = {
+	air2airmissile               = {
+		areaOfEffect             = 120,
 		avoidFriendly            = false,
 		avoidFeature             = false,
 		collideFriendly          = false,
 		collideFeature           = false,
-		cegTag                   = "ehbotrocko-optimized",
-		explosionGenerator       = "custom:genericshellexplosion-medium-purple",
+		burst                    = 3,   -- one salvo on each pass
+		burstrate                = 0.08,
+		canAttackGround 		 = false,
+		edgeEffectiveness        = 0.5,
 		energypershot            = 0,
 		fireStarter              = 70,
 		impulseFactor            = 0,
 		interceptedByShieldType  = 4,
-		model                    = "neutralmissilex1.s3o",
 		name                     = "Rockets",
-		range                    = 720,
-		reloadtime               = 0.2,
+		range                    = 900,
+		reloadtime               = 1.8,
 		weaponType		         = "MissileLauncher",
 		smokeTrail               = false,
-		soundStart               = "scifi_sniper_rifle_A_single_08",
-		soundHit                 = "explode5",
 		tolerance                = 8000,
 		turnrate                 = 30000,
 		turret                   = true,
@@ -176,10 +182,48 @@ weaponDefs                 = {
 			expl_light_radius	= mediumExplosion, -- In Elmos
 			expl_light_life		= mediumExplosionTTL, -- In frames I.E. 30 frames = 1 second
 			expl_light_opacity  = 0.25, -- Use this sparingly
-			weaponguide = [[A guided missile capable of engaging both air and ground targets with reliable tracking and high maneuverability. Its flexibility makes it a consistent threat regardless of what it is pointed at.]],
+			weaponguide = [[A salvo of fast-tracking air-to-air missiles, fired together on each pass. Each one bursts with a small blast, so aircraft flying close together are all hurt.]],
 		},
 		damage                   = {
-			default              = 33,
+			default              = 140,
+		},
+	},
+	air2groundmissile               = {
+		areaOfEffect             = 40,
+		avoidFriendly            = false,
+		avoidFeature             = false,
+		collideFriendly          = false,
+		collideFeature           = false,
+		burst                    = 6,   -- one salvo on each pass
+		burstrate                = 0.08,
+		edgeEffectiveness        = 0.5,
+		energypershot            = 0,
+		fireStarter              = 70,
+		impulseFactor            = 0,
+		interceptedByShieldType  = 4,
+		name                     = "Rockets",
+		range                    = 900,
+		reloadtime               = 5,
+		weaponType		         = "MissileLauncher",
+		smokeTrail               = false,
+		tolerance                = 8000,
+		turnrate                 = 30000,
+		turret                   = true,
+		tracks                   = true,
+		startVelocity            = 400,
+		weaponAcceleration       = 400,
+		flightTime               = 2.5,
+		weaponVelocity           = 3000,
+		sprayangle               = 20000,
+		customparams             = {
+			expl_light_color	= purple, -- As a string, RGB
+			expl_light_radius	= mediumExplosion, -- In Elmos
+			expl_light_life		= mediumExplosionTTL, -- In frames I.E. 30 frames = 1 second
+			expl_light_opacity  = 0.25, -- Use this sparingly
+			weaponguide = [[A salvo of guided air-to-ground missiles, fired together on each pass.]],
+		},
+		damage                   = {
+			default              = 250,
 		},
 	},
 }

@@ -93,7 +93,7 @@ unitDef = {
 	},
 
 	customParams = {
-		ai_ignore            = 1, -- kept out of the skirmish AIs, Survival waves and the Warpath roster: it cannot hit anything on land
+		ai_ignore            = 1, -- kept out of Survival waves and the Warpath roster: it cannot hit anything on land. The skirmish AI trains it only against a navy that holds its sea (b_navy.lua)
 		attacksafetydistance = "300",
 		buildmenucategory    = "Support",
 		corpse               = "lozmantis_dead",

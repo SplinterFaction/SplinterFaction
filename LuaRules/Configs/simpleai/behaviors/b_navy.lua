@@ -32,9 +32,24 @@
 --           What ships a Sea Factory trains is decided where every factory's
 --           queue is (b_construction): the team's combat list, by weight.
 --
+--           REBUILD   A team that loses its last Sea Factory builds another
+--                     at once (construction rung 5n), outside the ordinary
+--                     limits on adding factories.
+--           SEA LOST  ...unless the enemy's navy holds the water: the team
+--                     has no Sea Factory and the enemy's ships on its sea are
+--                     worth NAV.LOST_NAVY or more (and NAV.LOST_RATIO x its
+--                     own). A yard laid down under their guns is thrown away,
+--                     so the team answers from the air instead: it gets an
+--                     Air Plant if it has none, its Air Plants train bombers
+--                     and torpedo bombers (lib.SeaStrikeWeight), and those
+--                     go for the enemy's ships. When the enemy's navy is
+--                     down to NAV.REGAIN of that, the sea is the team's to
+--                     take again and the Sea Factory is rebuilt.
+--                     Torpedo bombers are this behavior's units; bombers
+--                     stay b_combat's, which asks Navy.StrikeTarget.
+--
 --           Not done here: construction ships, floating defenses and
---           floating economy, torpedo bombers (all still customParams
---           ai_ignore for this AI).
+--           floating economy (all still customParams ai_ignore for this AI).
 --
 --  license: GNU GPL, v2 or later
 --
@@ -77,12 +92,19 @@ return function(ctx, lib, cfg, services)
 		RETARGET     = 300,      -- frames between looks for a better target while out
 		REINFORCE    = 0.6,      -- gathered ships join a fleet that still has this share of its value
 
+		LOST_NAVY    = 2500,     -- with no Sea Factory, an enemy navy worth this on the team's sea holds it...
+		LOST_RATIO   = 2.0,      -- ...if it is also worth this x the team's own ships
+		REGAIN       = 0.5,      -- the sea is the team's to take again when their navy is down to this share of that
+		AIR_HOLD     = 1800,     -- frames after ordering an Air Plant before another may be ordered (~1 min)
+		STRIKE_HOME  = 900,      -- torpedo bombers with nothing to sink wait this close to home
+
 		RETREAT_ENTER   = 0.50,  -- as b_combat: effective hp that sends a ship home
 		RETREAT_EXIT    = 0.75,
 		RETREAT_TIMEOUT = 750,
 	}
 
 	local IsNaval      = ctx.IsNaval
+	local IsTorpBomber = ctx.IsTorpBomber or {}
 	local IsCommander  = ctx.IsCommander
 	local ShieldMax    = ctx.ShieldMax
 	local Retreating   = ctx.retreat
@@ -91,6 +113,7 @@ return function(ctx, lib, cfg, services)
 	local seaFactoryDef = {}   -- [defID] = true
 	for defID, ud in pairs(UnitDefs) do
 		if cfg.SEA_FACTORY_NAMES[ud.name] then seaFactoryDef[defID] = true end
+		if cfg.AIR_FACTORY_NAMES[ud.name] then seaFactoryDef[defID] = false end   -- false: an Air Plant (counted for the air answer)
 	end
 
 	-- build facing -> the direction a factory's yard opens to
@@ -117,6 +140,11 @@ return function(ctx, lib, cfg, services)
 			waitSince = nil,   -- frame ships began waiting at the gathering point
 			defend   = nil,    -- an enemy ship near the port
 			gathered = {},     -- scratch: ready ships at the gathering point this tick
+			hadFac   = false,  -- has the team ever had a Sea Factory
+			lost     = false,  -- the enemy's navy holds the team's sea (see SEA LOST above)
+			shipValue = 0,     -- metal value of the team's own ships
+			airFacs  = 0,      -- Air Plants the team has (building ones included)
+			airOrderedAt = -1e9,
 		}
 	end
 
@@ -208,7 +236,8 @@ return function(ctx, lib, cfg, services)
 	-- FACTORY
 	--------------------------------------------------------------------------
 	local function WantedFactories(T, teamID)
-		if not T.sea or not T.wanted then return 0 end
+		if not T.sea or not T.wanted or T.lost then return 0 end
+		if T.hadFac and T.seaFacs == 0 then return 1 end   -- the one it lost
 		if (ctx.counters.landFactories[teamID] or 0) < NAV.LAND_FIRST then return 0 end
 		if (ctx.counters.factories[teamID] or 0) >= NAV.SECOND_AT
 				and (#T.targets >= NAV.SECOND_NEED or T.enemyNavy >= NAV.SECOND_NAVY) then
@@ -314,6 +343,49 @@ return function(ctx, lib, cfg, services)
 			Log(teamID, "factory ordered")
 		end
 	end
+	-- What the navy needs built ahead of ordinary factory expansion (rung 5n):
+	-- "sea" a Sea Factory to replace the last one lost, "air" an Air Plant
+	-- because the enemy's navy holds the water and the team has none.
+	function Navy.Need(teamID, now)
+		local T = team[teamID]
+		if not T or not T.sea or not T.wanted then return nil end
+		if T.lost then
+			if T.airFacs == 0 and now - T.airOrderedAt >= NAV.AIR_HOLD then return "air" end
+		elseif T.hadFac and T.seaFacs == 0 and now - T.orderedAt >= NAV.ORDER_HOLD then
+			return "sea"
+		end
+		return nil
+	end
+	function Navy.AirOrdered(teamID, now)
+		local T = team[teamID]
+		if T then
+			T.airOrderedAt = now
+			Log(teamID, "air plant ordered")
+		end
+	end
+	function Navy.SeaLost(teamID)
+		local T = team[teamID]
+		return (T and T.lost) and true or false
+	end
+	-- Where an aircraft at (x, z) should strike: the nearest enemy ship (for a
+	-- torpedo bomber, failing that, the nearest enemy building standing in the
+	-- water). Bombers are sent only while the sea is lost; torpedo bombers
+	-- have nothing else they can hit. Returns x, z or nil.
+	function Navy.StrikeTarget(teamID, x, z, torpedo)
+		local T = team[teamID]
+		if not T or not (torpedo or T.lost) then return nil end
+		local bx, bz, bd, wet
+		for i = 1, #T.targets do
+			local t = T.targets[i]
+			if (t.naval or (torpedo and t.d <= 0)) and Alive(t.uid) then
+				local tx, _, tz = Spring.GetUnitPosition(t.uid)
+				local d = (tx - x) ^ 2 + (tz - z) ^ 2
+				if not t.naval then d = d * 4 + 1e7 end
+				if not bd or d < bd then bx, bz, bd = tx, tz, d end
+			end
+		end
+		return bx, bz
+	end
 	services.Navy = Navy
 
 	--------------------------------------------------------------------------
@@ -326,7 +398,7 @@ return function(ctx, lib, cfg, services)
 	end
 
 	function B.unitFilter(unitDefID)
-		return IsNaval[unitDefID] == true
+		return IsNaval[unitDefID] == true or IsTorpBomber[unitDefID] == true
 	end
 
 	-- An order to go somewhere fighting, a little spread out, kept on the water.
@@ -359,11 +431,14 @@ return function(ctx, lib, cfg, services)
 		local seen = wave and {} or nil
 		local waveValue, waveCount, wx, wz = 0, 0, 0, 0
 		local ships, gathered, gatheredValue = 0, 0, 0
+		local shipValue, airFacs = 0, 0
 		local muster = T.muster
 		for k = 1, #units do
 			local uid = units[k]
 			local d   = Spring.GetUnitDefID(uid)
-			if d and seaFactoryDef[d] then
+			if d and seaFactoryDef[d] == false then
+				airFacs = airFacs + 1
+			elseif d and seaFactoryDef[d] then
 				facs = facs + 1
 				local x, _, z = Spring.GetUnitPosition(uid)
 				local p = facPos[facs]
@@ -373,6 +448,7 @@ return function(ctx, lib, cfg, services)
 			elseif d and IsNaval[d] then
 				ships = ships + 1
 				local value = UnitDefs[d].metalCost or 0
+				shipValue = shipValue + value
 				if wave and wave.members[uid] then
 					seen[uid] = true
 					local x, _, z = Spring.GetUnitPosition(uid)
@@ -390,7 +466,14 @@ return function(ctx, lib, cfg, services)
 		end
 		for i = facs + 1, #facPos do facPos[i] = nil end
 		for i = gathered + 1, #T.gathered do T.gathered[i] = nil end
-		T.seaFacs = facs
+		if facs > 0 then
+			T.hadFac = true
+		elseif T.seaFacs > 0 then
+			-- the last Sea Factory is gone: nothing holds its replacement back
+			T.orderedAt, T.site, T.siteRetry = -1e9, nil, 0
+			Log(teamID, "factory lost")
+		end
+		T.seaFacs, T.shipValue, T.airFacs = facs, shipValue, airFacs
 		if wave then
 			for uid in pairs(wave.members) do
 				if not seen[uid] then wave.members[uid] = nil end
@@ -401,6 +484,20 @@ return function(ctx, lib, cfg, services)
 		if T.sea == false and facs == 0 and ships == 0 then return end
 
 		if n - T.assessedAt >= NAV.ASSESS then Assess(T, teamID, tick) end
+
+		-- ---- does the enemy's navy hold the team's sea ----
+		if T.sea and T.wanted then
+			local bar = math.max(NAV.LOST_NAVY, shipValue * NAV.LOST_RATIO)
+			if T.lost then
+				if facs > 0 or T.enemyNavy < bar * NAV.REGAIN then
+					T.lost = false
+					Log(teamID, ("sea regained;enemynavy=%d;own=%d"):format(T.enemyNavy, shipValue))
+				end
+			elseif facs == 0 and T.enemyNavy >= bar then
+				T.lost = true
+				Log(teamID, ("sea lost;enemynavy=%d;own=%d;airplants=%d"):format(T.enemyNavy, shipValue, airFacs))
+			end
+		end
 
 		-- ---- where the fleet gathers: on the water in front of the Sea Factory ----
 		if firstFac ~= T.musterFac or (not T.muster and T.port) then
@@ -509,6 +606,20 @@ return function(ctx, lib, cfg, services)
 	function B.UnitTick(tick, unitID, unitDefID, hpRatio, ux, uy, uz, unitCmds)
 		local n = tick.frame
 		local T = team[tick.teamID]
+		-- a torpedo bomber: at the nearest enemy ship, or waiting near home
+		if IsTorpBomber[unitDefID] then
+			if unitCmds == 0 then
+				local sx, sz = Navy.StrikeTarget(tick.teamID, ux, uz, true)
+				local home = ctx.home[tick.teamID]
+				if sx then
+					Spring.GiveOrderToUnit(unitID, CMD.FIGHT, { sx + math.random(-80, 80), Spring.GetGroundHeight(sx, sz), sz + math.random(-80, 80) }, 0)
+				elseif home and (ux - home.x) ^ 2 + (uz - home.z) ^ 2 > NAV.STRIKE_HOME * NAV.STRIKE_HOME then
+					local hx, hz = home.x + math.random(-300, 300), home.z + math.random(-300, 300)
+					Spring.GiveOrderToUnit(unitID, CMD.MOVE, { hx, Spring.GetGroundHeight(hx, hz), hz }, 0)
+				end
+			end
+			return
+		end
 		local muster = T and T.muster
 		if not muster then return end
 		local K = tick.knobs

@@ -1098,12 +1098,15 @@ return function(ctx, lib, cfg, services)
 		local landFacCount  = SimpleLandFacCount[unitTeam] or 0
 		local landFactories = {}
 		local landAndAir    = {}
+		local airFactories  = {}
 		for _, id in ipairs(factories) do
 			local name = UnitDefs[id] and UnitDefs[id].name
 			if not SEA_FACTORY_NAMES[name] then
 				landAndAir[#landAndAir + 1] = id
 				if not AIR_FACTORY_NAMES[name] then
 					landFactories[#landFactories + 1] = id
+				else
+					airFactories[#airFactories + 1] = id
 				end
 			end
 		end
@@ -1123,6 +1126,26 @@ return function(ctx, lib, cfg, services)
 			local tally = STOR.trace[unitTeam]
 			if tally then tally["sea"] = (tally["sea"] or 0) + 1 end
 			return true
+		end
+
+		-- PRIORITY 5n: the navy's own factory needs, ahead of ordinary factory
+		-- expansion and not bound by its limits (this replaces something lost,
+		-- it does not add capacity). "sea": the team lost its last Sea Factory
+		-- and can have the water back, so it is rebuilt. "air": the enemy's
+		-- navy holds the water, so the team gets an Air Plant (if it has none)
+		-- to train bombers and torpedo bombers against it. True when ordered.
+		local function NavyRung()
+			local navy = STOR.services.Navy
+			local need = navy and navy.Need and navy.Need(unitTeam, nowFrame)
+			if need == "sea" then
+				return SeaFactory()
+			elseif need == "air" then
+				if TryBuild(airFactories, function(p) SimpleBuildOrder(unitID, p) end) then
+					navy.AirOrdered(unitTeam, nowFrame)
+					return true
+				end
+			end
+			return false
 		end
 
 		-- Dedicated AA subset of the buildable turret list. Small list,
@@ -1515,6 +1538,13 @@ return function(ctx, lib, cfg, services)
 					STOR.FWD.last[unitTeam] = nowFrame
 				end
 
+				-- PRIORITY 5n: NAVY — rebuild a lost Sea Factory, or an Air Plant
+				-- against a navy that holds the water (NavyRung above).
+			elseif nearHome and not stalling and SimpleFactoriesCount[unitTeam] > 0 and NavyRung() then
+				rung    = "5n"
+				success = true
+				SimpleLastFacStart[unitTeam] = nowFrame
+
 				-- PRIORITY 5c: OVERFLOW → production. If resources are piling up, the
 				-- single best thing to do is add a factory. This jumps ahead of mex
 				-- expansion / generators / constructors / roaming so a surplus turns
@@ -1717,6 +1747,19 @@ return function(ctx, lib, cfg, services)
 						Spring.GiveOrderToUnit(unitID, -p, { x, y, z, 0 }, 0)
 					end)
 					if success then SimpleLastConStart[unitTeam] = nowFrame end
+				end
+				-- An Air Plant of a team whose sea is held by the enemy's navy
+				-- trains bombers and torpedo bombers, three times in four.
+				if not success and AIR_FACTORY_NAMES[UnitDefs[unitDefID].name] and math.random(0, 3) > 0 then
+					local navy = STOR.services.Navy
+					if navy and navy.SeaLost and navy.SeaLost(unitTeam) then
+						local strike = GetWeightedBuildable(unitTeam, "combat", TUNE.TECH_UNIT_BIAS, lib.SeaStrikeWeight)
+						success = TryBuildWeighted(strike, function(p)
+							local x, y, z = Spring.GetUnitPosition(unitID)
+							Spring.GiveOrderToUnit(unitID, -p, { x, y, z, 0 }, 0)
+						end)
+						if success then rung = "F.strike" end
+					end
 				end
 				if not success then
 					success = TryBuildWeighted(combats, function(p)

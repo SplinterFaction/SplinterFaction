@@ -196,6 +196,7 @@ local ctx = {
 	IsCommander = {}, IsFactory = {}, IsConstructor = {}, IsExtractor = {},
 	IsCombat    = {}, IsConverter = {}, IsTurret = {}, IsAir = {},
 	IsNaval     = {},   -- [defID] = true: an armed ship or submarine (also in IsCombat); the navy behavior's units
+	IsTorpBomber = {},  -- [defID] = true: a torpedo bomber (also in IsCombat and IsAir); trained and ordered by the navy behavior only
 	IsAATurret  = {},   -- [defID] = true: turret with a dedicated AA weapon (onlyTargetCategory "AIR")
 	ShieldMax   = {},   -- [defID] = shield capacity (Loz personal shields)
 	BoostCost   = {},   -- [defID] = Build Boost RP cost (factories only)
@@ -427,12 +428,21 @@ local IsNaval       = ctx.IsNaval -- ships and submarines: the navy behavior's f
 
 -- An armed ship or submarine. These carry customParams.ai_ignore, which keeps
 -- naval units out of Survival's land waves and keeps this AI off the naval
--- things it does not use (construction ships, drones, torpedo bombers,
+-- things it does not use (construction ships, drones,
 -- floating defenses). The warships it does use: the navy behavior, b_navy.lua.
 local function IsWarship(unitDef)
 	local md = unitDef.moveDef
 	return (md and md.smClass == 3 and unitDef.canMove and not unitDef.canFly
 			and not unitDef.isBuilder and #(unitDef.weapons or {}) > 0) and true or false
+end
+-- A torpedo bomber carries ai_ignore as well (it cannot hit anything on land).
+-- The navy behavior trains it when the team has lost its sea, and gives it its
+-- orders; nothing else builds or orders it (lib.CombatRoleWeight is 0 for it).
+local function IsTorpedoBomber(unitDef)
+	return (unitDef.canFly and (unitDef.customParams or {}).unitrole == "Torpedo Bomber") and true or false
+end
+local function AIIgnored(unitDef)
+	return (unitDef.customParams or {}).ai_ignore and not IsWarship(unitDef) and not IsTorpedoBomber(unitDef)
 end
 local IsAATurret    = ctx.IsAATurret
 
@@ -463,7 +473,7 @@ local SimpleUndefinedUnitDefs = ctx.undefinedDefs
 for unitDefID, unitDef in pairs(UnitDefs) do
 	local cp = unitDef.customParams or {}
 
-	if cp.ai_ignore and not IsWarship(unitDef) then
+	if AIIgnored(unitDef) then
 		-- a unit the AI does not know how to use (construction ship, ...):
 		-- it is in no list, so it is never trained, counted or ordered
 
@@ -503,6 +513,7 @@ for unitDefID, unitDef in pairs(UnitDefs) do
 		SimpleUndefinedUnitDefs[#SimpleUndefinedUnitDefs + 1] = unitDefID
 		if unitDef.canFly then
 			IsAir[unitDefID] = true
+			if IsTorpedoBomber(unitDef) then ctx.IsTorpBomber[unitDefID] = true end
 		elseif IsWarship(unitDef) then
 			IsNaval[unitDefID] = true
 		end
@@ -653,7 +664,7 @@ local function PopulateBuildLists(teamID, faction)
 
 		-- Faction filter
 		local fn = cp.factionname
-		if cp.ai_ignore and not IsWarship(unitDef) then
+		if AIIgnored(unitDef) then
 			-- not for the AI (see the def loop above)
 		elseif fn == FACTION_FED and faction ~= "fed" then
 			-- skip Federation units for Loz teams

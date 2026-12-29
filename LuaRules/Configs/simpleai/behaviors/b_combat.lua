@@ -24,7 +24,7 @@
 --------------------------------------------------------------------------------
 --------------------------------------------------------------------------------
 
-return function(ctx, lib, cfg)
+return function(ctx, lib, cfg, services)
 
 	--------------------------------------------------------------------------
 	-- Tunables (owned by this behavior)
@@ -145,6 +145,7 @@ return function(ctx, lib, cfg)
 	MEM.offGround = {}
 	for d in pairs(IsAir) do MEM.offGround[d] = true end
 	for d in pairs(ctx.IsNaval or {}) do MEM.offGround[d] = true end
+	MEM.services = services or {}   -- services.Navy.StrikeTarget: where bombers go while the team has lost its sea
 
 	local valueOf = {}
 	local function UnitValue(unitDefID)
@@ -845,8 +846,17 @@ return function(ctx, lib, cfg)
 		-- AIR: always independent, hunt nearest enemy
 		if IsAir[unitDefID] then
 			if unitCmds == 0 then
-				local target = Spring.GetUnitNearestEnemy(unitID, 999999, false)
-				if target then
+				-- a bomber goes for the enemy's ships while they hold the team's sea
+				local navy = MEM.services.Navy
+				local sx, sz
+				if navy and lib.IsBomber(unitDefID) then sx, sz = navy.StrikeTarget(teamID, ux, uz, false) end
+				local target = not sx and Spring.GetUnitNearestEnemy(unitID, 999999, false)
+				if sx then
+					Spring.GiveOrderToUnit(unitID, CMD.FIGHT,
+					                       { sx + math.random(-80, 80), Spring.GetGroundHeight(sx, sz),
+					                         sz + math.random(-80, 80) },
+					                       { "shift", "alt", "ctrl" })
+				elseif target then
 					local tx, ty, tz = Spring.GetUnitPosition(target)
 					Spring.GiveOrderToUnit(unitID, CMD.FIGHT,
 					                       { tx + math.random(-80, 80), ty,
