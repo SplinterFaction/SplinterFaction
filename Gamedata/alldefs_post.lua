@@ -61,6 +61,12 @@ local metalMakerMultipliers = VFS.Include("gamedata/configs/metal_makers.lua").m
 
 function UnitDef_Post(name, uDef)
 
+	-- A unit a map brings along (or any def written without customParams) has
+	-- no customparams table. Everything below, and ModOptions_Post, reads it
+	-- freely, so every def gets one: empty means "not one of this game's units".
+	uDef.customparams = uDef.customparams or {}
+	uDef.unitname = uDef.unitname or name   -- same reason: a def without one is known by its key
+
 	-- Transports carry by slots and tech level (LuaRules/Gadgets/unit_transport_slots.lua).
 	-- The engine's own limits are set out of the way so they never get a say.
 	if tonumber(uDef.transportcapacity or 0) > 0 then
@@ -110,7 +116,7 @@ function UnitDef_Post(name, uDef)
 	--uDef.airsightdistance = uDef.sightdistance * 2 --No longer needed
 	--Spring.Echo(uDef.name)
 	--Spring.Echo(uDef.sightdistance)
-	if uDef.airsightdistance == uDef.sightdistance * 1.5 then
+	if uDef.sightdistance and uDef.airsightdistance == uDef.sightdistance * 1.5 then
 		uDef.airsightdistance = uDef.sightdistance
 	end
 
@@ -479,6 +485,7 @@ function ModOptions_Post (UnitDefs, WeaponDefs)
 		local modOptions = Spring.GetModOptions()
 
 		for id,unitDef in pairs(UnitDefs) do
+			unitDef.customparams = unitDef.customparams or {}   -- see UnitDef_Post
 
 			--Shield handling
 			if unitDef.weapondefs then
@@ -675,6 +682,7 @@ function ModOptions_Post (UnitDefs, WeaponDefs)
 		--------------------------------------------------------------------------------
 
 		for id,unitDef in pairs(UnitDefs) do
+			unitDef.customparams = unitDef.customparams or {}   -- see UnitDef_Post
 
 			-------------------------------
 			-- Set Buildtime and Costs
