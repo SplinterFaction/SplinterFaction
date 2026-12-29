@@ -921,10 +921,25 @@ return function(ctx, cfg)
 	-- `tol` elmos of (x, z)? Unknown (survey not finished, check off, no
 	-- home, an aircraft) counts as yes. (`exact` is accepted for
 	-- compatibility with the first version and ignored.)
+	local SHIP_DIRS = { { 1, 0 }, { 0.7071, 0.7071 }, { 0, 1 }, { -0.7071, 0.7071 }, { -1, 0 }, { -0.7071, -0.7071 }, { 0, -1 }, { 0.7071, -0.7071 } }
 	function L.Reachable(teamID, unitDefID, x, z, tol, exact)
 		if not REACH.ENABLED or not REACH.ready then return true end
 		local home = ctx.home and ctx.home[teamID]
 		if not home then return true end
+		-- a construction ship: the site must be on open water or within its
+		-- build reach of some
+		local sud = unitDefID and UnitDefs[unitDefID]
+		if sud and not sud.canFly and sud.moveDef and sud.moveDef.smClass == 3 then
+			if not L.SeaReady() then return true end
+			if L.SeaAt(x, z) then return true end
+			local reach = math.min(tol or REACH.TOL_BUILD, (sud.buildDistance or 200) * 0.8)
+			for r = 64, reach, 64 do
+				for i = 1, 8 do
+					if L.SeaAt(x + SHIP_DIRS[i][1] * r, z + SHIP_DIRS[i][2] * r) then return true end
+				end
+			end
+			return false
+		end
 		local mover = MoverOf(unitDefID)
 		if not mover then return true end
 		local offByTeam = REACH.off[teamID]
@@ -1326,8 +1341,6 @@ return function(ctx, cfg)
 					if inLeash and bposx >= 256 and bposx <= mapsizeX - 256 and bposz >= 256 and bposz <= mapsizeZ - 256 then
 						local bposy   = Spring.GetGroundHeight(bposx, bposz)
 						local testpos = Spring.TestBuildOrder(building, bposx, bposy, bposz, r)
-						-- buildings that can ride on a float base are still land buildings to the AI
-						if bposy < 0 and UnitDefs[building].customParams.floatbase then testpos = 0 end
 						ps.sites = ps.sites + 1
 						if testpos == 2 then
 							if not SiteHasLanes(bposx, bposz, hx, hz, newIsFactory, cUnitID) then
@@ -1518,7 +1531,6 @@ return function(ctx, cfg)
 				local sx, sz = x0 + c * px, z0 + r * pz
 				local sy = Spring.GetGroundHeight(sx, sz)
 				local test = Spring.TestBuildOrder(defID, sx, sy, sz, 0)
-				if sy < 0 and UnitDefs[defID].customParams.floatbase then test = 0 end -- float base buildings: land only for the AI
 				ps.sites = ps.sites + 1
 				if test == 0 then
 					ps.blocked = ps.blocked + 1

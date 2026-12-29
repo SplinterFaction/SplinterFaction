@@ -65,7 +65,7 @@ unitDef = {
 	},
 
 	customParams = {
-		ai_ignore           = 1, -- the skirmish AIs do not know where to put it
+		ai_ignore           = 1, -- keeps it out of Survival and Warpath. The skirmish AI does build it, from a builder that is over water
 		buildmenucategory   = "Naval",
 		buildtimemultiplier = 0.75,
 		corpse              = "lozshredder_dead",

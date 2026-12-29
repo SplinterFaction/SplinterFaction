@@ -196,6 +196,7 @@ local ctx = {
 	IsCommander = {}, IsFactory = {}, IsConstructor = {}, IsExtractor = {},
 	IsCombat    = {}, IsConverter = {}, IsTurret = {}, IsAir = {},
 	IsNaval     = {},   -- [defID] = true: an armed ship or submarine (also in IsCombat); the navy behavior's units
+	IsWaterOnly = {},   -- [defID] = true: a floating defense (also in IsTurret); it can only stand on water
 	IsTorpBomber = {},  -- [defID] = true: a torpedo bomber (also in IsCombat and IsAir); trained and ordered by the navy behavior only
 	IsAATurret  = {},   -- [defID] = true: turret with a dedicated AA weapon (onlyTargetCategory "AIR")
 	ShieldMax   = {},   -- [defID] = shield capacity (Loz personal shields)
@@ -428,8 +429,8 @@ local IsNaval       = ctx.IsNaval -- ships and submarines: the navy behavior's f
 
 -- An armed ship or submarine. These carry customParams.ai_ignore, which keeps
 -- naval units out of Survival's land waves and keeps this AI off the naval
--- things it does not use (construction ships, drones,
--- floating defenses). The warships it does use: the navy behavior, b_navy.lua.
+-- things it does not use (carrier drones). The warships it does
+-- use: the navy behavior, b_navy.lua.
 local function IsWarship(unitDef)
 	local md = unitDef.moveDef
 	return (md and md.smClass == 3 and unitDef.canMove and not unitDef.canFly
@@ -441,8 +442,24 @@ end
 local function IsTorpedoBomber(unitDef)
 	return (unitDef.canFly and (unitDef.customParams or {}).unitrole == "Torpedo Bomber") and true or false
 end
+-- A floating defense (gun turret, torpedo launcher, anti-air platform, battery):
+-- a turret like any other, except that it stands only on water. It carries
+-- ai_ignore too (Survival, Warpath); this AI builds it from a builder that is
+-- over water (b_construction's TryBuild).
+local function IsWaterDefense(unitDef)
+	return (unitDef.isBuilding and not unitDef.isFactory and #(unitDef.weapons or {}) > 0
+			and (unitDef.minWaterDepth or 0) > 0) and true or false
+end
+-- A construction ship: a builder like any other, except that it works from the
+-- water (lib.Reachable keeps its sites within reach of the sea).
+local function IsSeaBuilder(unitDef)
+	local md = unitDef.moveDef
+	return (md and md.smClass == 3 and unitDef.canMove and unitDef.isBuilder
+			and #(unitDef.buildOptions or {}) > 0) and true or false
+end
 local function AIIgnored(unitDef)
 	return (unitDef.customParams or {}).ai_ignore and not IsWarship(unitDef) and not IsTorpedoBomber(unitDef)
+			and not IsWaterDefense(unitDef) and not IsSeaBuilder(unitDef)
 end
 local IsAATurret    = ctx.IsAATurret
 
@@ -504,6 +521,7 @@ for unitDefID, unitDef in pairs(UnitDefs) do
 		-- similar: its weapon is the shield. It is not a turret and must not
 		-- be built, counted or placed forward as one.)
 		IsTurret[unitDefID] = true
+		if IsWaterDefense(unitDef) then ctx.IsWaterOnly[unitDefID] = true end
 		if HasAAOnlyWeapon(unitDef) then
 			IsAATurret[unitDefID] = true
 		end

@@ -192,6 +192,7 @@ return function(ctx, lib, cfg, services)
 		STALL_COST_POWER = 4,                       -- how hard a stall pushes factories toward cheap units
 		dbgAt       = {},     -- [teamID] = next frame a "why not" line may be echoed
 		trace       = ctx.trace or {},  -- [teamID] = { [rungKey] = count } decision tallies (core-owned, see ctx.trace)
+		waterOnly   = ctx.IsWaterOnly or {},   -- floating defenses: built only by a builder that is over water
 		services    = services,         -- the shared registry (services.Navy is looked up when a factory is about to be added)
 		INCOME_SECS = 30,     -- also want room for this many seconds of income
 		BRIM        = 0.88,   -- both stocks above this fraction of REAL storage = brimming
@@ -969,9 +970,11 @@ return function(ctx, lib, cfg, services)
 				local j = math.random(1, d)
 				shuffled[d], shuffled[j] = shuffled[j], shuffled[d]
 			end
+			-- a floating defense can only go on water: offered when this builder is over some
+			local overWater = Spring.GetGroundHeight(unitposx, unitposz) < -20
 			for _, project in ipairs(shuffled) do
 				for i2 = 1, #buildOptions do
-					if buildOptions[i2] == project then
+					if buildOptions[i2] == project and (overWater or not STOR.waterOnly[project]) then
 						orderFn(project)
 						return true
 					end
@@ -1046,7 +1049,6 @@ return function(ctx, lib, cfg, services)
 			local by = Spring.GetGroundHeight(bx, bz)
 			local facing = math.random(0, 3)
 			local testpos = Spring.TestBuildOrder(project, bx, by, bz, facing)
-			if by < 0 and UnitDefs[project].customParams.floatbase then testpos = 0 end -- float base buildings: land only for the AI
 			if testpos == 2 then
 				Spring.GiveOrderToUnit(unitID, -project, { bx, by, bz, facing }, 0)
 			else
@@ -1112,6 +1114,15 @@ return function(ctx, lib, cfg, services)
 		end
 		-- Before TUNE.LAND_FAC_MIN land factories, only offer land factories
 		factories = (landFacCount < TUNE.LAND_FAC_MIN) and landFactories or landAndAir
+		-- The navy behavior's reading of the map (b_navy PLAN): where the army
+		-- cannot walk to the enemy, land factories are not offered at all, and
+		-- the first factory may be a Sea Factory or an Air Plant.
+		local firstKind
+		if STOR.services.Navy and STOR.services.Navy.Plan then
+			local landUseless
+			firstKind, landUseless = STOR.services.Navy.Plan(unitTeam, nowFrame)
+			if landUseless and #airFactories > 0 then factories = airFactories end
+		end
 
 		-- A Sea Factory instead of the factory a rung was about to add, when
 		-- the navy behavior wants one and has a site for it.
@@ -1490,7 +1501,23 @@ return function(ctx, lib, cfg, services)
 				-- PRIORITY 5: build first factory
 			elseif SimpleFactoriesCount[unitTeam] == 0 and SimpleFactoryDelay[unitTeam] <= 0 then
 				rung = "P5"
-				if TryBuild(factories, function(p) SimpleBuildOrder(unitID, p) end) then
+				local ok
+				if firstKind == "wait" then
+					ok = false       -- the map has not been read yet (a few seconds)
+				elseif firstKind == "sea" then
+					ok = SeaFactory()
+				elseif firstKind == "air" then
+					ok = TryBuild(airFactories, function(p) SimpleBuildOrder(unitID, p) end)
+				else
+					ok = TryBuild(factories, function(p) SimpleBuildOrder(unitID, p) end)
+				end
+				-- (TryBuild says yes whenever the builder can make one: only a
+				-- placement that took counts)
+				if ok and firstKind ~= "sea" and STOR.boOk == 0 then ok = false end
+				if not ok and firstKind and firstKind ~= "wait" then
+					STOR.services.Navy.FirstFailed(unitTeam, nowFrame, firstKind)
+				end
+				if ok then
 					SimpleFactoryDelay[unitTeam] = 120
 					SimpleLastFacStart[unitTeam] = nowFrame
 					success = true
@@ -1528,7 +1555,7 @@ return function(ctx, lib, cfg, services)
 				rung = "5f"
 				local ground = {}
 				for _, id in ipairs(turrets) do
-					if not IsAATurret[id] and CanMake(id) then ground[#ground + 1] = id end
+					if not IsAATurret[id] and not STOR.waterOnly[id] and CanMake(id) then ground[#ground + 1] = id end
 				end
 				if STOR.Forward(unitID, unitTeam, units, ground, techLevel, nowFrame) then
 					success = true

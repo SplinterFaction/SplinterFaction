@@ -48,8 +48,26 @@
 --                     Torpedo bombers are this behavior's units; bombers
 --                     stay b_combat's, which asks Navy.StrikeTarget.
 --
---           Not done here: construction ships, floating defenses and
---           floating economy (all still customParams ai_ignore for this AI).
+--           WATER START  A team that starts mostly surrounded by water
+--                     (NAV.WATER_START of the ground within NAV.WATER_R of
+--                     home), or on a map that is mostly water (NAV.WATER_MAP),
+--                     or whose army cannot walk to the enemy's base,
+--                     needs ships whatever the targets look like: its navy
+--                     is wanted at once and its first Sea Factory follows
+--                     its first land factory (rung 5n), a second one sooner.
+--
+--           PLAN      Navy.Plan: which kind of factory comes first, and
+--                     whether land factories are any use. Read once, when the
+--                     map survey is done and an enemy has been seen:
+--                       the army can walk (or wade) to the enemy: land first,
+--                         unless NAV.WATER_FIRST of the ground near home is
+--                         water, then a Sea Factory first;
+--                       it cannot: no land factories at all. A Sea Factory
+--                         first if the team has a sea, otherwise an Air Plant.
+--                     The first factory's builders are then construction
+--                     ships or air engineers (b_construction uses both).
+--                     Whatever kind comes first, one that finds no site
+--                     (NAV.FIRST_TRIES) gives way to the next kind in turn.
 --
 --  license: GNU GPL, v2 or later
 --
@@ -67,6 +85,15 @@ return function(ctx, lib, cfg, services)
 		WANT_TARGETS = 3,        -- a navy is worth having with this many targets (or any enemy ship)
 		PROSPECT     = 1500,     -- ...or with the enemy's base this close to the water
 
+		WATER_R      = 2000,     -- the ground this close to home decides a water start
+		WATER_START  = 0.33,     -- ...when this share of it is under water
+		WATER_FIRST  = 0.50,     -- ...and a Sea Factory comes FIRST when this share is
+		PLAN_WAIT    = 450,      -- frames the first factory waits for the plan (~15s)
+		FIRST_TRIES  = 3,        -- failed tries at the first factory's kind before the next kind gets its turn...
+		FIRST_GIVE_UP = 600,     -- ...and frames since the first of them (~20s)
+		WATER_MAP    = 0.50,     -- ...or when this share of the whole map is
+		URGENT_LAND_FIRST = 1,   -- as LAND_FIRST and SECOND_AT, for a team that needs ships (see WATER START)
+		URGENT_SECOND_AT  = 3,
 		LAND_FIRST   = 2,        -- land factories a team has before its first Sea Factory
 		SECOND_AT    = 5,        -- factories (all kinds) a team has before a second Sea Factory
 		SECOND_NEED  = 12,       -- ...which also takes this many targets, or an enemy navy worth SECOND_NAVY
@@ -89,6 +116,9 @@ return function(ctx, lib, cfg, services)
 		PATIENCE_RATIO = 0.5,    -- ...worth this x the enemy's navy
 		REGROUP      = 600,      -- frames after a fleet comes home before the next sets out
 		BREAK        = 0.35,     -- a fleet down to this share of what it set out with comes home
+		STALL        = 900,      -- frames a fleet may sit at a target without hurting it (~30s)...
+		STALL_NEAR   = 700,      -- ...counted while it is this close to where it fights from
+		SKIP_FOR     = 5400,     -- ...after which that target is left alone this long (~3 min)
 		RETARGET     = 300,      -- frames between looks for a better target while out
 		REINFORCE    = 0.6,      -- gathered ships join a fleet that still has this share of its value
 
@@ -139,13 +169,33 @@ return function(ctx, lib, cfg, services)
 			endedAt  = -1e9,
 			waitSince = nil,   -- frame ships began waiting at the gathering point
 			defend   = nil,    -- an enemy ship near the port
+			skip     = {},     -- [uid] = frame until which a target the fleet could not hurt is passed over
+			now      = 0,
 			gathered = {},     -- scratch: ready ships at the gathering point this tick
+			plan     = nil,    -- "land" | "sea" | "air": the first factory (nil = not read yet)
+			firstIdx = 1,      -- which kind of FIRST_ORDER[plan] is being tried for the first factory
+			firstFails = 0,
+			firstFailAt = nil,
+			landUseless = false, -- the army cannot walk to the enemy
+			urgent   = false,  -- water start, or the enemy cannot be walked to: ships come first
+			waterShare = nil,  -- share of the ground near home that is under water
 			hadFac   = false,  -- has the team ever had a Sea Factory
 			lost     = false,  -- the enemy's navy holds the team's sea (see SEA LOST above)
 			shipValue = 0,     -- metal value of the team's own ships
 			airFacs  = 0,      -- Air Plants the team has (building ones included)
 			airOrderedAt = -1e9,
 		}
+	end
+
+	-- The first factory: the kinds in the order they are tried, by plan.
+	local FIRST_ORDER = { land = { "land", "sea", "air" }, sea = { "sea", "air", "land" }, air = { "air", "sea", "land" } }
+	local function FirstKind(T)
+		local order = FIRST_ORDER[T.plan or "land"]
+		for step = 0, 2 do
+			local kind = order[(T.firstIdx - 1 + step) % 3 + 1]
+			if not ((kind == "land" and T.landUseless) or (kind == "sea" and not T.sea)) then return kind end
+		end
+		return "air"
 	end
 
 	local function Log(teamID, text)
@@ -160,6 +210,40 @@ return function(ctx, lib, cfg, services)
 	--------------------------------------------------------------------------
 	-- SEA and TARGETS
 	--------------------------------------------------------------------------
+	-- ---- PLAN: which factory first, and are land factories any use ----
+	local function ReadPlan(T, teamID, tick, home)
+		if T.plan or not (lib.REACH and lib.REACH.ready) then return end
+		-- the nearest enemy commander or building, and one of our own walkers
+		local ex, ez, ed, walker
+		local all = tick.allUnits
+		for i = 1, #all do
+			local uid = all[i]
+			local ut  = Spring.GetUnitTeam(uid)
+			local d   = Spring.GetUnitDefID(uid)
+			local ud  = d and UnitDefs[d]
+			if ud and ut == teamID then
+				if IsCommander[d] and not walker then walker = d end
+			elseif ud and ut and ut ~= gaiaTeamID and not Spring.AreTeamsAllied(teamID, ut) and (ud.isBuilding or IsCommander[d]) then
+				local x, _, z = Spring.GetUnitPosition(uid)
+				local dd = (x - home.x) ^ 2 + (z - home.z) ^ 2
+				if not ed or dd < ed then ex, ez, ed = x, z, dd end
+			end
+		end
+		if ex and walker then
+			local canWalk = lib.Reachable(teamID, walker, ex, ez, 400)
+			if not canWalk then
+				T.landUseless, T.urgent, T.wanted = true, true, true
+				T.plan = "sea"
+			elseif (T.waterShare or 0) >= NAV.WATER_FIRST then
+				T.plan = "sea"
+			else
+				T.plan = "land"
+			end
+			T.planAt = tick.frame
+			Log(teamID, ("plan=%s;walk=%s;watershare=%d%%"):format(T.plan, tostring(canWalk), (T.waterShare or 0) * 100))
+		end
+	end
+
 	local function Assess(T, teamID, tick)
 		local home = ctx.home[teamID]
 		if not home or not lib.SeaReady() then return end
@@ -174,7 +258,47 @@ return function(ctx, lib, cfg, services)
 				Log(teamID, "sea=none")
 			end
 		end
-		if not T.sea then return end
+		if not T.sea then
+			ReadPlan(T, teamID, tick, home)   -- no sea: still, can the army walk to the enemy
+			return
+		end
+
+		-- ---- does the team need ships whatever there is to shoot at ----
+		if T.waterShare == nil then
+			local wet, all = 0, 0
+			for dz = -NAV.WATER_R, NAV.WATER_R, 160 do
+				for dx = -NAV.WATER_R, NAV.WATER_R, 160 do
+					local x, z = home.x + dx, home.z + dz
+					if dx * dx + dz * dz <= NAV.WATER_R * NAV.WATER_R and x > 0 and z > 0 and x < Game.mapSizeX and z < Game.mapSizeZ then
+						all = all + 1
+						if Spring.GetGroundHeight(x, z) < -20 then wet = wet + 1 end
+					end
+				end
+			end
+			T.waterShare = all > 0 and wet / all or 0
+			if not NAV.mapShare then
+				local mw, ma = 0, 0
+				for z = 128, Game.mapSizeZ - 1, 256 do
+					for x = 128, Game.mapSizeX - 1, 256 do
+						ma = ma + 1
+						if Spring.GetGroundHeight(x, z) < -20 then mw = mw + 1 end
+					end
+				end
+				NAV.mapShare = ma > 0 and mw / ma or 0
+			end
+			Log(teamID, ("watershare=%d%%;map=%d%%"):format(T.waterShare * 100, NAV.mapShare * 100))
+			if T.waterShare >= NAV.WATER_START or NAV.mapShare >= NAV.WATER_MAP then
+				T.urgent, T.wanted = true, true
+				Log(teamID, "urgent;why=" .. (T.waterShare >= NAV.WATER_START and "water start" or "water map"))
+			end
+		end
+		if not T.urgent then
+			local base = ctx.intel.enemyBase[teamID]
+			if base and lib.ArmyReachable and not lib.ArmyReachable(teamID, base.x, base.z) then
+				T.urgent, T.wanted = true, true
+				Log(teamID, "urgent;why=enemy across water")
+			end
+		end
 
 		local targets, enemyNavy = {}, 0
 		local all = tick.allUnits
@@ -199,6 +323,8 @@ return function(ctx, lib, cfg, services)
 		end
 		T.targets, T.enemyNavy = targets, enemyNavy
 
+		ReadPlan(T, teamID, tick, home)
+
 		if not T.wanted then
 			local why
 			if enemyNavy > 0 then why = "enemy navy"
@@ -221,7 +347,7 @@ return function(ctx, lib, cfg, services)
 		local best, bestScore
 		for i = 1, #T.targets do
 			local t = T.targets[i]
-			if Alive(t.uid) then
+			if Alive(t.uid) and (T.skip[t.uid] or 0) <= T.now then
 				local dx, dz = t.wx - fromX, t.wz - fromZ
 				local score = math.sqrt(dx * dx + dz * dz) + 200
 				if t.naval then score = score * 0.6 end
@@ -236,11 +362,22 @@ return function(ctx, lib, cfg, services)
 	-- FACTORY
 	--------------------------------------------------------------------------
 	local function WantedFactories(T, teamID)
-		if not T.sea or not T.wanted or T.lost then return 0 end
+		if not T.sea or T.lost then return 0 end
+		-- the team's first factory, when a Sea Factory is its turn (wanted or not: it is that or nothing)
+		if T.plan and FirstKind(T) == "sea" and (ctx.counters.factories[teamID] or 0) == 0 then return 1 end
+		if not T.wanted then return 0 end
 		if T.hadFac and T.seaFacs == 0 then return 1 end   -- the one it lost
-		if (ctx.counters.landFactories[teamID] or 0) < NAV.LAND_FIRST then return 0 end
-		if (ctx.counters.factories[teamID] or 0) >= NAV.SECOND_AT
-				and (#T.targets >= NAV.SECOND_NEED or T.enemyNavy >= NAV.SECOND_NAVY) then
+		if T.landUseless then
+			-- ships and aircraft are all there is: a Sea Factory first, then one for every two factories
+			return math.min(3, 1 + math.floor((ctx.counters.factories[teamID] or 0) / 2))
+		end
+		if T.urgent then
+			if (ctx.counters.factories[teamID] or 0) < NAV.URGENT_LAND_FIRST then return 0 end
+		elseif (ctx.counters.landFactories[teamID] or 0) < NAV.LAND_FIRST then
+			return 0
+		end
+		if (ctx.counters.factories[teamID] or 0) >= (T.urgent and NAV.URGENT_SECOND_AT or NAV.SECOND_AT)
+				and (T.urgent or #T.targets >= NAV.SECOND_NEED or T.enemyNavy >= NAV.SECOND_NAVY) then
 			return 2
 		end
 		return 1
@@ -333,7 +470,9 @@ return function(ctx, lib, cfg, services)
 			end
 			Log(teamID, ("site=%d,%d;facing=%d"):format(site.x, site.z, site.facing))
 		end
-		if leash and (site.x - leashX) ^ 2 + (site.z - leashZ) ^ 2 > leash * leash then return nil end
+		-- (the planned FIRST factory is worth the commander's walk: no leash)
+		local first = T.plan and FirstKind(T) == "sea" and (ctx.counters.factories[teamID] or 0) == 0
+		if leash and not first and (site.x - leashX) ^ 2 + (site.z - leashZ) ^ 2 > leash * leash then return nil end
 		return defID, site.x, site.y, site.z, site.facing
 	end
 	function Navy.FactoryOrdered(teamID, now)
@@ -353,8 +492,36 @@ return function(ctx, lib, cfg, services)
 			if T.airFacs == 0 and now - T.airOrderedAt >= NAV.AIR_HOLD then return "air" end
 		elseif T.hadFac and T.seaFacs == 0 and now - T.orderedAt >= NAV.ORDER_HOLD then
 			return "sea"
+		elseif T.urgent and T.seaFacs == 0 and now - T.orderedAt >= NAV.ORDER_HOLD
+				and (ctx.counters.factories[teamID] or 0) >= NAV.URGENT_LAND_FIRST then
+			return "sea"   -- a water start: the first Sea Factory does not wait for a surplus
 		end
 		return nil
+	end
+	-- The first factory's kind, and whether land factories are no use. "wait"
+	-- while the map is still being read. The kinds are tried in the plan's
+	-- order (FIRST_ORDER); one that finds no site gives way to the next:
+	-- a cramped island start has no room for a land factory, a commander
+	-- may have no water within reach for a Sea Factory.
+	function Navy.Plan(teamID, now)
+		local T = team[teamID]
+		if not T then return "land", false end
+		if not T.plan then
+			if now < NAV.PLAN_WAIT then return "wait", false end
+			return "land", false
+		end
+		return FirstKind(T), T.landUseless
+	end
+	-- The construction behavior tried the first factory of `kind` and no site took it.
+	function Navy.FirstFailed(teamID, now, kind)
+		local T = team[teamID]
+		if not T or not T.plan or kind ~= FirstKind(T) then return end
+		T.firstFails  = T.firstFails + 1
+		T.firstFailAt = T.firstFailAt or now
+		if T.firstFails >= NAV.FIRST_TRIES and now - T.firstFailAt >= NAV.FIRST_GIVE_UP then
+			T.firstIdx, T.firstFails, T.firstFailAt = T.firstIdx + 1, 0, nil
+			Log(teamID, ("first factory;no site for=%s;next=%s"):format(kind, FirstKind(T)))
+		end
 	end
 	function Navy.AirOrdered(teamID, now)
 		local T = team[teamID]
@@ -422,6 +589,7 @@ return function(ctx, lib, cfg, services)
 		local n, teamID = tick.frame, tick.teamID
 		local T = team[teamID]
 		if not T then T = NewTeam(); team[teamID] = T end
+		T.now = n
 		local units = tick.units
 
 		-- ---- census: Sea Factories and ships ----
@@ -481,7 +649,7 @@ return function(ctx, lib, cfg, services)
 		end
 
 		-- A team with no sea, no Sea Factory and no ships has nothing more to do here.
-		if T.sea == false and facs == 0 and ships == 0 then return end
+		if T.sea == false and facs == 0 and ships == 0 and T.plan then return end
 
 		if n - T.assessedAt >= NAV.ASSESS then Assess(T, teamID, tick) end
 
@@ -532,11 +700,24 @@ return function(ctx, lib, cfg, services)
 				local t = wave.target
 				if not Alive(t.uid) or n - wave.scan >= NAV.RETARGET then
 					wave.scan = n
+					-- A target the fleet has sat beside without hurting (torpedo boats
+					-- at something up the beach, guns out of reach) is given up on.
+					if Alive(t.uid) then
+						local hp = (Spring.GetUnitHealth(t.uid) or 0) + (Spring.GetUnitRulesParam(t.uid, "personalShield") or 0)
+						local near = (cx - t.wx) ^ 2 + (cz - t.wz) ^ 2 <= NAV.STALL_NEAR * NAV.STALL_NEAR
+						if not near or not wave.nearHp or hp < wave.nearHp - 1 then
+							wave.nearSince, wave.nearHp = n, near and hp or nil
+						elseif n - wave.nearSince >= NAV.STALL then
+							T.skip[t.uid] = n + NAV.SKIP_FOR
+							Log(teamID, ("cannot hurt;target=%s;inland=%d"):format(UnitDefs[Spring.GetUnitDefID(t.uid)].name, t.d))
+						end
+					end
 					local pick = PickTarget(T, cx, cz)
 					if not pick then
 						why = "done"
 					elseif pick.uid ~= t.uid then
 						wave.target = pick
+						wave.nearSince, wave.nearHp = n, nil
 						for uid in pairs(wave.members) do FightTo(T, uid, pick.wx, pick.wz, 120) end
 					end
 				end
