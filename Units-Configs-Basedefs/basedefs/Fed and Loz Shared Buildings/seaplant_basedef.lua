@@ -74,7 +74,7 @@ unitDef                      = {
 		buildmenucategory		  = "Production",
 		RequireTech              = tech,
 		death_sounds               = "generic",
-		normaltex                 = "unittextures/" .. objectName:match("^[^.]+") .. "_normal.dds" .. objectName:match("^[^.]+") .. "_normal.dds",
+		normaltex                 = "unittextures/" .. objectName:match("^[^.]+") .. "_normal.dds",
 		factionname					= faction,
 		
 		decloakradiushalved		 = true,
