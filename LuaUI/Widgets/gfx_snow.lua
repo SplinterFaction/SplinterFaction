@@ -248,6 +248,7 @@ function init()
 			uniform float scale;
 			uniform vec3 speed;
 			uniform vec3 camPos;
+			]] .. MW.glsl .. [[
 			void main(void)
 			{
 				vec3 scalePos = vec3(gl_Vertex) * scale;
@@ -279,6 +280,7 @@ function init()
 				gl_PointSize = (1.0 + gl_Vertex.w) * 5000.0 / length(eyePos);
 
 				gl_Position = gl_ProjectionMatrix * eyePos;
+				gl_FrontColor.a *= WeatherBehind(gl_Position);
 			}
 		]],
 		uniform = {
@@ -287,6 +289,7 @@ function init()
 			speed  = {0,0,0},
 			camPos = {0,0,0},
 		},
+		uniformInt = MW.uniformInt,
 	})
 
 	if (shader == nil) then
@@ -459,6 +462,7 @@ end
 
 function widget:Shutdown()
 	enabled = false
+	MW.Shutdown()
 	if drawinfolist ~= nil then
 		gl.DeleteList(drawinfolist)
 	end
@@ -507,6 +511,7 @@ function widget:DrawWorld()
 	lastFrametime = Spring.GetTimer()
 	if os.clock() - startOsClock > 0.5 then		-- delay to prevent no textures being shown
 		if shader ~= nil and particleLists[#particleTypes] ~= nil and particleLists[#particleTypes][particleStep] ~= nil then
+			MW.BindMask()
 			glUseShader(shader)	
 			camX,camY,camZ = Spring.GetCameraPosition()
 			diffTime = Spring.DiffTimers(lastFrametime, startTimer) - pausedTime
@@ -543,6 +548,7 @@ function widget:DrawWorld()
 			gl.PointSprite(false, false)
 			glResetState()
 			glUseShader(0)
+			MW.UnbindMask()
 		end
 	end
 end

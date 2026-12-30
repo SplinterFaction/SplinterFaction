@@ -84,6 +84,8 @@ local mathAbs              = math.abs
 local mathMax              = math.max
 local mathMin              = math.min
 
+local MW = VFS.Include("LuaUI/Widgets/Include/map_weather.lua") -- what the map says about its weather
+
 local GL_LINES     = GL.LINES
 local GL_POINTS    = GL.POINTS
 local GL_LEQUAL    = GL.LEQUAL
@@ -149,6 +151,7 @@ uniform vec2  streak;    // min length, random variation (elmos)
 uniform vec4  color;
 
 out vec4 vColor;
+out vec4 vClip;
 
 // Dave Hoskins hash: four decorrelated 0..1 values from one drop index
 vec4 hash41(float p)
@@ -166,7 +169,8 @@ void main()
 	// density culling: drops beyond the active fraction collapse off-screen
 	if (float(dropID) >= density * maxCount) {
 		vColor = vec4(0.0);
-		gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+		vClip = vec4(2.0, 2.0, 2.0, 1.0);
+		gl_Position = vClip;
 		return;
 	}
 
@@ -191,16 +195,20 @@ void main()
 	vColor = color;
 	vColor.a *= isTail ? 0.15 : (0.6 + 0.4 * rnd);
 
-	gl_Position = gl_ModelViewProjectionMatrix * vec4(pos, 1.0);
+	vClip = gl_ModelViewProjectionMatrix * vec4(pos, 1.0);
+	gl_Position = vClip;
 }
 ]]
 
 local rainFragSrc = [[
 #version 420 compatibility
 in vec4 vColor;
+in vec4 vClip;
+]] .. MW.glsl .. [[
+
 void main()
 {
-	gl_FragColor = vColor;
+	gl_FragColor = vec4(vColor.rgb, vColor.a * WeatherBehind(vClip));
 }
 ]]
 
@@ -214,6 +222,7 @@ uniform float maxCount;
 uniform vec3  volume;
 uniform vec3  fall;
 uniform vec4  color;
+]] .. MW.glsl .. [[
 
 out vec4 vColor;
 
@@ -248,6 +257,7 @@ void main()
 	vColor.a *= 0.4 + 0.6 * rnd;
 
 	gl_Position = gl_ProjectionMatrix * eyePos;
+	vColor.a *= WeatherBehind(gl_Position);
 }
 ]]
 
@@ -284,6 +294,7 @@ uniform float viewHeight; // viewport height in pixels
 uniform float lift;
 uniform float waterRings; // 1 = rings on water, 0 = nothing below sea level (voidwater)
 uniform vec4  color;
+]] .. MW.glsl .. [[
 
 out vec4  vColor;
 out float vPhase;
@@ -370,6 +381,7 @@ void main()
 
 	vColor = color;
 	vColor.a *= fade * (water ? 1.0 : fade) * rim * smoothstep(0.75, 2.5, px);
+	vColor.a *= WeatherAt(xz);
 	vPhase = p;
 	vWater = water ? 1.0 : 0.0;
 
@@ -417,7 +429,7 @@ void main()
 --------------------------------------------------------------------------------
 
 local function CompileShader(name, vert, frag)
-	local shader = glCreateShader({ vertex = vert, fragment = frag })
+	local shader = glCreateShader({ vertex = vert, fragment = frag, uniformInt = MW.uniformInt })
 	if not shader then
 		spEcho("[GFX Rain] " .. name .. " shader compilation failed")
 		spEcho(glGetShaderLog())
@@ -578,6 +590,7 @@ function widget:ViewResize(newX, newY)
 end
 
 function widget:Shutdown()
+	MW.Shutdown()
 	if splashVAO then splashVAO:Delete() end
 	if splashVBO then splashVBO:Delete() end
 	if rainVAO then rainVAO:Delete() end
@@ -630,6 +643,7 @@ function widget:DrawWorld()
 
 	glDepthTest(GL_LEQUAL) -- terrain still occludes particles behind hills
 	glDepthMask(false)
+	MW.BindMask()
 
 	-- Ground impacts (drawn first so the streaks layer over them) -------------
 	if splashCount > 0 then
@@ -671,6 +685,7 @@ function widget:DrawWorld()
 	end
 
 	glUseShader(0)
+	MW.UnbindMask()
 	glBlending(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
 	glDepthMask(true)
 	glDepthTest(true)
