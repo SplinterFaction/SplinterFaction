@@ -72,7 +72,6 @@ local glDepthMask          = gl.DepthMask
 local glPointSprite        = gl.PointSprite
 local glPointSize          = gl.PointSize
 local glLineWidth          = gl.LineWidth
-local glGetAtmosphere      = gl.GetAtmosphere
 local spGetCameraPosition  = Spring.GetCameraPosition
 local spGetCameraDirection = Spring.GetCameraDirection
 local spTraceScreenRay     = Spring.TraceScreenRay
@@ -597,17 +596,12 @@ function widget:DrawWorld()
 		return
 	end
 
-	-- Intensities from the Weather widget; fall back to reading fogStart back
-	-- from the atmosphere (the original's coupling) if it isn't running
+	-- Intensities from the Weather widget; without it there is no weather and so
+	-- no rain. (It used to read fogStart back from the atmosphere then, which is
+	-- the map's own value once Weather is off: steady rain, unless it is 1.)
 	local wg = WG.weather
-	local rainAmount, warAmount
-	if wg and wg.rain then
-		rainAmount = wg.rain
-		warAmount  = wg.war or 0
-	else
-		rainAmount = 1 - (glGetAtmosphere("fogStart") or 1)
-		warAmount  = 0
-	end
+	local rainAmount = wg and wg.rain or 0
+	local warAmount  = wg and wg.war or 0
 	if FORCE_RAIN >= 0 then
 		rainAmount = FORCE_RAIN
 	end
@@ -629,7 +623,7 @@ function widget:DrawWorld()
 			debugLast = now
 			spEcho(string.format(
 					"[GFX Rain] src=%s  rain=%.3f  war=%.3f  visDensity=%.3f  drops=%d  splashes=%d  motes=%d  t=%.1f",
-					(wg and wg.rain) and "WG.weather" or "atmo-fallback",
+					(wg and wg.rain) and "WG.weather" or "none",
 					rainAmount, warAmount, visDensity, dropCount, splashCount, moteCount, t))
 		end
 	end
