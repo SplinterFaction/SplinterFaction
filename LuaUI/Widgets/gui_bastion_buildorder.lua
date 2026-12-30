@@ -119,7 +119,7 @@ local showBuild, showOrders = false, false
 local activeCmdID
 
 local lastHoverSound    -- id of the command the hover sound last played for
-local hovered           -- {cards = buildCards or orderCards, index = n} while the mouse is on a card
+local hovered           -- {cards = a function giving buildCards or orderCards, index = n} while the mouse is on a card
 local orderRect         -- {x1, y1, x2, y2} in screen pixels, y up
 local buildRect
 
@@ -809,11 +809,16 @@ end
 --------------------------------------------------------------------------------
 
 local function HoveredCommand()
-	local cmd = hovered and hovered.cards[hovered.index]
+	-- The lists are made anew whenever the commands are read again (a unit
+	-- made or lost anywhere does it), so the hover names its list by the
+	-- function that gives it, never by a list it was once given: the mouse
+	-- can stay still on a card, and nothing would say so again.
+	local list = hovered and hovered.cards()
+	local cmd = list and list[hovered.index]
 	if not cmd then
 		return nil
 	end
-	local visible = (hovered.cards == buildCards and showBuild) or (hovered.cards == orderCards and showOrders)
+	local visible = (list == buildCards and showBuild) or (list == orderCards and showOrders)
 	if not visible then
 		return nil
 	end
@@ -894,8 +899,8 @@ local function Listen(containerId, attribute, cards)
 			hovered = nil
 			return
 		end
-		if not hovered or hovered.cards ~= list or hovered.index ~= index then
-			hovered = {cards = list, index = index}
+		if not hovered or hovered.cards ~= cards or hovered.index ~= index then
+			hovered = {cards = cards, index = index}
 		end
 		-- one sound per card, however often it is entered
 		if cmd.id ~= lastHoverSound then
