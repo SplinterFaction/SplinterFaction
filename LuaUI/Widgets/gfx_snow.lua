@@ -128,6 +128,7 @@ local previousFps				= (maxFps + minFps) / 1.75
 local particleStep				= math.floor(particleSteps / 1.33)
 if particleStep < 1 then particleStep = 1 end
 local currentMapname = Game.mapName:lower()
+local MW = VFS.Include("LuaUI/Widgets/Include/map_weather.lua") -- what the map says about its weather
 local particleLists = {}
 local particleDensityMax = 0
 local particleDensity = 0
@@ -391,6 +392,10 @@ function widget:Initialize()
 		elseif snowMaps[currentMapname] == false then
 			enabled = false
 		end
+	end
+	-- a map without weather has no snow either, whatever its name
+	if not MW.enabled then
+		enabled = false
 	end
 	-- save enabled snow state
 	if enabled and keywordFound then
