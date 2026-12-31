@@ -74,7 +74,7 @@ local PLACEMENT_TIMEOUT_FRAMES = 900
 local ADVANCE_FRAMES = 90
 
 -- Message bytes: \138 = faction choice (existing), \139 = spot select, \140 = confirm,
--- \141 = position select in a start box ("\141" .. x .. " " .. z)
+-- \141 = position select ("\141" .. x .. " " .. z): in a start box, or in the zone of the selected spot
 local FACTION_BYTE  = "\138"
 local SELECT_BYTE   = "\139"
 local CONFIRM_BYTE  = "\140"
@@ -113,13 +113,17 @@ local isFFA        = false
 
 -- How the placement phase works, decided in GameStart from what the lobby set:
 --   "spots"  the lobby gave fixed or random positions: each team picks one of
---            the map's start spots (everything above)
+--            the map's start spots (everything above), and may then pick
+--            where inside that spot's zone it starts.  In a free-for-all the
+--            spots are handed out by the game (spotsAssigned), and only the
+--            position inside the zone is the player's to pick.
 --   "boxes"  the lobby gave start boxes ("choose in game"): each team picks any
 --            position inside its allyteam's box
 -- Published as the game rules param "placementMode".
 local placementMode = "spots"
 local startBoxes    = {}   -- allyTeamID → {x1, z1, x2, z2}, for allyteams the lobby gave a box
-local boxPos        = {}   -- teamID → {x, z}: the position picked in box mode
+local boxPos        = {}   -- teamID → {x, z}: the position picked, in its box or in its spot's zone
+local spotsAssigned = false -- free-for-all: the game gave each team its spot
 
 -- Commanders picked closer together than this (two allies clicking the same
 -- place) are moved apart when they spawn.
@@ -313,6 +317,19 @@ local function AssignSpot(teamID, spotIdx)
 		" (now " .. ClaimCount(spotIdx) .. " claim(s))")
 end
 
+-- Give a team a spot without confirming it: the player may still pick where
+-- in the spot's zone to start, and confirms it themselves.
+local function GiveSpot(teamID, spotIdx)
+	local prev = selectedSpots[teamID]
+	if prev and ClaimHas(prev, teamID) then
+		ClaimRemove(prev, teamID)
+	end
+	ClaimAdd(spotIdx, teamID)
+	selectedSpots[teamID] = spotIdx
+	Spring.SetTeamRulesParam(teamID, "claimedSpot",  spotIdx, ALLIED)
+	Spring.SetTeamRulesParam(teamID, "selectedSpot", spotIdx, ALLIED)
+end
+
 --------------------------------------------------------------------------------
 -- Start boxes ("boxes" placement mode)
 --------------------------------------------------------------------------------
@@ -358,6 +375,15 @@ local function SetBoxPos(teamID, x, z)
 	boxPos[teamID] = { x, z }
 	Spring.SetTeamRulesParam(teamID, "placeX", x, ALLIED)
 	Spring.SetTeamRulesParam(teamID, "placeZ", z, ALLIED)
+end
+
+-- Forget a team's picked position (it moved to another spot).
+local function ClearBoxPos(teamID)
+	if boxPos[teamID] then
+		boxPos[teamID] = nil
+		Spring.SetTeamRulesParam(teamID, "placeX", -1, ALLIED)
+		Spring.SetTeamRulesParam(teamID, "placeZ", -1, ALLIED)
+	end
 end
 
 local function ConfirmBoxPos(teamID)
@@ -699,7 +725,7 @@ function gadget:RecvLuaMsg(msg, playerID)
 
 		-- ── Position in a start box (tentative) ──────────────────────────────────
 	elseif firstByte == BOX_BYTE then
-		if phase ~= "placement" or placementMode ~= "boxes" then return end
+		if phase ~= "placement" then return end
 
 		local sx, sz = msg:match("^.(%-?%d+%.?%d*) (%-?%d+%.?%d*)$")
 		local x, z = tonumber(sx), tonumber(sz)
@@ -708,13 +734,20 @@ function gadget:RecvLuaMsg(msg, playerID)
 		local teamID = SenderTeam(playerID)
 		if not teamID then return end   -- a spectator has no say
 		if placementConfirmed[teamID] then return end   -- already locked
-		if not InTeamStartBox(teamID, x, z) then return end
+		if placementMode == "boxes" then
+			if not InTeamStartBox(teamID, x, z) then return end
+		else
+			-- inside the zone of the spot the team has selected
+			local spotIdx = selectedSpots[teamID]
+			if not spotIdx or not GG.StartSpots or not GG.StartSpots.InZone(spotIdx, x, z) then return end
+		end
 
 		SetBoxPos(teamID, x, z)
 
 		-- ── Spot selection (tentative) ────────────────────────────────────────────
 	elseif firstByte == SELECT_BYTE then
 		if phase ~= "placement" or placementMode ~= "spots" then return end
+		if spotsAssigned then return end   -- free-for-all: the game hands the spots out
 
 		local spotIdx = tonumber(msg:sub(2) or "0")
 		if not spotIdx or not mapSpots[spotIdx] then return end
@@ -747,6 +780,9 @@ function gadget:RecvLuaMsg(msg, playerID)
 			Spring.SetTeamRulesParam(teamID, "claimedSpot", -1, ALLIED)
 		end
 
+		if prev ~= spotIdx then
+			ClearBoxPos(teamID)   -- a position picked in the old spot's zone
+		end
 		ClaimAdd(spotIdx, teamID)
 		selectedSpots[teamID] = spotIdx
 		Spring.SetTeamRulesParam(teamID, "claimedSpot",  spotIdx, ALLIED)
@@ -832,9 +868,30 @@ function gadget:GameFrame(n)
 					end
 				end
 
+				-- Free-for-all: the game hands the spots out, spread as evenly
+				-- over the map as they allow.  A player only picks where in
+				-- the spot's zone to start.
+				if placementMode == "spots" and isFFA and GG.StartSpots and GG.StartSpots.AssignFFA then
+					local given = GG.StartSpots.AssignFFA(allNonGaiaTeams)
+					spotsAssigned = true
+					Spring.SetGameRulesParam("spotsAssigned", 1)
+					for _, teamID in ipairs(allNonGaiaTeams) do
+						local spotIdx = given[teamID]
+						if spotIdx then
+							if IsTeamAI(teamID) then
+								AssignSpot(teamID, spotIdx)
+								placementConfirmed[teamID] = true
+							else
+								GiveSpot(teamID, spotIdx)
+								Spring.Echo("[Game Spawn] Gave spot " .. spotIdx .. " to team " .. teamID)
+							end
+						end
+					end
+				end
+
 				-- AI teams: auto-place and confirm immediately
 				for _, teamID in ipairs(allNonGaiaTeams) do
-					if placementMode == "spots" and IsTeamAI(teamID) then
+					if placementMode == "spots" and IsTeamAI(teamID) and not placementConfirmed[teamID] then
 						local spotIdx = AutoSelectSpot(teamID)
 						if spotIdx then
 							AssignSpot(teamID, spotIdx)
@@ -910,7 +967,10 @@ function gadget:GameFrame(n)
 			for _, teamID in ipairs(humanTeams) do
 				if not placementConfirmed[teamID] then
 					Spring.Echo("[Game Spawn] Team " .. teamID .. " placement timed out — auto-placing")
-					local spotIdx = AutoSelectSpot(teamID)
+					-- the spot it had selected (or was given) stands, and so
+					-- does a position it picked there; otherwise the best
+					-- spot left
+					local spotIdx = selectedSpots[teamID] or AutoSelectSpot(teamID)
 					if spotIdx then
 						AssignSpot(teamID, spotIdx)
 					end
@@ -932,20 +992,33 @@ function gadget:GameFrame(n)
 				end
 			end
 
-			-- Spawn placed teams.  A single occupant spawns at the spot centre; a
-			-- shared spot spreads its occupants evenly around a small ring so the
-			-- commanders don't stack on top of each other.
+			-- Spawn placed teams.  A team that picked a position inside its
+			-- spot's zone starts there.  Otherwise a single occupant starts at
+			-- the spot centre, and those sharing a spot are spread evenly around
+			-- a small ring so the commanders don't stack on top of each other.
 			local SHARE_RADIUS = 96   -- elmos between ring centre and each commander
-			for spotIdx, teamList in pairs(spotTeams) do
+			local spotOrder = {}
+			for spotIdx in pairs(spotTeams) do spotOrder[#spotOrder + 1] = spotIdx end
+			table.sort(spotOrder)
+			for _, spotIdx in ipairs(spotOrder) do
+				local teamList = spotTeams[spotIdx]
 				local spot = mapSpots[spotIdx]
-				if #teamList == 1 then
-					SpawnStartUnit(teamList[1], spot.x, spot.z)
-				else
-					local r = SHARE_RADIUS + 24 * (#teamList - 2)   -- widen slightly for 3+
-					for k, teamID in ipairs(teamList) do
+				local placed = {}
+				local r = SHARE_RADIUS + 24 * (#teamList - 2)   -- widen slightly for 3+
+				for k, teamID in ipairs(teamList) do
+					local x, z
+					local pos = boxPos[teamID]
+					if pos and GG.StartSpots and GG.StartSpots.InZone(spotIdx, pos[1], pos[2]) then
+						x, z = pos[1], pos[2]
+					elseif #teamList == 1 then
+						x, z = spot.x, spot.z
+					else
 						local ang = (k - 1) / #teamList * 2 * math.pi
-						SpawnStartUnit(teamID, spot.x + r * math.cos(ang), spot.z + r * math.sin(ang))
+						x, z = spot.x + r * math.cos(ang), spot.z + r * math.sin(ang)
 					end
+					x, z = SeparateFrom(x, z, placed)
+					placed[#placed + 1] = { x, z }
+					SpawnStartUnit(teamID, x, z)
 				end
 			end
 

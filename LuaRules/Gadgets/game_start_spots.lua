@@ -4,12 +4,19 @@
 --  file:    game_start_spots.lua
 --  brief:   builds the list of start spots used by the placement phase
 --
---  Reads start positions from the map's mapinfo.lua, moves any that sit in the
---  void on voidwater maps onto nearby land, and throws the set away if spots
---  overlap (a sure sign they're placeholder data).  A two-sided game is then
---  split along a line through the middle of the map, chosen from the map's
---  symmetry and its own spots, and each side is topped up with invented spots
---  on level, buildable ground until it has a choice of where to start.
+--  Reads the map's start positions (mapinfo.lua, or the .smd file of an older
+--  map), moves any that sit in the void on voidwater maps onto nearby land,
+--  and throws the set away when the mapper plainly did not place it (spots on
+--  top of one another, or all bunched on one part of the map).
+--
+--  Every spot is the middle of a zone: the player who has the spot may start
+--  anywhere inside it (LuaRules/Configs/start_zone.lua).  The map's own spots
+--  are used as they are.  Spots are only invented, on level buildable ground,
+--  when the map has none worth using or fewer than there are players.
+--
+--  A two-sided game is split along a line through the middle of the map,
+--  chosen from the map's symmetry and its own spots.  In a free-for-all each
+--  player is given a spot, spread as evenly over the map as its spots allow.
 --  Publishes the result through GG.StartSpots and game rules params.
 --
 --  A map the rules get wrong can be given its own divide or spots in
@@ -65,6 +72,15 @@ end
 
 local DUPLICATE_RADIUS  = 128   -- elmos; spots closer than this are one spot
 local MIN_SPOTS         = 2     -- always keep at least this many usable spots
+local LOPSIDED_SHARE    = 0.2   -- spots whose middle is this share of the map from the map's middle were not placed with care
+
+-- The zone around a spot: its radius is a share of the distance to the
+-- nearest other spot, so zones never meet, within limits.
+local ZONE_SHARE = 0.4
+local ZONE_MIN   = 256   -- elmos
+local ZONE_MAX   = 768   -- elmos
+
+local ZoneOK = VFS.Include("LuaRules/Configs/start_zone.lua")
 
 -- Voidwater maps (asteroids, floating islands): the engine draws nothing where
 -- the ground is at or below the waterline, so that area is empty space and a
@@ -580,19 +596,20 @@ local function ChooseDivide(symmetric, c1, c2)
 end
 
 --------------------------------------------------------------------------------
--- Extra start spots
+-- Invented start spots
 --
--- The map's own spots are kept, and each side is topped up with invented ones
--- until it has a choice: EXTRA_CHOICES more spots than players, never fewer
--- than MIN_SIDE_SPOTS.  An invented spot is on mostly level, dry ground with
--- room to build, on land the game is played on, on its own side and back from
--- the divide, and well apart from every other spot.  On a symmetric map they
--- are invented in matching pairs, one each side, so both sides get the same
--- choices.
+-- The map's own spots are kept as they are: the zone around each one is the
+-- choice a player gets.  Spots are invented only when a side has fewer than
+-- it has players, or when the map has no spots worth using; then each side
+-- gets a few to choose from.  An invented spot is on mostly level, dry ground
+-- with room to build, on land the game is played on, on its own side and back
+-- from the divide, and well apart from every other spot.  On a symmetric map
+-- they are invented in matching pairs, one each side, so both sides get the
+-- same choices.
 --------------------------------------------------------------------------------
 
-local MIN_SIDE_SPOTS  = 4      -- a side always has at least this many spots to choose from
-local EXTRA_CHOICES   = 2      -- ... and at least this many more than it has players
+local INVENTED_MIN    = 3      -- when every spot is invented, a side gets at least this many
+local INVENTED_SPARE  = 1      -- ... and at least this many more than it has players
 local CANDIDATE_STEP  = 128    -- elmos between candidate positions
 local EDGE_MARGIN     = 384    -- elmos; keep invented spots off the map edge
 local MIN_SEPARATION  = 512    -- elmos; invented spots are never closer than this to another spot
@@ -602,7 +619,8 @@ local IDEAL_RESOURCES = 3      -- this many nearby resources scores full marks
 local FRONT_MIN_SHARE = 0.10   -- invented spots stay at least this share of the map back from the divide,
 local FRONT_MAX_SHARE = 0.20   -- at most this share (the map's own spots set it in between)
 local DEADBAND_SHARE  = 0.03   -- a map spot this close to the divide belongs to neither side
-local CENTRE_SHARE    = 0.22   -- with no divide (FFA, 3+ sides), invented spots stay this share of the map from its middle
+local CENTRE_SHARE    = 0.22   -- with no divide (FFA, 3+ sides), invented spots stay this share of the map from its middle,
+                               -- and a free-for-all leaves a map spot that close to the middle empty while it can
 
 local resourcePoints = nil
 
@@ -861,6 +879,20 @@ local function Build()
 		Spring.Echo("[Start Spots] Overlapping start positions — discarding the map's spots, inventing a full set")
 		mapSpots = {}
 	end
+	if #mapSpots >= 2 and not mapConfig.spots then
+		-- Spots laid out with any care sit around the middle of the map.  A
+		-- set bunched on one part of it is as good as none.
+		local cx, cz = 0, 0
+		for _, s in ipairs(mapSpots) do cx = cx + s.x; cz = cz + s.z end
+		cx, cz = cx / #mapSpots / Game.mapSizeX - 0.5, cz / #mapSpots / Game.mapSizeZ - 0.5
+		local off = math.sqrt(cx * cx + cz * cz)
+		Spring.Echo(string.format("[Start Spots] The map's spots are centred %.2f of the map from its middle", off))
+		if off > LOPSIDED_SHARE then
+			Spring.Echo("[Start Spots] Start positions bunched on one part of the map — discarding them, inventing a full set")
+			mapSpots = {}
+		end
+	end
+	local allInvented = (#mapSpots == 0)
 
 	BuildTerrain()
 	MarkSpotRegions()
@@ -978,8 +1010,13 @@ local function Build()
 		local function OnLow(c)  return SideDist(divide, c.x, c.z) <= -front end
 		local function OnHigh(c) return SideDist(divide, c.x, c.z) >=  front end
 
+		-- With the map's own spots, a side only needs one per player.  When
+		-- every spot is invented, each side gets a few to choose from.
 		local most = math.max(atTeamCounts[lowTeam], atTeamCounts[highTeam])
-		local target = extras and math.max(MIN_SIDE_SPOTS, most + EXTRA_CHOICES) or 0
+		local target = most
+		if allInvented and extras then
+			target = math.max(INVENTED_MIN, most + INVENTED_SPARE)
+		end
 
 		-- Matching pairs first, while the two sides are level and both short.
 		local sym = pairable[divide] and divide or (pairable.rot and "rot") or nil
@@ -1005,7 +1042,10 @@ local function Build()
 		-- FFA, three or more sides, or one side alone: top the whole set up,
 		-- then (for sides) hand the spots out by distance.
 		----------------------------------------------------------------------
-		local target = extras and (teamCount + math.max(EXTRA_CHOICES, math.ceil(teamCount / 2))) or 0
+		local target = teamCount
+		if allInvented and extras then
+			target = teamCount + math.max(INVENTED_SPARE, math.ceil(teamCount / 3))
+		end
 		-- Invented spots keep out of the middle of the map, where everyone meets.
 		local midX, midZ = Game.mapSizeX / 2, Game.mapSizeZ / 2
 		local midR = CENTRE_SHARE * math.min(Game.mapSizeX, Game.mapSizeZ)
@@ -1076,14 +1116,31 @@ local function Build()
 	-- The terrain grid is only needed while building.
 	terrain, candidates, resourcePoints = nil, nil, nil
 
+	-- Each spot's zone.
+	for i, spot in ipairs(mapSpots) do
+		local nearest = math.huge
+		for j, other in ipairs(mapSpots) do
+			if j ~= i then
+				local dx, dz = spot.x - other.x, spot.z - other.z
+				local d = math.sqrt(dx * dx + dz * dz)
+				if d < nearest then nearest = d end
+			end
+		end
+		spot.r = math.max(ZONE_MIN, math.min(ZONE_MAX, ZONE_SHARE * nearest))
+		if spot.r > ZONE_SHARE * nearest + 1 then
+			-- never across a neighbour's zone, however close the two are
+			spot.r = math.max(96, 0.5 * nearest - 16)
+		end
+	end
+
 	if #mapSpots == 0 then
 		Spring.Echo("[Start Spots] No usable start positions and none could be invented — skipping placement phase")
 		return
 	end
 
 	for i, spot in ipairs(mapSpots) do
-		Spring.Echo(string.format("[Start Spots]   spot[%d] (%.0f, %.0f) → allyteam %d%s",
-		                          i, spot.x, spot.z, spot.allyteam, spot.synthetic and "  (invented)" or ""))
+		Spring.Echo(string.format("[Start Spots]   spot[%d] (%.0f, %.0f) → allyteam %d  zone %.0f%s",
+		                          i, spot.x, spot.z, spot.allyteam, spot.r, spot.synthetic and "  (invented)" or ""))
 	end
 
 	-- Broadcast spot positions and side assignments for widget display.
@@ -1091,11 +1148,13 @@ local function Build()
 	-- team rules params with allied-only visibility (see AssignSpot).
 	Spring.SetGameRulesParam("spotCount", #mapSpots)
 	Spring.SetGameRulesParam("isFFA", isFFA and 1 or 0)
+	Spring.SetGameRulesParam("startVoidWater", voidWater and 1 or 0)
 	for i, spot in ipairs(mapSpots) do
 		Spring.SetGameRulesParam("spot_" .. i .. "_x",  spot.x)
 		Spring.SetGameRulesParam("spot_" .. i .. "_z",  spot.z)
 		Spring.SetGameRulesParam("spot_" .. i .. "_at", spot.allyteam)
 		Spring.SetGameRulesParam("spot_" .. i .. "_synth", spot.synthetic and 1 or 0)
+		Spring.SetGameRulesParam("spot_" .. i .. "_r",  spot.r)
 	end
 end
 
@@ -1110,6 +1169,136 @@ GG.StartSpots = {
 	Get = function()
 		if not built then Build() end
 		return mapSpots, isFFA
+	end,
+
+	-- May the team that has spot `spotIdx` start at (x, z)?
+	InZone = function(spotIdx, x, z)
+		local spot = mapSpots[spotIdx]
+		if not spot or not x or not z then return false end
+		return ZoneOK(spot.x, spot.z, spot.r or 0, x, z, voidWater)
+	end,
+
+	-- Free-for-all: give each team in `teamIDs` a spot of its own.  The spots
+	-- used are the set that keeps the players farthest apart (every other
+	-- base of a ring, opposite corners, ...); which player gets which is
+	-- random.  Returns teamID → spotIdx; a team is left out when there are
+	-- more teams than spots.
+	AssignFFA = function(teamIDs)
+		if not built then Build() end
+		local result = {}
+
+		-- The spots to hand out.  One in the middle of the map (the hill
+		-- everyone else fights over) is left empty while there are enough
+		-- without it.
+		local pool, middle = {}, {}
+		local midX, midZ = Game.mapSizeX / 2, Game.mapSizeZ / 2
+		local midR = CENTRE_SHARE * math.min(Game.mapSizeX, Game.mapSizeZ)
+		for i, spot in ipairs(mapSpots) do
+			local dx, dz = spot.x - midX, spot.z - midZ
+			if dx * dx + dz * dz < midR * midR then
+				middle[#middle + 1] = i
+			else
+				pool[#pool + 1] = i
+			end
+		end
+		if #pool < #teamIDs then
+			for _, i in ipairs(middle) do pool[#pool + 1] = i end
+			table.sort(pool)
+		end
+
+		local M, N = #pool, math.min(#teamIDs, #pool)
+		if N == 0 then return result end
+
+		-- dist[a][b]: between the a-th and b-th spot of the pool
+		local dist = {}
+		for i = 1, M do
+			dist[i] = {}
+			for j = 1, M do
+				local dx, dz = mapSpots[pool[i]].x - mapSpots[pool[j]].x, mapSpots[pool[i]].z - mapSpots[pool[j]].z
+				dist[i][j] = math.sqrt(dx * dx + dz * dz)
+			end
+		end
+
+		-- Score a set: the closest two of its spots first, then how far each
+		-- is from its nearest neighbour on average.
+		local function Score(set)
+			local closest, total = math.huge, 0
+			for a = 1, #set do
+				local near = math.huge
+				for b = 1, #set do
+					if a ~= b then
+						local d = dist[set[a]][set[b]]
+						if d < near then near = d end
+					end
+				end
+				if near < closest then closest = near end
+				if near < math.huge then total = total + near end
+			end
+			return closest, total
+		end
+
+		local best = {}          -- every set that ties for best
+		local bestClosest, bestTotal = -1, -1
+		local function Consider(set)
+			local closest, total = Score(set)
+			local tie = math.abs(closest - bestClosest) <= 1 and math.abs(total - bestTotal) <= N
+			if tie then
+				local copy = {}
+				for k = 1, #set do copy[k] = set[k] end
+				best[#best + 1] = copy
+			elseif closest > bestClosest + 1 or (math.abs(closest - bestClosest) <= 1 and total > bestTotal) then
+				local copy = {}
+				for k = 1, #set do copy[k] = set[k] end
+				best = { copy }
+				bestClosest, bestTotal = closest, total
+			end
+		end
+
+		-- How many sets there are to try: every one when that is few enough,
+		-- otherwise one farthest-first set from each starting spot.
+		local combos = 1
+		for k = 1, N do combos = combos * (M - N + k) / k end
+		if combos <= 20000 then
+			local set = {}
+			local function Choose(from, k)
+				if k > N then Consider(set); return end
+				for i = from, M - (N - k) do
+					set[k] = i
+					Choose(i + 1, k + 1)
+				end
+				set[k] = nil
+			end
+			Choose(1, 1)
+		else
+			for start = 1, M do
+				local set, used = { start }, { [start] = true }
+				while #set < N do
+					local pick, pickD = nil, -1
+					for i = 1, M do
+						if not used[i] then
+							local near = math.huge
+							for _, j in ipairs(set) do
+								if dist[i][j] < near then near = dist[i][j] end
+							end
+							if near > pickD then pick, pickD = i, near end
+						end
+					end
+					set[#set + 1] = pick
+					used[pick] = true
+				end
+				table.sort(set)
+				Consider(set)
+			end
+		end
+
+		local set = best[math.random(1, #best)]
+		-- shuffle which team gets which spot
+		for k = #set, 2, -1 do
+			local j = math.random(1, k)
+			set[k], set[j] = set[j], set[k]
+		end
+		for k = 1, N do result[teamIDs[k]] = pool[set[k]] end
+		return result
 	end,
 
 	-- Last line of defense for anything about to be spawned.  On voidwater
