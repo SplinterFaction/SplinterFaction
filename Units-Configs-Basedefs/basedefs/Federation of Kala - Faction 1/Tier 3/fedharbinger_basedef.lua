@@ -97,12 +97,12 @@ unitDef                    = {
 		[1]                      = {
 			def                  = "mainplasmacannon",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP BUILDING GROUND",
+			onlyTargetCategory    = "SHIP BUILDING GROUND HOVER",
 		},
 		[2]                      = {
 			def                  = "plasmacannon",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP BUILDING GROUND",
+			onlyTargetCategory    = "SHIP BUILDING GROUND HOVER",
 			mainDir = "1 0 0",
 			maxAngleDif = 180,
 
@@ -110,33 +110,33 @@ unitDef                    = {
 		[3]                      = {
 			def                  = "plasmacannon",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP BUILDING GROUND",
+			onlyTargetCategory    = "SHIP BUILDING GROUND HOVER",
 			mainDir = "1 0 0",
 			maxAngleDif = 180,
 		},
 		[4]                      = {
 			def                  = "plasmacannon",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP BUILDING GROUND",
+			onlyTargetCategory    = "SHIP BUILDING GROUND HOVER",
 			mainDir = "-1 0 0",
 			maxAngleDif = 180,
 		},
 		[5]                      = {
 			def                  = "plasmacannon",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP BUILDING GROUND",
+			onlyTargetCategory    = "SHIP BUILDING GROUND HOVER",
 			mainDir = "-1 0 0",
 			maxAngleDif = 180,
 		},
 		[6]                      = {
 			def                  = "missile",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP BUILDING GROUND",
+			onlyTargetCategory    = "SHIP BUILDING GROUND HOVER",
 		},
 		[7]                      = {
 			def                  = "particlebeamcannon",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP BUILDING GROUND",
+			onlyTargetCategory    = "SHIP BUILDING GROUND HOVER",
 			mainDir = "0 0 1",
 			maxAngleDif = 120,
 		},

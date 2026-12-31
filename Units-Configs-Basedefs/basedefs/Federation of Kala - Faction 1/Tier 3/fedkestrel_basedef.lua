@@ -82,7 +82,7 @@ unitDef = {
 			def                = "particlebeamcannon",
 			mainDir            = "0 0 1",
 			maxAngleDif        = 200,
-			onlyTargetCategory = "AIR SHIP GROUND BUILDING",
+			onlyTargetCategory = "AIR SHIP GROUND BUILDING HOVER",
 		},
 	},
 

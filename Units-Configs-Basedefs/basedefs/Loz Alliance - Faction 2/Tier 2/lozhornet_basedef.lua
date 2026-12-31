@@ -108,7 +108,7 @@ unitDef                    = {
 		[2]                      = {
 			def                  = "air2groundmissile",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "GROUND BUILDING SHIP",
+			onlyTargetCategory    = "GROUND BUILDING SHIP HOVER",
 			mainDir = "0 0 1",
 			maxAngleDif = 200,
 		},

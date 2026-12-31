@@ -77,7 +77,7 @@ unitDef = {
 		[1] = {
 			badTargetCategory  = "GROUND",
 			def                = "missile",
-			onlyTargetCategory = "GROUND BUILDING",
+			onlyTargetCategory = "GROUND BUILDING HOVER",
 		},
 	},
 

@@ -80,18 +80,18 @@ unitDef                    = {
 		[1]                      = {
 			def                  = "railgun",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "GROUND BUILDING SHIP",
+			onlyTargetCategory    = "GROUND BUILDING SHIP HOVER",
 		},
 		-- The two front pulse lasers: one weapon each, so each aims and fires on its own.
 		[2]                      = {
 			def                  = "lasercannon",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "GROUND BUILDING SHIP",
+			onlyTargetCategory    = "GROUND BUILDING SHIP HOVER",
 		},
 		[3]                      = {
 			def                  = "lasercannon",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "GROUND BUILDING SHIP",
+			onlyTargetCategory    = "GROUND BUILDING SHIP HOVER",
 		},
 		-- The two side guns: one weapon each, so each picks its own target.
 		-- No category limits: they shoot at whatever is in range.

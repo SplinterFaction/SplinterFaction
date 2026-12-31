@@ -91,14 +91,14 @@ unitDef                    = {
 			--mainDir = "0 0 1", -- x:0 y:0 z:1 => that's forward!
 			--maxAngleDif = 180,
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "GROUND BUILDING SHIP",
+			onlyTargetCategory    = "GROUND BUILDING SHIP HOVER",
 		},
 		[2]                      = {
 			def                  = "particlebeamcannon",
 			--mainDir = "0 0 1", -- x:0 y:0 z:1 => that's forward!
 			--maxAngleDif = 180,
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "GROUND BUILDING SHIP",
+			onlyTargetCategory    = "GROUND BUILDING SHIP HOVER",
 			slaveto				 = 1,
 		},
 	},

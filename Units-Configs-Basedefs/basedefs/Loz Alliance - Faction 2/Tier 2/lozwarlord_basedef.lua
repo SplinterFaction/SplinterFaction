@@ -81,25 +81,25 @@ unitDef                    = {
 		[1]                      = {
 			def                  = "plasmacannon",
 			badTargetCategory     = "SHIP GROUND",
-			onlyTargetCategory    = "SHIP GROUND BUILDING",
+			onlyTargetCategory    = "SHIP GROUND BUILDING HOVER",
 		},
 		[2]                      = {
 			def                  = "plasmacannon",
 			badTargetCategory     = "SHIP GROUND",
-			onlyTargetCategory    = "SHIP GROUND BUILDING",
+			onlyTargetCategory    = "SHIP GROUND BUILDING HOVER",
 		},
 		[3]                      = {
 			def                  = "plasmacannon",
 			badTargetCategory     = "SHIP GROUND",
-			onlyTargetCategory    = "SHIP GROUND BUILDING",
+			onlyTargetCategory    = "SHIP GROUND BUILDING HOVER",
 		},
 		[4]                      = {
 			def                  = "lightningcannon",
-			onlyTargetCategory    = "AIR SHIP GROUND BUILDING",
+			onlyTargetCategory    = "AIR SHIP GROUND BUILDING HOVER",
 		},
 		[5]                      = {
 			def                  = "lightningcannon",
-			onlyTargetCategory    = "AIR SHIP GROUND BUILDING",
+			onlyTargetCategory    = "AIR SHIP GROUND BUILDING HOVER",
 		},
 	},
 	customParams                 = {

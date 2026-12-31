@@ -73,37 +73,37 @@ unitDef = {
 		[1] = {
 			badTargetCategory  = "BUILDING",
 			def                = "mainplasmacannon",
-			onlyTargetCategory = "SHIP BUILDING GROUND",
+			onlyTargetCategory = "SHIP BUILDING GROUND HOVER",
 		},
 		[2] = {
 			badTargetCategory  = "BUILDING",
 			def                = "mainplasmacannon",
-			onlyTargetCategory = "SHIP BUILDING GROUND",
+			onlyTargetCategory = "SHIP BUILDING GROUND HOVER",
 		},
 		[3] = {
 			badTargetCategory  = "BUILDING",
 			def                = "mainplasmacannon",
-			onlyTargetCategory = "SHIP BUILDING GROUND",
+			onlyTargetCategory = "SHIP BUILDING GROUND HOVER",
 		},
 		[4] = {
 			badTargetCategory  = "BUILDING",
 			def                = "plasmacannon",
-			onlyTargetCategory = "SHIP BUILDING GROUND",
+			onlyTargetCategory = "SHIP BUILDING GROUND HOVER",
 		},
 		[5] = {
 			badTargetCategory  = "BUILDING",
 			def                = "plasmacannon",
-			onlyTargetCategory = "SHIP BUILDING GROUND",
+			onlyTargetCategory = "SHIP BUILDING GROUND HOVER",
 		},
 		[6] = {
 			badTargetCategory  = "BUILDING",
 			def                = "plasmacannon",
-			onlyTargetCategory = "SHIP BUILDING GROUND",
+			onlyTargetCategory = "SHIP BUILDING GROUND HOVER",
 		},
 		[7] = {
 			badTargetCategory  = "BUILDING",
 			def                = "plasmacannon",
-			onlyTargetCategory = "SHIP BUILDING GROUND",
+			onlyTargetCategory = "SHIP BUILDING GROUND HOVER",
 		},
 		[8] = {
 			def                = "aamissile",

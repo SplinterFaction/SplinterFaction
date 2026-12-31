@@ -80,7 +80,7 @@ unitDef                    = {
 	weapons                      = {
 		[1]                      = {
 			def                  = "lightningcannon",
-			onlyTargetCategory    = "GROUND BUILDING AIR SHIP",
+			onlyTargetCategory    = "GROUND BUILDING AIR SHIP HOVER",
 		},
 	},
 	customParams                 = {

@@ -73,32 +73,32 @@ unitDef = {
 		[1] = {
 			badTargetCategory  = "SHIP GROUND",
 			def                = "lightningcannon",
-			onlyTargetCategory = "SHIP GROUND BUILDING",
+			onlyTargetCategory = "SHIP GROUND BUILDING HOVER",
 		},
 		[2] = {
 			badTargetCategory  = "SHIP GROUND",
 			def                = "lightningcannon",
-			onlyTargetCategory = "SHIP GROUND BUILDING",
+			onlyTargetCategory = "SHIP GROUND BUILDING HOVER",
 		},
 		[3] = {
 			badTargetCategory  = "SHIP GROUND",
 			def                = "lasercannon",
-			onlyTargetCategory = "SHIP GROUND BUILDING",
+			onlyTargetCategory = "SHIP GROUND BUILDING HOVER",
 		},
 		[4] = {
 			badTargetCategory  = "SHIP GROUND",
 			def                = "lasercannon",
-			onlyTargetCategory = "SHIP GROUND BUILDING",
+			onlyTargetCategory = "SHIP GROUND BUILDING HOVER",
 		},
 		[5] = {
 			badTargetCategory  = "SHIP GROUND",
 			def                = "lasercannon",
-			onlyTargetCategory = "SHIP GROUND BUILDING",
+			onlyTargetCategory = "SHIP GROUND BUILDING HOVER",
 		},
 		[6] = {
 			badTargetCategory  = "SHIP GROUND",
 			def                = "lasercannon",
-			onlyTargetCategory = "SHIP GROUND BUILDING",
+			onlyTargetCategory = "SHIP GROUND BUILDING HOVER",
 		},
 		[7] = {
 			def                = "aalightning",

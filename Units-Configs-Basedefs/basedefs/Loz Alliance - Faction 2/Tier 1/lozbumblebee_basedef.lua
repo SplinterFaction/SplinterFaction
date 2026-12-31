@@ -103,7 +103,7 @@ unitDef                    = {
 		[1]                      = {
 			def                  = "bomb", -- dropped by LuaRules/Gadgets/unit_lua_bombs.lua, never by the engine
 			badTargetCategory    = "GROUND",
-			onlyTargetCategory   = "GROUND BUILDING SHIP SUBMARINE",
+			onlyTargetCategory   = "GROUND BUILDING SHIP SUBMARINE HOVER",
 		},
 		[2]                      = {
 			def                  = "laser",

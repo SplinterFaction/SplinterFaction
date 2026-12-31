@@ -92,40 +92,40 @@ unitDef                    = {
 			--mainDir = "0 0 1", -- x:0 y:0 z:1 => that's forward!
 			--maxAngleDif = 180,
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP GROUND BUILDING",
+			onlyTargetCategory    = "SHIP GROUND BUILDING HOVER",
 		},
 		[2]                      = {
 			def                  = "plasmacannon",
 			--mainDir = "0 0 1", -- x:0 y:0 z:1 => that's forward!
 			--maxAngleDif = 180,
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP GROUND BUILDING",
+			onlyTargetCategory    = "SHIP GROUND BUILDING HOVER",
 		},
 		[3]                      = {
 			def                  = "plasmacannon",
 			--mainDir = "0 0 1", -- x:0 y:0 z:1 => that's forward!
 			--maxAngleDif = 180,
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP GROUND BUILDING",
+			onlyTargetCategory    = "SHIP GROUND BUILDING HOVER",
 		},
 		[4]                      = {
 			def                  = "clusterrockets",
 			--mainDir = "0 0 1", -- x:0 y:0 z:1 => that's forward!
 			--maxAngleDif = 180,
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP GROUND BUILDING",
+			onlyTargetCategory    = "SHIP GROUND BUILDING HOVER",
 		},
 		[5]                      = {
 			def                  = "clusterrockets",
 			--mainDir = "0 0 1", -- x:0 y:0 z:1 => that's forward!
 			--maxAngleDif = 180,
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP GROUND BUILDING",
+			onlyTargetCategory    = "SHIP GROUND BUILDING HOVER",
 		},
 		[6]                      = {
 			def                  = "missile",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP GROUND BUILDING",
+			onlyTargetCategory    = "SHIP GROUND BUILDING HOVER",
 		},
 	},
 	customParams                 = {

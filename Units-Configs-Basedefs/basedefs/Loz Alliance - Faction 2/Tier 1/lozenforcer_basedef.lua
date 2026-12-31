@@ -81,7 +81,7 @@ unitDef                    = {
 		[1]                      = {
 			def                  = "railgun",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP GROUND BUILDING",
+			onlyTargetCategory    = "SHIP GROUND BUILDING HOVER",
 		},
 		[2]                      = {
 			def                  = "lightningcannon",

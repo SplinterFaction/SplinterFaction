@@ -72,7 +72,7 @@ unitDef = {
 	weapons = {
 		[1] = {
 			def                = "dronecontrol",
-			onlyTargetCategory = "AIR SHIP GROUND BUILDING",
+			onlyTargetCategory = "AIR SHIP GROUND BUILDING HOVER",
 		},
 	},
 

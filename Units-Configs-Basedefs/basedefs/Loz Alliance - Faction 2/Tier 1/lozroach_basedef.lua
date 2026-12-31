@@ -79,7 +79,7 @@ unitDef                    = {
 		[1]                      = {
 			def                  = "railgunpulse",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "GROUND BUILDING SHIP",
+			onlyTargetCategory    = "GROUND BUILDING SHIP HOVER",
 		},
 	},
 	customParams                 = {

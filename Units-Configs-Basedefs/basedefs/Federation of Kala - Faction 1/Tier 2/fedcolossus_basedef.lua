@@ -97,27 +97,27 @@ unitDef                    = {
 		[1]                      = {
 			def                  = "plasmacannon",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP BUILDING GROUND",
+			onlyTargetCategory    = "SHIP BUILDING GROUND HOVER",
 		},
 		[2]                      = {
 			def                  = "plasmacannon",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP BUILDING GROUND",
+			onlyTargetCategory    = "SHIP BUILDING GROUND HOVER",
 		},
 		[3]                      = {
 			def                  = "plasmacannon",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP BUILDING GROUND",
+			onlyTargetCategory    = "SHIP BUILDING GROUND HOVER",
 		},
 		[4]                      = {
 			def                  = "clusterrockets",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP BUILDING GROUND",
+			onlyTargetCategory    = "SHIP BUILDING GROUND HOVER",
 		},
 		[5]                      = {
 			def                  = "clusterrockets",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP BUILDING GROUND",
+			onlyTargetCategory    = "SHIP BUILDING GROUND HOVER",
 		},
 		[6]                      = {
 			def                  = "machinegun",

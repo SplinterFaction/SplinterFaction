@@ -97,7 +97,7 @@ unitDef                    = {
 		[1]                      = {
 			def                  = "plasmacannon",
 			badTargetCategory     = "BUILDING",
-			onlyTargetCategory    = "SHIP BUILDING GROUND",
+			onlyTargetCategory    = "SHIP BUILDING GROUND HOVER",
 		},
 	},
 	customParams                 = {

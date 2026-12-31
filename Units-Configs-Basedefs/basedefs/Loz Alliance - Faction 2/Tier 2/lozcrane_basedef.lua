@@ -176,7 +176,7 @@ unitDef                    = {
 	weapons                      = {
 		[1]                      = {
 			def                  = "railgun",
-			onlyTargetCategory	 = "GROUND BUILDING SHIP",
+			onlyTargetCategory	 = "GROUND BUILDING SHIP HOVER",
 			mainDir = "0 -1 0",
 			maxAngleDif = 180,
 		},

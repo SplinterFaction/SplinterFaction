@@ -57,7 +57,7 @@ unitDef                     = {
 		[1]                       = {
 			def                   = "BeamLaser",
 			badTargetCategory     = "BUILDING GROUND SHIP",
-			onlyTargetCategory    = "MASSIVE GROUND BUILDING SHIP",
+			onlyTargetCategory    = "MASSIVE GROUND BUILDING SHIP HOVER",
 		},
 	},
 	customParams                  = {

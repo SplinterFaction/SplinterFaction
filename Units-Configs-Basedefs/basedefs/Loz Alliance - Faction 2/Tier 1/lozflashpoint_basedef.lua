@@ -78,7 +78,7 @@ unitDef                    = {
 	weapons                      = {
 		[1]                      = {
 			def                  = "heatray",
-			onlyTargetCategory    = "GROUND SHIP",
+			onlyTargetCategory    = "GROUND SHIP HOVER",
 		},
 	},
 	customParams                 = {

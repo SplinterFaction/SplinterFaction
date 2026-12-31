@@ -103,7 +103,7 @@ unitDef                    = {
 		[1]                      = {
 			def                  = "rockets",
 			badTargetCategory     = "GROUND",
-			onlyTargetCategory    = "GROUND BUILDING SHIP SUBMARINE",
+			onlyTargetCategory    = "GROUND BUILDING SHIP SUBMARINE HOVER",
 			mainDir = "0 0 1",
 			maxAngleDif = 90,
 		},

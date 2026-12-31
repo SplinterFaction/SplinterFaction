@@ -832,6 +832,65 @@ local moveDefs = {
         flowMapping=flowMappingToggle,
     },
 
+
+-- Hovers: ride on land and on water alike. speedModClass 2 is the engine's hover class;
+-- water depth does not matter to it. Hover units carry the category HOVER, which torpedo
+-- weapons do not list, so torpedoes are never aimed at them.
+    HOVER2 = {
+        speedModClass=2,
+        footprintx=2,
+        footprintz=2,
+        maxslope=wheeledslopetolerance,
+        crushstrength=20,
+        heatmod=unitHeat,
+        slopemod=3,
+        allowRawMovement=allowRawMovement,
+        flowMapping=flowMappingToggle,
+    },
+    HOVER3 = {
+        speedModClass=2,
+        footprintx=3,
+        footprintz=3,
+        maxslope=wheeledslopetolerance,
+        crushstrength=20,
+        heatmod=unitHeat,
+        slopemod=3,
+        allowRawMovement=allowRawMovement,
+        flowMapping=flowMappingToggle,
+    },
+    HOVER4 = {
+        speedModClass=2,
+        footprintx=4,
+        footprintz=4,
+        maxslope=wheeledslopetolerance,
+        crushstrength=20,
+        heatmod=unitHeat,
+        slopemod=3,
+        allowRawMovement=allowRawMovement,
+        flowMapping=flowMappingToggle,
+    },
+    HOVER5 = {
+        speedModClass=2,
+        footprintx=5,
+        footprintz=5,
+        maxslope=wheeledslopetolerance,
+        crushstrength=20,
+        heatmod=unitHeat,
+        slopemod=3,
+        allowRawMovement=allowRawMovement,
+        flowMapping=flowMappingToggle,
+    },
+    HOVER6 = {
+        speedModClass=2,
+        footprintx=6,
+        footprintz=6,
+        maxslope=wheeledslopetolerance,
+        crushstrength=20,
+        heatmod=unitHeat,
+        slopemod=3,
+        allowRawMovement=allowRawMovement,
+        flowMapping=flowMappingToggle,
+    },
 }
 
 --------------------------------------------------------------------------------
