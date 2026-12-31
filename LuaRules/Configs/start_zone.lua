@@ -8,9 +8,9 @@
 --
 --   ok = ZoneOK(spotX, spotZ, radius, x, z, voidWater)
 --
--- A position will do when it is inside the zone, on the map, not too steep to
--- stand on, and on dry land (unless the spot itself is in the water, as on a
--- sea map).  On a voidwater map the ground around it must be solid as well.
+-- A position will do when it is inside the zone, on the map and not too steep
+-- to stand on.  Water is fine: starting in the sea is allowed.  Only on a
+-- voidwater map, where the water is empty space, must the ground be solid.
 --------------------------------------------------------------------------------
 
 local MAX_SLOPE      = 0.12   -- 1 - normal.y; steeper than this is a cliff face
@@ -31,8 +31,6 @@ local function ZoneOK(spotX, spotZ, radius, x, z, voidWater)
 				return false
 			end
 		end
-	elseif h <= 0 and Spring.GetGroundHeight(spotX, spotZ) > 0 then
-		return false
 	end
 
 	local _, ny = Spring.GetGroundNormal(x, z)
