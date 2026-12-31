@@ -64,6 +64,8 @@ local spGetTimer           = Spring.GetTimer
 local spDiffTimers         = Spring.DiffTimers
 local spEcho               = Spring.Echo
 
+local MW = VFS.Include("LuaUI/Widgets/Include/map_weather.lua") -- what the map says about its weather
+
 local GL_NEAREST           = GL.NEAREST
 local GL_LINEAR            = GL.LINEAR
 local GL_CLAMP_TO_EDGE     = GL.CLAMP_TO_EDGE
@@ -112,6 +114,7 @@ local fragSrc = [[
 	uniform float topDown;         // 0 = grazing view, 1 = fully top-down
 	uniform vec3  cell;            // x: 1/cellSize, y: drift (elmos/s), z: amplitude multiplier
 	uniform float rippleLight;
+	]] .. MW.glsl .. [[
 
 	void main(void)
 	{
@@ -142,6 +145,8 @@ local fragSrc = [[
 		float hw     = 1.0 - smoothstep(0.0, shimmerHeight, above);
 
 		float w = heat * dw * hw;
+		vec4  spot = viewProjectionInv * vec4(uv * 2.0 - 1.0, ]] .. MW.ndcZ .. [[, 1.0);
+		w *= WeatherAt(spot.xz / spot.w);
 		if (w <= 0.001) {
 			gl_FragColor = texture2D(screenTex, uv);
 			return;
@@ -217,7 +222,7 @@ function widget:Initialize()
 	shader = glCreateShader({
 		vertex     = vertSrc,
 		fragment   = fragSrc,
-		uniformInt = { screenTex = 0, depthTex = 1, heightTex = 2 },
+		uniformInt = { screenTex = 0, depthTex = 1, heightTex = 2, weatherMask = 3 },
 	})
 	if not shader then
 		spEcho("[GFX Heat] shader compilation failed, removing")
@@ -316,7 +321,9 @@ function widget:DrawScreenEffects()
 	glTexture(0, screenTex)
 	glTexture(1, depthTex)
 	glTexture(2, "$heightmap")
+	if MW.mask then glTexture(3, MW.mask) end
 	glTexRect(-1, -1, 1, 1, 0, 0, 1, 1)
+	glTexture(3, false)
 	glTexture(2, false)
 	glTexture(1, false)
 	glTexture(0, false)
