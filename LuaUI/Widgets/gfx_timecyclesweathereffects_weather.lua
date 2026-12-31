@@ -85,6 +85,8 @@ local spGetFrameTimeOffset = Spring.GetFrameTimeOffset or function() return 0 en
 
 local GAME_SPEED = Game.gameSpeed or 30
 
+local MW = VFS.Include("LuaUI/Widgets/Include/map_weather.lua") -- what the map says about its weather
+
 --------------------------------------------------------------------------------
 -- State (all local: the original leaked ~30 globals, including n, r, b, t, p, w)
 --------------------------------------------------------------------------------
@@ -208,6 +210,10 @@ end
 --------------------------------------------------------------------------------
 
 function widget:Initialize()
+	-- a map without weather: base stays nil, so nothing below ever runs, and
+	-- without WG.weather there is no rain, fog or heat either
+	if not MW.enabled then return end
+
 	base = CaptureScene()
 	baseSunDir = { glGetSun() }
 	RecalcMapK()
@@ -303,12 +309,15 @@ function widget:Update(dt)
 
 	-- Sun direction / night factor ------------------------------------------
 	local sy = 1 + mathSin(sunTime / 16)
-	spSetSunDirection(mathCos(sunTime / 15), sy, mathSin(sunTime / 15))
+	if MW.sun then
+		spSetSunDirection(mathCos(sunTime / 15), sy, mathSin(sunTime / 15))
+	end
 	-- x^2 + z^2 == 1, so |dir| = sqrt(1 + sy^2); no need to read the sun back
 	local normY = sy / mathSqrt(1 + sy * sy)
 	if normY < 0 then normY = 0 end
 	local p = 1 - normY -- 0 = noon, 1 = midnight
 	if p > 1 then p = 1 end
+	if not MW.sun then p = 0 end -- the map's own light has no night
 
 	-- War weariness -----------------------------------------------------------
 	damageHeat = damageHeat * (WAR_DECAY ^ (dts * GAME_SPEED))
@@ -437,7 +446,9 @@ function widget:Update(dt)
 	sl.unitDiffuseColor[1],    sl.unitDiffuseColor[2],    sl.unitDiffuseColor[3]    = dr, dg, db
 	sl.groundSpecularColor[1], sl.groundSpecularColor[2], sl.groundSpecularColor[3] = sr, sg, sb
 	sl.unitSpecularColor[1],   sl.unitSpecularColor[2],   sl.unitSpecularColor[3]   = sr, sg, sb
-	spSetSunLighting(sl)
+	if MW.sun then
+		spSetSunLighting(sl)
+	end
 
 	local at = atmosphere
 	-- Fog density is rain plus a thin heat haze (was max(rain, war)); both are
@@ -457,7 +468,9 @@ function widget:Update(dt)
 	at.cloudColor[1] = blend(base.cloud, TARGETS.cloud, 1) + flash
 	at.cloudColor[2] = blend(base.cloud, TARGETS.cloud, 2) + flash
 	at.cloudColor[3] = blend(base.cloud, TARGETS.cloud, 3) + flash
-	spSetAtmosphere(at)
+	if MW.sun then
+		spSetAtmosphere(at)
+	end
 
 	-- Publish state for the fog/rain effect widgets. They previously divined
 	-- this by reading gl.GetAtmosphere back and re-deriving war level from
@@ -478,6 +491,10 @@ end
 
 function widget:Shutdown()
 	if not base then return end
+	if not MW.sun then -- the scene was never touched
+		WG.weather = nil
+		return
+	end
 	spSetSunLighting({
 		                 groundAmbientColor  = base.ambient,
 		                 groundDiffuseColor  = base.diffuse,

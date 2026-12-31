@@ -144,7 +144,9 @@ local max, min, floor, sqrt = math.max, math.min, math.floor, math.sqrt
 
 local GL_DEPTH_COMPONENT24 = 0x81A6
 local GL_RGBA16F           = 0x881A
-local GL_R32F              = 0x822E
+local GL_RG32F             = 0x8230
+
+local MW = VFS.Include("LuaUI/Widgets/Include/map_weather.lua") -- what the map says about its weather
 
 local NOISE_TEX = "modelmaterials_gl4/noise64_cube_3.dds" -- the 3D noise cube CUS GL4 also uses
 
@@ -160,7 +162,7 @@ local vsx, vsy, vpx, vpy = 1, 1, 0, 0
 local fsx, fsy = 1, 1
 
 local fogBottom, fogTop = 0, 500 -- lowest and highest fog base on the map
-local baseTexture                 -- the blurred terrain, one texel per ~1/256 of the map
+local baseTexture                 -- the blurred terrain and the map's weather mask, one texel per ~1/256 of the map
 local baseTextureAge = 1e9
 local blurShader
 local BASE_TEX_SIZE = 256
@@ -203,7 +205,7 @@ local marchFS = [[
 uniform sampler2D depthTex;
 uniform sampler2DShadow shadowTex;
 uniform sampler3D noiseTex;
-uniform sampler2D baseTex; // blurred terrain height: where the fog layer sits
+uniform sampler2D baseTex; // r = blurred terrain height: where the fog layer sits, g = the map's weather mask
 
 uniform vec4 fogColorDensity; // rgb = fog tint, a = extinction per elmo at the base
 uniform vec4 fogShape;        // x = base bias (scale heights), y = scale height, z = march bottom, w = march top
@@ -301,13 +303,14 @@ void main() {
 		float n = 0.5 + (n1 - 0.5) * 0.65 * fade1 + (n2 - 0.5) * 0.35 * fade2;
 
 		// the layer: exponential in height, its top pushed up and down by the noise
-		float base = textureLod(baseTex, p.xz / mapSize.xy, 0.0).r;
-		float h = (p.y - base) / fogShape.y - fogShape.x - (n - 0.5) * noiseParams.w;
+		vec2 base = textureLod(baseTex, p.xz / mapSize.xy, 0.0).rg;
+		float h = (p.y - base.r) / fogShape.y - fogShape.x - (n - 0.5) * noiseParams.w;
 		float dGlobal = fogColorDensity.a * exp(-max(h, 0.0));
 		dGlobal *= mix(1.0, 2.0 * smoothstep(0.28, 0.72, n), noiseParams.z);
 		// no land past the map's edge: the layer thins out into a soft bank there
 		vec2 outside = max(max(-p.xz, p.xz - mapSize.xy), vec2(0.0));
 		dGlobal *= 1.0 - smoothstep(0.0, edgeFade, length(outside));
+		dGlobal *= base.g;
 
 		float sigma = dGlobal;
 		vec3 albedo = fogColorDensity.rgb * dGlobal;
@@ -392,13 +395,16 @@ void main() {
 ]]
 
 -- The terrain, blurred: each texel is the average height (sea counted as its
--- surface) of the ground around it. Drawn rarely, into a small texture.
+-- surface) of the ground around it. Drawn rarely, into a small texture. The
+-- map's weather mask goes in beside it, so the march needs no extra lookup.
 local blurFS = [[
 #version 420
 #extension GL_ARB_uniform_buffer_object : require
 #extension GL_ARB_shading_language_420pack : require
 #line 40000
 uniform sampler2D heightmapTex;
+uniform sampler2D maskTex;
+uniform float useMask;
 uniform vec2 blurUV; // blur radius as a fraction of the map, per axis
 
 in vec2 uv;
@@ -416,7 +422,8 @@ void main() {
 			wsum += w;
 		}
 	}
-	fragColor = vec4(sum / wsum, 0.0, 0.0, 1.0);
+	float weather = useMask > 0.5 ? textureLod(maskTex, uv, 0.0).r : 1.0;
+	fragColor = vec4(sum / wsum, weather, 0.0, 1.0);
 }
 ]]
 
@@ -436,9 +443,12 @@ end
 local function RefreshBaseTexture()
 	blurShader:Activate()
 	blurShader:SetUniform("blurUV", TUNE.blurRadius / Game.mapSizeX, TUNE.blurRadius / Game.mapSizeZ)
+	blurShader:SetUniform("useMask", MW.mask and 1 or 0)
 	glTexture(0, "$heightmap")
+	if MW.mask then glTexture(1, MW.mask) end
 	glBlending(false)
 	glRenderToTexture(baseTexture, DrawQuad)
+	glTexture(1, false)
 	glTexture(0, false)
 	blurShader:Deactivate()
 	baseTextureAge = 0
@@ -675,14 +685,14 @@ function widget:Initialize()
 	blurShader = LuaShader({
 		vertex   = quadVS,
 		fragment = blurFS,
-		uniformInt = { heightmapTex = 0 },
+		uniformInt = { heightmapTex = 0, maskTex = 1 },
 	}, "GFX Fog base blur")
 	if not blurShader:Initialize() then
 		Goodbye("blur shader failed to compile")
 		return
 	end
 	baseTexture = glCreateTexture(BASE_TEX_SIZE, BASE_TEX_SIZE, {
-		format     = GL_R32F,
+		format     = GL_RG32F,
 		border     = false,
 		min_filter = GL.LINEAR,
 		mag_filter = GL.LINEAR,
