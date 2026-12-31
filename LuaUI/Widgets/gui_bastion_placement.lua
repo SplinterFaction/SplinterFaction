@@ -10,6 +10,13 @@
 --  the panel are RmlUi; the minimap markers are drawn with gl inside the
 --  engine's minimap, where RmlUi cannot draw.
 --
+--  Each spot is the middle of a zone. Once a spot is selected its zone is
+--  ringed on the ground and on the minimap, and a click inside it picks where
+--  in the zone the commander starts (the spot itself, if none is picked). In
+--  a free-for-all the game hands the spots out: the player's own is already
+--  selected and only the position inside its zone is theirs to pick. See
+--  "start zones" below.
+--
 --  This widget also hides the rest of the interface for the whole pregame flow
 --  (the faction phase included); see "pregame UI hiding" below.
 --
@@ -33,15 +40,19 @@
 --    "spot_N_x"                world X for spot N (1-based)
 --    "spot_N_z"                world Z for spot N
 --    "spot_N_at"               allyteam owner (-1 = all in FFA)
+--    "spot_N_r"                radius of spot N's zone
+--    "spotsAssigned"           1 = the game handed the spots out (free-for-all)
+--    "startVoidWater"          1 = voidwater map (for the zone test)
 --    "spotclaim_N"             teamID that claimed spot N, or -1
 --
---  In "boxes" mode, team rules params (allied-only, as the spot claims are):
---    "placeX", "placeZ"        the position the team picked
+--  Team rules params (allied-only, as the spot claims are), in "boxes" mode
+--  and for a position picked inside a spot's zone:
+--    "placeX", "placeZ"        the position the team picked (-1 = none)
 --    "placeConfirmed"          1 once it confirmed
 --
 --  Messages sent to the game_spawn gadget with SendLuaRulesMsg:
 --    "\139" .. spotIdx         tentative spot selection
---    "\141" .. x .. " " .. z   tentative position in the start box
+--    "\141" .. x .. " " .. z   tentative position, in the start box or in the selected spot's zone
 --    "\140"                    confirm placement
 --
 --  Replaces gui_static_placement.lua (kept in Widgets/disabled/). The reading
@@ -213,6 +224,10 @@ local myConfirmed  = nil  -- server-acknowledged confirmed spot index
 local localPending = nil  -- local pending index (waiting for server ack)
 local shareMode    = false -- true when no free same-side spots remain (overflow)
 local confirmed    = false -- the player has confirmed a spot
+local spotsAssigned = false -- free-for-all: the game handed the spots out
+local voidWater    = false -- voidwater map (for the zone test)
+local zonePicks    = {}    -- teamID -> {x, z, r, g, b}: positions picked inside zones that can be seen
+local ZoneOK       = VFS.Include("LuaRules/Configs/start_zone.lua")
 
 -- "boxes" mode (the lobby set start boxes)
 local mode      = "spots" -- "spots" | "boxes", from the game rules param "placementMode"
@@ -246,9 +261,11 @@ local function LoadSpots()
 		local z  = spGetGameRulesParam("spot_" .. i .. "_z")
 		local at = spGetGameRulesParam("spot_" .. i .. "_at")
 		if x and z then
-			spots[i] = { x = x, z = z, allyteam = at or -1 }
+			spots[i] = { x = x, z = z, allyteam = at or -1, r = spGetGameRulesParam("spot_" .. i .. "_r") or 0 }
 		end
 	end
+	spotsAssigned = (spGetGameRulesParam("spotsAssigned") or 0) == 1
+	voidWater     = (spGetGameRulesParam("startVoidWater") or 0) == 1
 
 	Spring.Echo("[Placement] Loaded " .. spotCount .. " spots  isFFA=" .. tostring(isFFA))
 end
@@ -347,6 +364,10 @@ end
 
 local function SpotOnMySide(i)
 	local spot = spots[i]
+	if spotsAssigned then
+		-- the game handed the spots out: only the player's own is theirs
+		return spot ~= nil and mySelected == i
+	end
 	return spot ~= nil and (isFFA or spot.allyteam == myAllyTeamID)
 end
 
@@ -359,6 +380,7 @@ local function SpotSelectable(i)
 end
 
 local function TrySelectSpot(i)
+	if spotsAssigned then return end   -- nothing to choose between
 	if SpotSelectable(i) then
 		PlayClickSound()
 		localPending = i
@@ -563,6 +585,45 @@ local function PicksRML()
 end
 
 --------------------------------------------------------------------------------
+-- start zones
+--
+-- The zone of the spot the player has selected, and the positions picked
+-- inside zones (the player's own and their allies'; a spectator sees all).
+--------------------------------------------------------------------------------
+
+local ZONE_MINE  = {0.373, 0.816, 0.910} -- #5fd0e8, as the player's own spot
+local ZONE_DONE  = {0.435, 0.863, 0.549} -- #6fdc8c, as a confirmed spot
+local ZONE_OPEN  = {0.435, 0.863, 0.549} -- the zones of the other spots that could be selected
+local PICK_RING  = 40                     -- elmos; the ring drawn around a picked position
+
+-- The spot whose zone the player may pick a position in, or nil.
+local function MyZoneSpot()
+	if isSpectator or mode ~= "spots" then return nil end
+	local i = mySelected
+	return i and spots[i] and spots[i].r > 0 and spots[i] or nil
+end
+
+-- May the player start at (x, z)?  Inside their selected spot's zone, on
+-- ground that will do (the same test the game makes).
+local function InMyZone(x, z)
+	local spot = MyZoneSpot()
+	return spot ~= nil and x ~= nil and ZoneOK(spot.x, spot.z, spot.r, x, z, voidWater)
+end
+
+local function UpdateZonePicks()
+	zonePicks = {}
+	local teams = isSpectator and Spring.GetTeamList() or Spring.GetTeamList(myAllyTeamID) or {}
+	for _, tID in ipairs(teams) do
+		local x = spGetTeamRulesParam(tID, "placeX")
+		local z = x and spGetTeamRulesParam(tID, "placeZ")
+		if x and z and x >= 0 and z >= 0 then
+			local r, g, b = Spring.GetTeamColor(tID)
+			zonePicks[tID] = { x = x, z = z, r = r, g = g, b = b }
+		end
+	end
+end
+
+--------------------------------------------------------------------------------
 -- pregame UI hiding (carried over, plus the WG.HudPregame flag)
 --------------------------------------------------------------------------------
 
@@ -643,8 +704,8 @@ local function SpotState(i)
 	end
 	local spot   = spots[i]
 	local count  = claimCount[i] or 0
-	local mySide = isFFA or spot.allyteam == myAllyTeamID
-	local hot    = (hoveredSpot == i)
+	local mySide = SpotOnMySide(i)
+	local hot    = (hoveredSpot == i) and not spotsAssigned
 	if myConfirmed and myConfirmed == i then
 		return "done", false
 	elseif claimMine[i] then
@@ -670,7 +731,7 @@ local function SpotStatus(state, hot)
 	elseif state == "mate" then return hot and "Share" or "Taken"
 	elseif state == "free" then return hot and "Select" or "Open"
 	end
-	return "Enemy"
+	return isFFA and "Other" or "Enemy"
 end
 
 -- Each marker: a pin on the ground, a stem, and above them a small panel with
@@ -812,6 +873,14 @@ local function RefreshPanel()
 			title, quiet = "Click inside your start box to pick a start position", true
 		else
 			title, quiet = "Click on the map to pick a start position", true
+		end
+	elseif mySelected and MyZoneSpot() then
+		if zonePicks[myTeamID] then
+			title = "Start position picked in spot " .. mySelected .. ". Confirm, or click to move it."
+		elseif spotsAssigned then
+			title = "Spot " .. mySelected .. " is yours. Click inside its ring to choose where to start, or confirm."
+		else
+			title = "Spot " .. mySelected .. " selected. Click inside its ring to choose where to start, or confirm."
 		end
 	elseif mySelected then
 		title = "Spot " .. mySelected .. " selected. Confirm when ready."
@@ -1090,6 +1159,7 @@ function widget:Update()
 	UpdateServerState()
 	UpdateClaimCache()
 	UpdateSpotNames()
+	UpdateZonePicks()
 
 	-- The spot under the mouse: a marker over the ground (RmlUi says which),
 	-- or else one on the minimap. Either lights up both.
@@ -1134,7 +1204,11 @@ function widget:MousePress(x, y, button)
 		return (wx and InMyBox(wx, wz)) and true or false
 	end
 	local mmSpot = MinimapPickSpot(x, y)
-	return (mmSpot and SpotOnMySide(mmSpot)) and true or false
+	if mmSpot and SpotOnMySide(mmSpot) and not spotsAssigned then return true end
+	-- a press inside the selected spot's zone, on the ground or on the
+	-- minimap, picks a position there
+	local wx, wz = WorldAt(x, y)
+	return InMyZone(wx, wz)
 end
 
 function widget:MouseRelease(x, y, button)
@@ -1150,8 +1224,14 @@ function widget:MouseRelease(x, y, button)
 		return false
 	end
 	local mmSpot = MinimapPickSpot(x, y)
-	if mmSpot and SpotOnMySide(mmSpot) then
+	if mmSpot and SpotOnMySide(mmSpot) and not spotsAssigned then
 		TrySelectSpot(mmSpot)
+		return true
+	end
+	local wx, wz = WorldAt(x, y)
+	if InMyZone(wx, wz) then
+		PlayClickSound()
+		spSendLuaRulesMsg(BOX_BYTE .. string.format("%d %d", wx, wz))
 		return true
 	end
 	return false
@@ -1164,8 +1244,47 @@ end
 -- quads a frame for the half minute this lasts.
 --------------------------------------------------------------------------------
 
+-- "spots" mode, on the ground: a ring around the zone of the player's spot
+-- (and a fainter one around each other spot they could take), and a small
+-- ring at each picked position.
+local function DrawZonesOnGround()
+	gl.DepthTest(false)
+	local mine = MyZoneSpot()
+	if not isSpectator and not confirmed and not spotsAssigned then
+		gl.LineWidth(1.5)
+		gl.Color(ZONE_OPEN[1], ZONE_OPEN[2], ZONE_OPEN[3], 0.35)
+		for i, spot in pairs(spots) do
+			if spot ~= mine and spot.r > 0 and SpotSelectable(i) then
+				gl.DrawGroundCircle(spot.x, 0, spot.z, spot.r, 64)
+			end
+		end
+	end
+	if mine then
+		local c = confirmed and ZONE_DONE or ZONE_MINE
+		gl.LineWidth(3)
+		gl.Color(c[1], c[2], c[3], 0.9)
+		gl.DrawGroundCircle(mine.x, 0, mine.z, mine.r, 96)
+		gl.LineWidth(1)
+		gl.Color(c[1], c[2], c[3], 0.45)
+		gl.DrawGroundCircle(mine.x, 0, mine.z, mine.r - 12, 96)
+	end
+	gl.LineWidth(3)
+	for _, pick in pairs(zonePicks) do
+		gl.Color(pick.r, pick.g, pick.b, 0.95)
+		gl.DrawGroundCircle(pick.x, 0, pick.z, PICK_RING, 24)
+		gl.DrawGroundCircle(pick.x, 0, pick.z, PICK_RING * 0.35, 12)
+	end
+	gl.LineWidth(1)
+	gl.Color(1, 1, 1, 1)
+	gl.DepthTest(true)
+end
+
 -- "boxes" mode, on the ground: each box as a tint with a brighter edge.
 function widget:DrawWorldPreUnit()
+	if active and gameStarted and mode == "spots" and not engineStep then
+		DrawZonesOnGround()
+		return
+	end
 	if not engineStep and (not active or not gameStarted or mode ~= "boxes") then return end
 	gl.DepthTest(false)
 	for _, box in ipairs(boxes) do
@@ -1263,6 +1382,29 @@ function widget:DrawInMiniMap(sx, sy)
 		gl.Rect(x1 + 1 - bt, y0 - 1, x1 + 1, y0 - 1 + bl)
 
 		markers[#markers + 1] = {i, px, py + math.floor(lh * 0.5), a}
+	end
+	-- the zone of the player's spot, and the positions picked inside zones
+	local mine = MyZoneSpot()
+	if mine then
+		local c = confirmed and ZONE_DONE or ZONE_MINE
+		gl.Color(c[1], c[2], c[3], 0.9)
+		gl.LineWidth(1.5)
+		gl.BeginEnd(GL.LINE_LOOP, function()
+			for k = 0, 47 do
+				local a = k / 48 * 2 * math.pi
+				local vx, vy = WorldToMinimapPx(mine.x + math.cos(a) * mine.r, mine.z + math.sin(a) * mine.r, sx, sy)
+				gl.Vertex(vx, vy)
+			end
+		end)
+		gl.LineWidth(1)
+	end
+	local ps = math.max(2, math.floor(ms * 0.3))
+	for _, pick in pairs(zonePicks) do
+		local px, py = WorldToMinimapPx(pick.x, pick.z, sx, sy)
+		gl.Color(0, 0, 0, 1)
+		gl.Rect(px - ps - 1, py - ps - 1, px + ps + 1, py + ps + 1)
+		gl.Color(pick.r, pick.g, pick.b, 1)
+		gl.Rect(px - ps, py - ps, px + ps, py + ps)
 	end
 	gl.Color(1, 1, 1, 1)
 
