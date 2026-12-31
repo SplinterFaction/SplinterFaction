@@ -1360,32 +1360,8 @@ function ModOptions_Post (UnitDefs, WeaponDefs)
 				unitDef.buildtime = unitDef.buildtime * (1/96)
 			end
 
-			-- Air Buildtimes
-			--[[ Aircraft metal cost is set for COMBAT BALANCE, not for how long the
-			     unit takes to build. These multipliers are the separate dial for time
-			     on the pad.
-
-			     If a plane comes off the line too fast or too slow, change it HERE.
-			     Do NOT fix it by changing the unit's metal cost -- metal cost also
-			     drives hitpoints, mass and supply cost, so moving it to fix buildtime
-			     silently breaks three other things.
-
-			     HIGHER number = takes longer to build.
-			     These sit on top of the tier divisors just above, which is why tech2
-			     is above 1 and tech1 is below 1 -- the tier divisors themselves are
-			     uneven (1/2 then 1/8 is a much bigger jump than 1/8 then 1/48). ]]
-			if unitDef.customparams and unitDef.customparams.unittype == "air" and unitDef.customparams.requiretech == "tech1" then
-				unitDef.buildtime = unitDef.buildtime * 0.7
-			end
-			if unitDef.customparams and unitDef.customparams.unittype == "air" and unitDef.customparams.requiretech == "tech2" then
-				unitDef.buildtime = unitDef.buildtime * 2.0
-			end
-			if unitDef.customparams and unitDef.customparams.unittype == "air" and unitDef.customparams.requiretech == "tech3" then
-				unitDef.buildtime = unitDef.buildtime * 1.0
-			end
-			if unitDef.customparams and unitDef.customparams.unittype == "air" and unitDef.customparams.requiretech == "tech4" then
-				unitDef.buildtime = unitDef.buildtime * 1.0
-			end
+			-- Aircraft have no buildtime multiplier of their own: the air plant uses the
+			-- same tier divisors as the land and sea factories, just above.
 
 			-- Set Supply Costs
 			if unitDef.customparams and unitDef.customparams.requiretech == "tech1" then
