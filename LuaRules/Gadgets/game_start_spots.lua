@@ -5,10 +5,15 @@
 --  brief:   builds the list of start spots used by the placement phase
 --
 --  Reads start positions from the map's mapinfo.lua, moves any that sit in the
---  void on voidwater maps onto nearby land, throws the set away if spots overlap (a sure sign
---  they're placeholder data), synthesises spots from resource clusters when
---  the map is short, and partitions the result between allyteams.  Publishes
---  the result through GG.StartSpots and game rules params.
+--  void on voidwater maps onto nearby land, and throws the set away if spots
+--  overlap (a sure sign they're placeholder data).  A two-sided game is then
+--  split along a line through the middle of the map, chosen from the map's
+--  symmetry and its own spots, and each side is topped up with invented spots
+--  on level, buildable ground until it has a choice of where to start.
+--  Publishes the result through GG.StartSpots and game rules params.
+--
+--  A map the rules get wrong can be given its own divide or spots in
+--  LuaRules/Configs/start_spots.lua.
 --
 --  Consumer: game_spawn.lua calls GG.StartSpots.Get() in GameStart.
 --
@@ -51,27 +56,15 @@ local function CountNonGaiaTeams()
 	return n
 end
 --------------------------------------------------------------------------------
--- Synthetic start positions
+-- The map's own start positions
 --
--- Some maps ship start positions that sit on top of one another (or none at
--- all).  Those are useless for placement, so after loading mapinfo we:
---   1. Collapse any spots closer than DUPLICATE_RADIUS into one.
---   2. If fewer distinct spots remain than there are teams, invent new ones.
---
--- Invented spots prefer clusters of resource locations (3+ ideal, 2 is fine),
--- and are spread as far apart as possible from every existing spot and from
--- each other.  Farthest-point spreading naturally puts them along the long
--- axis of a non-square map.
+-- Some maps ship start positions that sit on top of one another.  Spots closer
+-- than DUPLICATE_RADIUS are one spot, and a map that has any is taken to have
+-- placeholder data: all of its spots are dropped and invented afresh.
 --------------------------------------------------------------------------------
 
 local DUPLICATE_RADIUS  = 128   -- elmos; spots closer than this are one spot
 local MIN_SPOTS         = 2     -- always keep at least this many usable spots
-local SYNTH_SPOTS_PER_TEAM = 2  -- when the whole set is invented, spots per team (gives a choice)
-local CLUSTER_RADIUS    = 384   -- elmos; resource points within this form a cluster
-local IDEAL_CLUSTER     = 3     -- clusters this big or bigger score full marks
-local MIN_SEPARATION    = 512   -- elmos; never invent a spot closer than this to another
-local EDGE_MARGIN       = 256   -- elmos; keep invented spots off the map edge
-local GRID_CANDIDATES   = 8     -- N×N geometric fallback grid across the map
 
 -- Voidwater maps (asteroids, floating islands): the engine draws nothing where
 -- the ground is at or below the waterline, so that area is empty space and a
@@ -218,17 +211,14 @@ local function DedupeMapSpots()
 	return removed
 end
 
--- Gather resource locations as a flat list of {x, z}.  Sources, in order:
---   a) a list published by the metal-spot gadget in GG (any of the names below)
---   b) a scan of the engine metal map, blobs merged into points
---   c) geothermal features (always appended — a vent is a resource too)
+-- Resource locations as a flat list of {x, z}: the spots the metal and geovent
+-- gadgets generated for this game (they are placed at Initialize, so they are
+-- ready by GameStart), plus any geothermal features the map has.  They are
+-- placed at random, so they say nothing about the map's shape: an invented
+-- start spot only gets a small bonus for having some nearby.
 local function CollectResourcePoints()
 	local pts = {}
-	local source = "none"
-
-	-- (a) gadget-published spot lists
-	local ggNames = { "metalSpots", "metalMakerSpots", "mexSpots" }
-	for _, key in ipairs(ggNames) do
+	for _, key in ipairs({ "metalMakerSpots", "customGeoventSpots" }) do
 		local list = GG and GG[key]
 		if type(list) == "table" then
 			for _, s in ipairs(list) do
@@ -236,216 +226,584 @@ local function CollectResourcePoints()
 					pts[#pts + 1] = { x = s.x, z = s.z }
 				end
 			end
-			if #pts > 0 then source = "GG." .. key; break end
 		end
 	end
-
-	-- (b) metal map scan (16 elmos per metal-map cell)
-	if #pts == 0 and Spring.GetMetalAmount then
-		local cellsX = math.floor(Game.mapSizeX / 16)
-		local cellsZ = math.floor(Game.mapSizeZ / 16)
-		local STEP   = 1
-		local cells  = {}
-		local maxM   = 0
-		for cz = 0, cellsZ - 1, STEP do
-			for cx = 0, cellsX - 1, STEP do
-				local m = Spring.GetMetalAmount(cx, cz) or 0
-				if m > 0 then
-					cells[#cells + 1] = { x = cx * 16 + 8, z = cz * 16 + 8, m = m }
-					if m > maxM then maxM = m end
-				end
-			end
-		end
-		-- Ignore faint background metal; keep cells that are clearly "a spot".
-		local threshold = maxM * 0.25
-		local MERGE_R2  = 80 * 80
-		for _, c in ipairs(cells) do
-			if c.m >= threshold then
-				local merged = false
-				for _, p in ipairs(pts) do
-					local dx, dz = c.x - p.x, c.z - p.z
-					if dx * dx + dz * dz < MERGE_R2 then
-						-- metal-weighted running centroid
-						local w = p.w + c.m
-						p.x = (p.x * p.w + c.x * c.m) / w
-						p.z = (p.z * p.w + c.z * c.m) / w
-						p.w = w
-						merged = true
-						break
-					end
-				end
-				if not merged then
-					pts[#pts + 1] = { x = c.x, z = c.z, w = c.m }
-				end
-			end
-		end
-		if #pts > 0 then source = "metal map" end
-	end
-
-	-- (c) geothermal features
-	local geoCount = 0
 	for _, fID in ipairs(Spring.GetAllFeatures()) do
 		local fd = FeatureDefs[Spring.GetFeatureDefID(fID)]
 		if fd and fd.geoThermal then
 			local fx, _, fz = Spring.GetFeaturePosition(fID)
-			if fx then
-				pts[#pts + 1] = { x = fx, z = fz }
-				geoCount = geoCount + 1
+			if fx then pts[#pts + 1] = { x = fx, z = fz } end
+		end
+	end
+	return pts
+end
+
+--------------------------------------------------------------------------------
+-- Terrain
+--
+-- The map is read once into a coarse grid (TERRAIN_CELL elmos per cell).  Each
+-- cell is "good" (dry and nearly level: somewhere to build) or not, and
+-- "passable" (a ground unit can cross it) or not.  Passable cells are grouped
+-- into connected regions, so a level ledge nobody can walk off is told apart
+-- from the land the map is played on.
+--------------------------------------------------------------------------------
+
+local TERRAIN_CELL    = 64     -- elmos per terrain cell
+local SITE_MAX_SLOPE  = 0.04   -- a cell steeper than this (1 - normal.y; about 16 degrees) is not level
+local PASS_MAX_SLOPE  = 0.25   -- a cell steeper than this is a cliff
+local PASS_MAX_DEPTH  = 15     -- elmos of water a ground unit wades through
+local SITE_RADIUS     = 224    -- elmos; the area around a start spot that is judged (commander + first buildings)
+local SITE_CORE       = 96     -- elmos; this much around the spot itself must be entirely good
+local SITE_MIN_FLAT   = 0.8    -- share of the judged area that must be good
+local REGION_MIN_SHARE = 0.08  -- a region with no map spot on it must be this share of the passable map
+
+local terrain = nil            -- built by BuildTerrain()
+
+local function BuildTerrain()
+	local C  = TERRAIN_CELL
+	local nx = math.max(1, math.floor(Game.mapSizeX / C))
+	local nz = math.max(1, math.floor(Game.mapSizeZ / C))
+	local good, pass = {}, {}
+	local GetH, GetN = Spring.GetGroundHeight, Spring.GetGroundNormal
+	local minPassH = voidWater and 0 or -PASS_MAX_DEPTH
+	local q = C / 4
+
+	for cz = 1, nz do
+		local z = (cz - 0.5) * C
+		for cx = 1, nx do
+			local x = (cx - 0.5) * C
+			-- lowest ground and steepest slope over five points of the cell
+			local h = GetH(x, z)
+			local _, ny = GetN(x, z)
+			local slope = 1 - (ny or 1)
+			for k = 1, 4 do
+				local px = x + ((k == 1 or k == 2) and -q or q)
+				local pz = z + ((k == 1 or k == 3) and -q or q)
+				local ph = GetH(px, pz)
+				if ph < h then h = ph end
+				local _, pny = GetN(px, pz)
+				local ps = 1 - (pny or 1)
+				if ps > slope then slope = ps end
+			end
+			local idx = (cz - 1) * nx + cx
+			good[idx] = (h > 0 and slope <= SITE_MAX_SLOPE)
+			pass[idx] = (h > minPassH and slope <= PASS_MAX_SLOPE)
+		end
+	end
+
+	-- Connected regions of passable cells (4-neighbour flood fill).
+	local region, regionSize = {}, {}
+	local passable = 0
+	local queue = {}
+	for start = 1, nx * nz do
+		if pass[start] and not region[start] then
+			local id = #regionSize + 1
+			local size, head, tail = 0, 1, 1
+			queue[1] = start
+			region[start] = id
+			while head <= tail do
+				local idx = queue[head]; head = head + 1
+				size = size + 1
+				local cx = (idx - 1) % nx + 1
+				local n
+				if cx > 1  then n = idx - 1;  if pass[n] and not region[n] then region[n] = id; tail = tail + 1; queue[tail] = n end end
+				if cx < nx then n = idx + 1;  if pass[n] and not region[n] then region[n] = id; tail = tail + 1; queue[tail] = n end end
+				n = idx - nx; if n >= 1       and pass[n] and not region[n] then region[n] = id; tail = tail + 1; queue[tail] = n end
+				n = idx + nx; if n <= nx * nz and pass[n] and not region[n] then region[n] = id; tail = tail + 1; queue[tail] = n end
+			end
+			regionSize[id] = size
+			passable = passable + size
+		end
+	end
+
+	-- Cell offsets of the judged area around a spot.
+	local offsets = {}
+	local r = SITE_RADIUS / C
+	local core = SITE_CORE / C
+	local ri = math.ceil(r)
+	for dz = -ri, ri do
+		for dx = -ri, ri do
+			local d = math.sqrt(dx * dx + dz * dz)
+			if d <= r then
+				offsets[#offsets + 1] = { dx, dz, d <= core }
 			end
 		end
 	end
-	if geoCount > 0 then
-		source = (source == "none") and "geothermal" or (source .. " + geothermal")
-	end
 
-	return pts, source
+	terrain = {
+		nx = nx, nz = nz, good = good, pass = pass,
+		region = region, regionSize = regionSize, passable = passable,
+		offsets = offsets, spotRegion = {},
+	}
 end
 
--- Is this a sane place to put a commander?  Dry land, inside the margin, and
--- on voidwater maps comfortably clear of the void (rim, craters, holes).
-local function IsUsableGround(x, z)
-	if x < EDGE_MARGIN or z < EDGE_MARGIN
-	or x > Game.mapSizeX - EDGE_MARGIN or z > Game.mapSizeZ - EDGE_MARGIN then
-		return false
-	end
-	if voidWater then
-		return HasSolidGround(x, z, VOID_CLEARANCE_SYNTH)
-	end
-	return Spring.GetGroundHeight(x, z) > 0
+local function CellOf(x, z)
+	local cx = math.floor(x / TERRAIN_CELL) + 1
+	local cz = math.floor(z / TERRAIN_CELL) + 1
+	if cx < 1 or cz < 1 or cx > terrain.nx or cz > terrain.nz then return nil end
+	return (cz - 1) * terrain.nx + cx, cx, cz
 end
 
--- Build the candidate list for synthetic spots.
--- Each candidate is {x, z, q} where q ∈ [0,1] is resource quality.
-local function BuildSpotCandidates()
-	local cands = {}
-	local pts, source = CollectResourcePoints()
-	Spring.Echo(string.format("[Start Spots] Resource points for synthetic spots: %d (%s)", #pts, source))
+-- Is (x, z) somewhere to start?  The ground right around it must be good, and
+-- most of the area a first base takes up must be.  Returns ok, share of the
+-- area that is good.
+local function Site(x, z)
+	local _, cx, cz = CellOf(x, z)
+	if not cx then return false, 0 end
+	local t = terrain
+	local goodCount, total = 0, #t.offsets
+	local coreOK = true
+	for i = 1, total do
+		local o = t.offsets[i]
+		local ox, oz = cx + o[1], cz + o[2]
+		local g = false
+		if ox >= 1 and oz >= 1 and ox <= t.nx and oz <= t.nz then
+			g = t.good[(oz - 1) * t.nx + ox]
+		end
+		if g then
+			goodCount = goodCount + 1
+		elseif o[3] then
+			coreOK = false
+		end
+	end
+	local flat = goodCount / total
+	return coreOK and flat >= SITE_MIN_FLAT, flat
+end
 
-	-- Resource clusters: for every point, gather neighbours within
-	-- CLUSTER_RADIUS and use the cluster centroid as a candidate.
-	local cr2 = CLUSTER_RADIUS * CLUSTER_RADIUS
-	for i, p in ipairs(pts) do
-		local cx, cz, n = 0, 0, 0
-		for j, q in ipairs(pts) do
-			local dx, dz = p.x - q.x, p.z - q.z
-			if dx * dx + dz * dz <= cr2 then
-				cx = cx + q.x; cz = cz + q.z; n = n + 1
+-- Is (x, z) on land the game is played on?  True on a region that already has
+-- one of the map's own start spots, or on a large one.
+local function OnPlayedLand(x, z)
+	local idx = CellOf(x, z)
+	local id = idx and terrain.region[idx]
+	if not id then return false end
+	if terrain.spotRegion[id] then return true end
+	return terrain.regionSize[id] >= REGION_MIN_SHARE * terrain.passable
+end
+
+-- Record which regions the spots in mapSpots stand on.
+local function MarkSpotRegions()
+	terrain.spotRegion = {}
+	for _, s in ipairs(mapSpots) do
+		local idx = CellOf(s.x, s.z)
+		local id = idx and terrain.region[idx]
+		if id then terrain.spotRegion[id] = true end
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Symmetry and the divide
+--
+-- A two-sided game is split along a line through the middle of the map:
+-- left / right, top / bottom, or one of the two corner-to-corner diagonals.
+-- The line is chosen from the map, not from where the engine happened to put
+-- the teams:
+--   * the heightmap is compared with its own mirror images.  A map that is a
+--     left-right mirror image is split left / right, and so on; a split the
+--     map is not symmetric about would hand the two sides different ground.
+--   * a map symmetric only by half-turn rotation (or not at all) is fair to
+--     split anywhere, so the map's own start spots decide (the split they sit
+--     evenly and far apart across), a river or cliff line along the split,
+--     then the long axis, with left / right and top / bottom preferred over a
+--     diagonal.
+--------------------------------------------------------------------------------
+
+local SYM_SAMPLES   = 48     -- heightmap is compared on an N x N grid
+local SYM_MAX_ERROR = 0.2    -- mean height difference / height deviation below this is a symmetry
+local PAIR_MAX_ERROR = 0.3   -- ... and below this is close enough to invent spots in matching pairs
+local SQUARE_ASPECT = 1.1    -- diagonal mirrors are only looked for on maps this close to square
+local LONG_ASPECT   = 1.15   -- a map longer than this in one direction is split across it
+
+local DIVIDES = { "lr", "tb", "d1", "d2" }
+local DIVIDE_NAMES = {
+	lr = "left / right", tb = "top / bottom",
+	d1 = "diagonal (top right / bottom left)", d2 = "diagonal (top left / bottom right)",
+}
+
+-- Signed distance in elmos from (x, z) to the divide: negative on one side,
+-- positive on the other.
+local function SideDist(divide, x, z)
+	local X, Z = Game.mapSizeX, Game.mapSizeZ
+	if divide == "lr" then return x - X / 2 end
+	if divide == "tb" then return z - Z / 2 end
+	local hyp = math.sqrt(X * X + Z * Z)
+	if divide == "d1" then return (x * Z - z * X) / hyp end   -- line from top left to bottom right
+	return (x * Z + z * X - X * Z) / hyp                       -- line from top right to bottom left
+end
+
+-- The widest any point can be from the divide, both sides together.
+local function DivideSpan(divide)
+	local X, Z = Game.mapSizeX, Game.mapSizeZ
+	if divide == "lr" then return X end
+	if divide == "tb" then return Z end
+	return 2 * X * Z / math.sqrt(X * X + Z * Z)
+end
+
+-- The position on the other side that matches (x, z) under a symmetry.
+local function Mirror(sym, x, z)
+	local X, Z = Game.mapSizeX, Game.mapSizeZ
+	if sym == "lr"  then return X - x, z end
+	if sym == "tb"  then return x, Z - z end
+	if sym == "rot" then return X - x, Z - z end
+	if sym == "d1"  then return z / Z * X, x / X * Z end
+	return (1 - z / Z) * X, (1 - x / X) * Z
+end
+
+-- Compare the heightmap with its mirror images.  Returns symmetric[sym] =
+-- true/false and error[sym] for sym in lr, tb, d1, d2, rot.
+local function FindSymmetry()
+	local N = SYM_SAMPLES
+	local X, Z = Game.mapSizeX, Game.mapSizeZ
+	local h = {}
+	local sum, sum2 = 0, 0
+	for j = 1, N do
+		for i = 1, N do
+			-- depth below the waterline is flattened: the sea floor is not terrain
+			local v = math.max(Spring.GetGroundHeight((i - 0.5) / N * X, (j - 0.5) / N * Z), -30)
+			h[(j - 1) * N + i] = v
+			sum = sum + v; sum2 = sum2 + v * v
+		end
+	end
+	local n = N * N
+	local mean = sum / n
+	local dev = math.sqrt(math.max(sum2 / n - mean * mean, 0))
+
+	local aspect = math.max(X, Z) / math.min(X, Z)
+	local err, symmetric = {}, {}
+	local function Compare(sym, map)
+		local total = 0
+		for j = 1, N do
+			for i = 1, N do
+				local mi, mj = map(i, j)
+				total = total + math.abs(h[(j - 1) * N + i] - h[(mj - 1) * N + mi])
 			end
 		end
-		cx, cz = cx / n, cz / n
-		if not IsUsableGround(cx, cz) then
-			-- The centroid can land in a crater, a pond, or off the rim even
-			-- though the resources around it are fine.  Slide it to the nearest
-			-- usable ground inside the cluster rather than losing the cluster.
-			cx, cz = FindNear(cx, cz, CLUSTER_RADIUS, IsUsableGround)
-		end
-		if cx then
-			-- Quality: 1 point = weak, 2 = acceptable, IDEAL_CLUSTER+ = full marks
-			local q = math.min(n, IDEAL_CLUSTER) / IDEAL_CLUSTER
-			cands[#cands + 1] = { x = cx, z = cz, q = q, n = n }
+		err[sym] = (dev < 1) and 0 or (total / n) / dev
+		symmetric[sym] = err[sym] <= SYM_MAX_ERROR
+	end
+	Compare("lr",  function(i, j) return N + 1 - i, j end)
+	Compare("tb",  function(i, j) return i, N + 1 - j end)
+	Compare("rot", function(i, j) return N + 1 - i, N + 1 - j end)
+	if aspect <= SQUARE_ASPECT then
+		Compare("d1", function(i, j) return j, i end)
+		Compare("d2", function(i, j) return N + 1 - j, N + 1 - i end)
+	else
+		err.d1, err.d2 = 9.99, 9.99   -- not looked for
+		symmetric.d1, symmetric.d2 = false, false
+	end
+	local pairable = {}
+	for sym, e in pairs(err) do pairable[sym] = e <= PAIR_MAX_ERROR end
+	return symmetric, err, pairable
+end
+
+-- How much of the divide is something ground units cannot cross (water,
+-- cliffs): 0 to 1.  A river or strait across the middle of the map is where
+-- the two sides meet.
+local function DivideBlocked(divide)
+	local X, Z = Game.mapSizeX, Game.mapSizeZ
+	local x1, z1, x2, z2
+	if divide == "lr" then x1, z1, x2, z2 = X / 2, 0, X / 2, Z
+	elseif divide == "tb" then x1, z1, x2, z2 = 0, Z / 2, X, Z / 2
+	elseif divide == "d1" then x1, z1, x2, z2 = 0, 0, X, Z
+	else x1, z1, x2, z2 = X, 0, 0, Z end
+	local steps = math.max(8, math.floor(math.sqrt((x2 - x1) ^ 2 + (z2 - z1) ^ 2) / TERRAIN_CELL))
+	local blocked, total = 0, 0
+	for i = 0, steps do
+		local f = (i + 0.5) / (steps + 1)
+		local idx = CellOf(x1 + (x2 - x1) * f, z1 + (z2 - z1) * f)
+		if idx then
+			total = total + 1
+			if not terrain.pass[idx] then blocked = blocked + 1 end
 		end
 	end
+	return (total > 0) and (blocked / total) or 0
+end
 
-	-- Geometric fallback grid.  Quality 0 so any resource candidate beats it,
-	-- but it guarantees we can always place *something* on any map.
-	local N = GRID_CANDIDATES
-	local function AddGrid(checkGround)
-		for gz = 1, N do
-			for gx = 1, N do
-				local x = EDGE_MARGIN + (Game.mapSizeX - 2 * EDGE_MARGIN) * (gx - 0.5) / N
-				local z = EDGE_MARGIN + (Game.mapSizeZ - 2 * EDGE_MARGIN) * (gz - 0.5) / N
-				if not checkGround or IsUsableGround(x, z) then
-					cands[#cands + 1] = { x = x, z = z, q = 0, n = 0, grid = true }
-				end
+-- Choose the divide for a two-sided game.  c1 and c2 are where the engine put
+-- the two sides (either may be nil); they only break ties.
+local function ChooseDivide(symmetric, c1, c2)
+	local anyMirror = symmetric.lr or symmetric.tb or symmetric.d1 or symmetric.d2
+	local aspect = Game.mapSizeX / Game.mapSizeZ
+
+	local best, bestScore = nil, -math.huge
+	local report = {}
+	for _, divide in ipairs(DIVIDES) do
+		local score = 0
+
+		-- fairness
+		if symmetric[divide] then
+			score = score + 2
+		elseif symmetric.rot then
+			score = score + 1
+		elseif anyMirror then
+			score = score - 1
+		end
+
+		-- the map's own spots: evenly split, and far from the line
+		local nLow, nHigh, nearest, farthest = 0, 0, math.huge, 0
+		for _, s in ipairs(mapSpots) do
+			local d = SideDist(divide, s.x, s.z)
+			if d < 0 then nLow = nLow + 1 else nHigh = nHigh + 1 end
+			d = math.abs(d)
+			if d < nearest then nearest = d end
+			if d > farthest then farthest = d end
+		end
+		if #mapSpots >= 2 and farthest > 0 then
+			local balance = 1 - math.abs(nLow - nHigh) / #mapSpots
+			score = score + balance * (nearest / farthest)
+		end
+
+		-- a barrier along the line
+		score = score + DivideBlocked(divide)
+
+		-- long axis
+		if (divide == "lr" and aspect >= LONG_ASPECT) or (divide == "tb" and aspect <= 1 / LONG_ASPECT) then
+			score = score + 0.5
+		end
+
+		-- left / right and top / bottom before a diagonal
+		if divide == "lr" or divide == "tb" then score = score + 0.3 end
+
+		-- where the engine put the two sides
+		if c1 and c2 then
+			local dx, dz = c2.x - c1.x, c2.z - c1.z
+			local len = math.sqrt(dx * dx + dz * dz)
+			if len > 1 then
+				local across = math.abs(SideDist(divide, c2.x, c2.z) - SideDist(divide, c1.x, c1.z))
+				score = score + 0.25 * math.min(across / len, 1)
+			end
+		end
+
+		report[#report + 1] = string.format("%s=%.2f", divide, score)
+		if score > bestScore then best, bestScore = divide, score end
+	end
+	return best, table.concat(report, " ")
+end
+
+--------------------------------------------------------------------------------
+-- Extra start spots
+--
+-- The map's own spots are kept, and each side is topped up with invented ones
+-- until it has a choice: EXTRA_CHOICES more spots than players, never fewer
+-- than MIN_SIDE_SPOTS.  An invented spot is on mostly level, dry ground with
+-- room to build, on land the game is played on, on its own side and back from
+-- the divide, and well apart from every other spot.  On a symmetric map they
+-- are invented in matching pairs, one each side, so both sides get the same
+-- choices.
+--------------------------------------------------------------------------------
+
+local MIN_SIDE_SPOTS  = 4      -- a side always has at least this many spots to choose from
+local EXTRA_CHOICES   = 2      -- ... and at least this many more than it has players
+local CANDIDATE_STEP  = 128    -- elmos between candidate positions
+local EDGE_MARGIN     = 384    -- elmos; keep invented spots off the map edge
+local MIN_SEPARATION  = 512    -- elmos; invented spots are never closer than this to another spot
+local SEPARATION_SHARE = 0.09  -- ... or this share of the map's size, whichever is more
+local RESOURCE_RADIUS = 640    -- elmos; resources within this count toward a spot
+local IDEAL_RESOURCES = 3      -- this many nearby resources scores full marks
+local FRONT_MIN_SHARE = 0.10   -- invented spots stay at least this share of the map back from the divide,
+local FRONT_MAX_SHARE = 0.20   -- at most this share (the map's own spots set it in between)
+local DEADBAND_SHARE  = 0.03   -- a map spot this close to the divide belongs to neither side
+local CENTRE_SHARE    = 0.22   -- with no divide (FFA, 3+ sides), invented spots stay this share of the map from its middle
+
+local resourcePoints = nil
+
+local function Separation()
+	return math.max(MIN_SEPARATION, SEPARATION_SHARE * math.sqrt(Game.mapSizeX * Game.mapSizeZ))
+end
+
+local function ResourceQuality(x, z)
+	local n = 0
+	local r2 = RESOURCE_RADIUS * RESOURCE_RADIUS
+	for _, p in ipairs(resourcePoints) do
+		local dx, dz = p.x - x, p.z - z
+		if dx * dx + dz * dz <= r2 then
+			n = n + 1
+			if n >= IDEAL_RESOURCES then break end
+		end
+	end
+	return n / IDEAL_RESOURCES
+end
+
+local function NearestSpotDist(x, z)
+	local best = math.huge
+	for _, s in ipairs(mapSpots) do
+		local dx, dz = x - s.x, z - s.z
+		local d2 = dx * dx + dz * dz
+		if d2 < best then best = d2 end
+	end
+	return math.sqrt(best)
+end
+
+-- Every position that would do as a start spot: {x, z, w} with w the weight
+-- (level ground and nearby resources) its distance from other spots is
+-- multiplied by.
+local candidates = nil
+local function BuildCandidates()
+	candidates = {}
+	local X, Z = Game.mapSizeX, Game.mapSizeZ
+	for z = EDGE_MARGIN, Z - EDGE_MARGIN, CANDIDATE_STEP do
+		for x = EDGE_MARGIN, X - EDGE_MARGIN, CANDIDATE_STEP do
+			local ok, flat = Site(x, z)
+			if ok and OnPlayedLand(x, z) then
+				candidates[#candidates + 1] = {
+					x = x, z = z,
+					w = 0.5 + 0.25 * (flat - SITE_MIN_FLAT) / (1 - SITE_MIN_FLAT) + 0.25 * ResourceQuality(x, z),
+				}
 			end
 		end
 	end
-	AddGrid(true)
-	if #cands == 0 then
-		-- Every grid point is underwater or in the void (or the map is tiny):
-		-- take them anyway.  SafeSpawnPos still rescues the actual spawn.
-		AddGrid(false)
-	end
-
-	return cands
 end
 
--- Invent `count` new spots and append them to mapSpots (allyteam = -1).
--- Greedy farthest-point selection weighted by resource quality:
---   score = minDistToAnySpot × (0.35 + 0.65 × quality)
--- so a 3-resource cluster wins over empty ground unless the empty ground is
--- ~3× farther from everyone.  Candidates within MIN_SEPARATION of an existing
--- spot are skipped outright; if that leaves nothing, the constraint is relaxed.
-local function GenerateSyntheticSpots(count)
-	if count <= 0 then return 0 end
-	local cands = BuildSpotCandidates()
-	if #cands == 0 then return 0 end
+local function AddSpot(x, z, allyteam, note)
+	mapSpots[#mapSpots + 1] = { x = x, z = z, allyteam = allyteam, synthetic = true }
+	Spring.Echo(string.format("[Start Spots]   invented spot %d at (%.0f, %.0f)%s", #mapSpots, x, z, note or ""))
+end
 
-	local mapCX, mapCZ = Game.mapSizeX / 2, Game.mapSizeZ / 2
-	local minSep2 = MIN_SEPARATION * MIN_SEPARATION
-	local added = 0
-
-	for _ = 1, count do
-		local best, bestScore = nil, -1
-		local relaxed = false
-
-		local function Evaluate(allowClose)
-			for _, c in ipairs(cands) do
-				if not c.used then
-					-- Distance to the nearest existing spot (real or synthetic).
-					-- With no spots at all, use distance from map centre so the
-					-- first pick lands toward an edge/corner instead of mid-map.
-					local minD2 = math.huge
-					for _, s in ipairs(mapSpots) do
-						local dx, dz = c.x - s.x, c.z - s.z
-						local d2 = dx * dx + dz * dz
-						if d2 < minD2 then minD2 = d2 end
-					end
-					local ok = true
-					if minD2 == math.huge then
-						local dx, dz = c.x - mapCX, c.z - mapCZ
-						minD2 = dx * dx + dz * dz
-					elseif minD2 < minSep2 and not allowClose then
-						ok = false
-					end
-					if ok then
-						local score = math.sqrt(minD2) * (0.35 + 0.65 * c.q)
-						if score > bestScore then
-							bestScore = score
-							best = c
+-- Pick the candidate that is farthest (weighted) from every spot and passes
+-- `accept(c)`.  With `sym`, the matching position on the other side must be a
+-- start site too and as far from every spot; returns the candidate and its
+-- match.
+local function BestCandidate(accept, sym)
+	local sep = Separation()
+	local best, bestScore, bestMX, bestMZ = nil, 0, nil, nil
+	for _, c in ipairs(candidates) do
+		if not c.used and accept(c) then
+			local d = NearestSpotDist(c.x, c.z)
+			if d >= sep and d * c.w > bestScore then
+				local ok, mx, mz = true, nil, nil
+				if sym then
+					mx, mz = Mirror(sym, c.x, c.z)
+					ok = false
+					if mx >= EDGE_MARGIN and mz >= EDGE_MARGIN and mx <= Game.mapSizeX - EDGE_MARGIN and mz <= Game.mapSizeZ - EDGE_MARGIN
+					and Site(mx, mz) and OnPlayedLand(mx, mz) then
+						local md = NearestSpotDist(mx, mz)
+						if md >= sep then
+							ok = true
+							if md < d then d = md end
 						end
 					end
 				end
+				if ok and d * c.w > bestScore then
+					best, bestScore, bestMX, bestMZ = c, d * c.w, mx, mz
+				end
 			end
 		end
-
-		Evaluate(false)
-		if not best then
-			relaxed = true
-			Evaluate(true)
-		end
-		if not best then break end
-
-		best.used = true
-		mapSpots[#mapSpots + 1] = { x = best.x, z = best.z, allyteam = -1, synthetic = true }
-		added = added + 1
-		Spring.Echo(string.format(
-			"[Start Spots]   synthetic spot %d at (%.0f, %.0f)  resources=%d  %s%s",
-			#mapSpots, best.x, best.z, best.n,
-			best.grid and "[grid fallback]" or "[resource cluster]",
-			relaxed and " (separation relaxed)" or ""))
 	end
+	return best, bestMX, bestMZ
+end
 
-	return added
+-- Last resort when a side (or the whole game) has fewer spots than players and
+-- nowhere passes as a start site: any dry ground, then anywhere at all.  Spots
+-- this poor are only made when a player would otherwise have none.
+local function FallbackSpot(accept)
+	local X, Z = Game.mapSizeX, Game.mapSizeZ
+	for pass = 1, 2 do
+		local best, bestD = nil, -1
+		for z = EDGE_MARGIN, Z - EDGE_MARGIN, CANDIDATE_STEP * 2 do
+			for x = EDGE_MARGIN, X - EDGE_MARGIN, CANDIDATE_STEP * 2 do
+				if accept({ x = x, z = z }) then
+					local usable
+					if pass == 1 then
+						usable = voidWater and HasSolidGround(x, z, VOID_CLEARANCE_SYNTH) or (not voidWater and Spring.GetGroundHeight(x, z) > 0)
+					else
+						usable = true
+					end
+					if usable then
+						local d = NearestSpotDist(x, z)
+						if d == math.huge then
+							-- no spots at all yet: start away from the middle
+							local dx, dz = x - X / 2, z - Z / 2
+							d = math.sqrt(dx * dx + dz * dz)
+						end
+						if d > bestD then best, bestD = { x = x, z = z }, d end
+					end
+				end
+			end
+		end
+		if best then return best, (pass == 1) and " [any dry ground]" or " [anywhere]" end
+	end
+	return nil
+end
+
+-- Top one group of spots up to `target`, of which `required` are needed (one
+-- per player).  `accept(c)` says whether a position belongs to the group and
+-- `count()` how many spots it has now.
+local function TopUp(count, target, required, accept, allyteam)
+	while count() < target do
+		local c = BestCandidate(accept, nil)
+		if not c then break end
+		c.used = true
+		AddSpot(c.x, c.z, allyteam)
+	end
+	while count() < required do
+		local c, note = FallbackSpot(accept)
+		if not c then break end
+		AddSpot(c.x, c.z, allyteam, note)
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Per-map settings (LuaRules/Configs/start_spots.lua)
+--------------------------------------------------------------------------------
+
+local function LoadMapConfig()
+	local path = "LuaRules/Configs/start_spots.lua"
+	if not VFS.FileExists(path) then return nil end
+	local ok, cfg = pcall(VFS.Include, path)
+	if not ok or type(cfg) ~= "table" then
+		Spring.Echo("[Start Spots] " .. path .. " could not be read: " .. tostring(cfg))
+		return nil
+	end
+	local name = string.lower(Game.mapName or "")
+	local entry = cfg[name]
+	if type(entry) == "table" then
+		Spring.Echo("[Start Spots] Using the settings for this map from " .. path)
+		return entry
+	end
+	return nil
 end
 
 --------------------------------------------------------------------------------
 -- Map spot loading and partition
 --------------------------------------------------------------------------------
 
+-- Older maps have no mapinfo.lua: their start positions are in maps/<name>.smd
+-- as [TEAMn] { StartPosX=..; StartPosZ=..; } sections.  Returns a list of
+-- {x, z} in team order, or nil.
+local function ReadSmdSpots()
+	local files = VFS.DirList("maps/", "*.smd", VFS.MAP)
+	if not files or not files[1] then return nil end
+	local text = VFS.LoadFile(files[1], VFS.MAP)
+	if not text then return nil end
+	local found, highest = {}, -1
+	for num, body in string.gmatch(string.lower(text), "%[team(%d+)%]%s*(%b{})") do
+		local x = tonumber(string.match(body, "startposx%s*=%s*([%d%.%-]+)"))
+		local z = tonumber(string.match(body, "startposz%s*=%s*([%d%.%-]+)"))
+		num = tonumber(num)
+		if x and z and num then
+			found[num] = { x = x, z = z }
+			if num > highest then highest = num end
+		end
+	end
+	local list = {}
+	for i = 0, highest do
+		if found[i] then list[#list + 1] = found[i] end
+	end
+	return (#list > 0) and list or nil
+end
+
 local function Build()
+	built = true
+
+	local mapConfig = LoadMapConfig() or {}
+
 	local ok, mi = pcall(VFS.Include, "mapinfo.lua", nil, VFS.MAP)
-	if ok and type(mi) == "table" and type(mi.teams) == "table" then
+	if type(mapConfig.spots) == "table" then
+		for _, sp in ipairs(mapConfig.spots) do
+			if type(sp) == "table" and sp.x and sp.z then
+				mapSpots[#mapSpots + 1] = { x = sp.x, z = sp.z, allyteam = -1 }
+			end
+		end
+	elseif ok and type(mi) == "table" and type(mi.teams) == "table" then
 		-- Collect spots (mapinfo is 0-indexed; field is `startpos`, lowercase p)
 		for i = 0, 999 do
 			local t = mi.teams[i]
@@ -455,8 +813,32 @@ local function Build()
 				mapSpots[#mapSpots + 1] = { x = sp.x, z = sp.z, allyteam = -1 }
 			end
 		end
-	else
-		Spring.Echo("[Start Spots] mapinfo.lua unavailable or has no teams table — will synthesise start positions")
+	end
+	if #mapSpots == 0 then
+		local smd = ReadSmdSpots()
+		if smd then
+			Spring.Echo("[Start Spots] Start positions read from the map's .smd file")
+			for _, sp in ipairs(smd) do
+				mapSpots[#mapSpots + 1] = { x = sp.x, z = sp.z, allyteam = -1 }
+			end
+		end
+	end
+	if #mapSpots == 0 then
+		-- Nothing readable from the map: where the engine put the teams is
+		-- all that is known of the map's own positions.
+		for _, tID in ipairs(Spring.GetTeamList()) do
+			if tID ~= Spring.GetGaiaTeamID() then
+				local tx, _, tz = Spring.GetTeamStartPosition(tID)
+				if tx and tx > 0 and tz > 0 then
+					mapSpots[#mapSpots + 1] = { x = tx, z = tz, allyteam = -1 }
+				end
+			end
+		end
+		if #mapSpots > 0 then
+			Spring.Echo("[Start Spots] No start positions in the map's files — using where the engine put the teams")
+		else
+			Spring.Echo("[Start Spots] The map has no start positions — will invent them")
+		end
 	end
 
 	local loaded = #mapSpots
@@ -472,263 +854,249 @@ local function Build()
 	end
 
 	local removed = DedupeMapSpots()
-	Spring.Echo("[Start Spots] Loaded " .. loaded .. " map spots from mapinfo (" .. removed .. " duplicate(s) dropped)")
-
-	-- Make sure there is one distinct spot per team (and never fewer than
-	-- MIN_SPOTS).  Anything missing is invented from resource clusters.
-	local teamCount = CountNonGaiaTeams()
+	Spring.Echo("[Start Spots] Loaded " .. loaded .. " map spots (" .. removed .. " duplicate(s) dropped)")
 	if removed > 0 then
 		-- Overlapping starts mean the map's start data is bogus, not merely
-		-- short.  Throw the whole set away and build a fresh one with room to
-		-- choose (SYNTH_SPOTS_PER_TEAM each side, at least MIN_SPOTS).
-		Spring.Echo("[Start Spots] Overlapping start positions — discarding mapinfo spots, synthesising a full set")
+		-- short.  Throw the whole set away; every spot is invented below.
+		Spring.Echo("[Start Spots] Overlapping start positions — discarding the map's spots, inventing a full set")
 		mapSpots = {}
-		GenerateSyntheticSpots(math.max(teamCount * SYNTH_SPOTS_PER_TEAM, MIN_SPOTS))
-	else
-		local needed = math.max(teamCount, MIN_SPOTS)
-		if #mapSpots < needed then
-			Spring.Echo(string.format("[Start Spots] Only %d spot(s) for %d team(s) — synthesising %d",
-			                          #mapSpots, teamCount, needed - #mapSpots))
-			GenerateSyntheticSpots(needed - #mapSpots)
-		end
 	end
 
-	if #mapSpots == 0 then
-		Spring.Echo("[Start Spots] No usable start positions and synthesis failed — skipping placement phase")
-		return
-	end
+	BuildTerrain()
+	MarkSpotRegions()
+	resourcePoints = CollectResourcePoints()
+	BuildCandidates()
+	Spring.Echo(string.format("[Start Spots] Terrain: %d region(s), %d possible start site(s), %d resource point(s)",
+	                          #terrain.regionSize, #candidates, #resourcePoints))
 
-	local spotTotal = #mapSpots
+	local extras = (mapConfig.extras ~= false)
 
-	-- FFA detection: more than 2 allyteams where every allyteam has exactly 1 team.
-	-- A 1v1 duel (2 allyteams × 1 player each) is NOT considered FFA.
+	-- Sides: the allyteams that have teams, in a fixed order.
 	local gaiaTeamID = Spring.GetGaiaTeamID()
-	local allyteamList = Spring.GetAllyTeamList()
-	local atTeamCounts = {}
-	for _, atID in ipairs(allyteamList) do
+	local allyteamIDs, atTeamCounts = {}, {}
+	local teamCount = 0
+	for _, atID in ipairs(Spring.GetAllyTeamList()) do
 		local count = 0
 		for _, tID in ipairs(Spring.GetTeamList(atID)) do
 			if tID ~= gaiaTeamID then count = count + 1 end
 		end
-		if count > 0 then atTeamCounts[atID] = count end
+		if count > 0 then
+			atTeamCounts[atID] = count
+			allyteamIDs[#allyteamIDs + 1] = atID
+			teamCount = teamCount + count
+		end
+	end
+	table.sort(allyteamIDs)
+	local numAT = #allyteamIDs
+
+	-- FFA detection: more than 2 allyteams where every allyteam has exactly 1 team.
+	-- A 1v1 duel (2 allyteams × 1 player each) is NOT considered FFA.
+	local multiAT = 0
+	for _, atID in ipairs(allyteamIDs) do
+		if atTeamCounts[atID] > 1 then multiAT = multiAT + 1 end
+	end
+	isFFA = (numAT > 2 and multiAT == 0)
+
+	-- Where the engine put each side: the average of its teams' start positions.
+	local centroids = {}
+	for _, atID in ipairs(allyteamIDs) do
+		local cx, cz, n = 0, 0, 0
+		for _, tID in ipairs(Spring.GetTeamList(atID)) do
+			if tID ~= gaiaTeamID then
+				local tx, _, tz = Spring.GetTeamStartPosition(tID)
+				if tx and tx ~= 0 then
+					cx = cx + tx; cz = cz + tz; n = n + 1
+				end
+			end
+		end
+		if n > 0 then centroids[atID] = { x = cx / n, z = cz / n } end
 	end
 
-	local totalAT, multiAT = 0, 0
-	for _, count in pairs(atTeamCounts) do
-		totalAT = totalAT + 1
-		if count > 1 then multiAT = multiAT + 1 end
-	end
-	isFFA = (totalAT > 2 and multiAT == 0)
+	local function Anywhere() return true end
 
-	if isFFA then
-		Spring.Echo("[Start Spots] FFA detected — all spots open to all players")
-		-- all spots remain with allyteam = -1
+	if numAT == 2 then
+		----------------------------------------------------------------------
+		-- Two sides: split the map along a line through its middle.
+		----------------------------------------------------------------------
+		local at1, at2 = allyteamIDs[1], allyteamIDs[2]
+		local symmetric, err, pairable = FindSymmetry()
+		Spring.Echo(string.format("[Start Spots] Symmetry error: lr=%.2f tb=%.2f rot=%.2f d1=%.2f d2=%.2f (a symmetry at %.2f or less)",
+		                          err.lr, err.tb, err.rot, err.d1, err.d2, SYM_MAX_ERROR))
+
+		local divide, report
+		if mapConfig.divide and DIVIDE_NAMES[mapConfig.divide] then
+			divide, report = mapConfig.divide, "set for this map"
+		else
+			divide, report = ChooseDivide(symmetric, centroids[at1], centroids[at2])
+		end
+		Spring.Echo("[Start Spots] Divide: " .. DIVIDE_NAMES[divide] .. "  (" .. report .. ")")
+		Spring.SetGameRulesParam("startDivide", divide)
+
+		-- Which side of the line is whose: as the engine placed them.
+		local lowTeam, highTeam = at1, at2
+		local c1, c2 = centroids[at1], centroids[at2]
+		if c1 and c2 then
+			if SideDist(divide, c1.x, c1.z) > SideDist(divide, c2.x, c2.z) then lowTeam, highTeam = at2, at1 end
+		elseif c1 then
+			if SideDist(divide, c1.x, c1.z) > 0 then lowTeam, highTeam = at2, at1 end
+		elseif c2 then
+			if SideDist(divide, c2.x, c2.z) < 0 then lowTeam, highTeam = at2, at1 end
+		end
+
+		-- The map's own spots go to the side they are on.  One sitting on the
+		-- line itself is nobody's.
+		local span = DivideSpan(divide)
+		local deadband = DEADBAND_SHARE * span
+		local kept = {}
+		local frontier = math.huge
+		for _, s in ipairs(mapSpots) do
+			local d = SideDist(divide, s.x, s.z)
+			if math.abs(d) < deadband then
+				Spring.Echo(string.format("[Start Spots]   start position (%.0f, %.0f) is on the divide, not used", s.x, s.z))
+			else
+				s.allyteam = (d < 0) and lowTeam or highTeam
+				kept[#kept + 1] = s
+				if math.abs(d) < frontier then frontier = math.abs(d) end
+			end
+		end
+		mapSpots = kept
+
+		-- How far back from the line an invented spot has to be: about as far
+		-- as the map's own most forward spot, within limits.
+		local front = FRONT_MAX_SHARE * span
+		if frontier < math.huge then
+			front = math.max(FRONT_MIN_SHARE * span, math.min(front, 0.8 * frontier))
+		end
+
+		local function CountSide(atID)
+			local n = 0
+			for _, s in ipairs(mapSpots) do
+				if s.allyteam == atID then n = n + 1 end
+			end
+			return n
+		end
+		local function OnLow(c)  return SideDist(divide, c.x, c.z) <= -front end
+		local function OnHigh(c) return SideDist(divide, c.x, c.z) >=  front end
+
+		local most = math.max(atTeamCounts[lowTeam], atTeamCounts[highTeam])
+		local target = extras and math.max(MIN_SIDE_SPOTS, most + EXTRA_CHOICES) or 0
+
+		-- Matching pairs first, while the two sides are level and both short.
+		local sym = pairable[divide] and divide or (pairable.rot and "rot") or nil
+		if sym then
+			while CountSide(lowTeam) < target and CountSide(lowTeam) == CountSide(highTeam) do
+				local c, mx, mz = BestCandidate(OnLow, sym)
+				if not c then break end
+				c.used = true
+				AddSpot(c.x, c.z, lowTeam, " [pair]")
+				AddSpot(mx, mz, highTeam, " [pair]")
+			end
+		end
+		-- Then each side on its own (an uneven or unsymmetric map).
+		TopUp(function() return CountSide(lowTeam)  end, target, atTeamCounts[lowTeam],  OnLow,  lowTeam)
+		TopUp(function() return CountSide(highTeam) end, target, atTeamCounts[highTeam], OnHigh, highTeam)
+		-- A side still short of one spot per player may use any ground on its side.
+		local function LowAny(c)  return SideDist(divide, c.x, c.z) < 0 end
+		local function HighAny(c) return SideDist(divide, c.x, c.z) > 0 end
+		TopUp(function() return CountSide(lowTeam)  end, 0, math.min(atTeamCounts[lowTeam],  1), LowAny,  lowTeam)
+		TopUp(function() return CountSide(highTeam) end, 0, math.min(atTeamCounts[highTeam], 1), HighAny, highTeam)
 	else
-		-- Balanced, spatially-coherent spot partition.
-		--
-		-- Goals:
-		--   1. Each team's spots should form a contiguous cluster — no teammate
-		--      stranded in the middle of the enemy side.
-		--   2. The split should be balanced (equal spot counts where possible).
-		--
-		-- For the common 2-team case we project every spot onto the axis that
-		-- separates the two sides (the line between the engine-assigned team
-		-- centroids), sort along it, and cut at the quota boundary.  This yields
-		-- a clean half-space split (left/right, top/bottom, or whatever diagonal
-		-- the map intends) that is both contiguous and balanced.
-		--
-		-- For 3+ allyteams (rare in sided play) we fall back to a balanced greedy
-		-- auction by centroid distance.
+		----------------------------------------------------------------------
+		-- FFA, three or more sides, or one side alone: top the whole set up,
+		-- then (for sides) hand the spots out by distance.
+		----------------------------------------------------------------------
+		local target = extras and (teamCount + math.max(EXTRA_CHOICES, math.ceil(teamCount / 2))) or 0
+		-- Invented spots keep out of the middle of the map, where everyone meets.
+		local midX, midZ = Game.mapSizeX / 2, Game.mapSizeZ / 2
+		local midR = CENTRE_SHARE * math.min(Game.mapSizeX, Game.mapSizeZ)
+		local function OffCentre(c)
+			local dx, dz = c.x - midX, c.z - midZ
+			return dx * dx + dz * dz >= midR * midR
+		end
+		TopUp(function() return #mapSpots end, target, 0, OffCentre, -1)
+		TopUp(function() return #mapSpots end, 0, math.max(teamCount, MIN_SPOTS), Anywhere, -1)
 
-		-- Centroid per allyteam from engine-assigned start positions
-		local centroids = {}
-		for atID in pairs(atTeamCounts) do
-			local cx, cz, n = 0, 0, 0
-			for _, tID in ipairs(Spring.GetTeamList(atID)) do
-				if tID ~= gaiaTeamID then
-					local tx, _, tz = Spring.GetTeamStartPosition(tID)
-					if tx and tx ~= 0 then
-						cx = cx + tx; cz = cz + tz; n = n + 1
+		if isFFA then
+			Spring.Echo("[Start Spots] FFA detected — all spots open to all players")
+			-- all spots remain with allyteam = -1
+		elseif numAT == 1 then
+			for _, s in ipairs(mapSpots) do s.allyteam = allyteamIDs[1] end
+		elseif numAT > 2 then
+			-- ── Balanced greedy auction ───────────────────────────────────────
+			-- Each side gets an equal share of the spots, the ones nearest to
+			-- where the engine put it.
+			local spotTotal = #mapSpots
+			local base   = math.floor(spotTotal / numAT)
+			local spare  = spotTotal - base * numAT   -- first `spare` sides get base+1
+			local quota = {}
+			for i, atID in ipairs(allyteamIDs) do
+				quota[atID] = base + (i <= spare and 1 or 0)
+			end
+
+			local bids = {}
+			for spotIdx, spot in ipairs(mapSpots) do
+				for _, atID in ipairs(allyteamIDs) do
+					local c = centroids[atID]
+					if c then
+						local dx, dz = spot.x - c.x, spot.z - c.z
+						bids[#bids + 1] = { s = spotIdx, a = atID, d = dx * dx + dz * dz }
 					end
 				end
 			end
-			if n > 0 then
-				centroids[atID] = { x = cx / n, z = cz / n }
-			end
-		end
+			table.sort(bids, function(a, b)
+				if a.d ~= b.d then return a.d < b.d end
+				if a.s ~= b.s then return a.s < b.s end
+				return a.a < b.a
+			end)
 
-		-- Deterministic ordered list of participating allyteams
-		local allyteamIDs = {}
-		for atID in pairs(centroids) do
-			allyteamIDs[#allyteamIDs + 1] = atID
-		end
-		table.sort(allyteamIDs)
-
-		local numAT  = #allyteamIDs
-		local base   = math.floor(spotTotal / numAT)
-		local extras = spotTotal - base * numAT   -- first `extras` teams get base+1
-
-		local quota = {}
-		for i, atID in ipairs(allyteamIDs) do
-			quota[atID] = base + (i <= extras and 1 or 0)
-		end
-
-		Spring.Echo(string.format("[Start Spots] Partition: %d spots across %d allyteams (quota ~%d each)",
-		                          spotTotal, numAT, base))
-
-		if numAT == 2 then
-			-- ── Gap-search split (contiguous + balanced + barrier-aware) ──────
-			--
-			-- A straight cut perpendicular to the centroid axis works only when
-			-- the two team start positions happen to line up with the map's
-			-- intended divide.  When the engine drops the 1v1 starts diagonally,
-			-- that cut slices a corner off the wrong side — stranding teammates
-			-- across a river in team games.
-			--
-			-- Instead we search many candidate cut directions and pick the one
-			-- whose *balanced* cut falls in the largest natural gap in the spot
-			-- distribution (a river, chokepoint, or empty band).  The centroid
-			-- axis is used as the default and is only overridden when another
-			-- direction separates the two halves markedly more cleanly.  The
-			-- team centroids then decide which half belongs to which team.
-
-			local at1, at2 = allyteamIDs[1], allyteamIDs[2]
-			local c1, c2   = centroids[at1], centroids[at2]
-
-			-- Flat spot list for repeated projection
-			local spotList = {}
-			for spotIdx, spot in pairs(mapSpots) do
-				spotList[#spotList + 1] = { s = spotIdx, x = spot.x, z = spot.z }
-			end
-
-			-- Cut rank for the balance point (mid split; exact per-team quota is
-			-- applied at assignment time below).
-			local kCut = math.floor(spotTotal / 2)
-
-			-- Score a direction: normalised gap between the two balanced halves.
-			-- Larger = the halves are separated by more empty space along dir.
-			local function ScoreDir(dx, dz)
-				local proj = {}
-				for i = 1, #spotList do
-					proj[i] = spotList[i].x * dx + spotList[i].z * dz
-				end
-				table.sort(proj)
-				local span = proj[#proj] - proj[1]
-				if span < 1 then return -1 end
-				return (proj[kCut + 1] - proj[kCut]) / span
-			end
-
-			-- Default direction: the centroid axis (engine intent).
-			local cax, caz = c2.x - c1.x, c2.z - c1.z
-			local clen = math.sqrt(cax * cax + caz * caz)
-			if clen < 1 then
-				-- Degenerate centroids: seed with the map's horizontal axis; the
-				-- search below will still find the best separating direction.
-				cax, caz, clen = 1, 0, 1
-			end
-			cax, caz = cax / clen, caz / clen
-
-			local bestDx, bestDz = cax, caz
-			local bestScore      = ScoreDir(cax, caz)
-			local centroidScore  = bestScore
-
-			-- Sample directions across a half-circle (a line is undirected, so
-			-- 0..π covers every distinct cut orientation).  Override the default
-			-- only when a direction is clearly better, so uniform maps with no
-			-- real barrier keep the sensible engine-intended axis.
-			local STEPS  = 36     -- 5° resolution
-			local MARGIN = 0.03   -- required improvement over the centroid axis
-			for step = 0, STEPS - 1 do
-				local theta  = math.pi * step / STEPS
-				local dx, dz = math.cos(theta), math.sin(theta)
-				local sc     = ScoreDir(dx, dz)
-				if sc > bestScore + MARGIN then
-					bestScore = sc
-					bestDx, bestDz = dx, dz
+			local assigned, sideCounts = {}, {}
+			for _, atID in ipairs(allyteamIDs) do sideCounts[atID] = 0 end
+			for _, bid in ipairs(bids) do
+				if not assigned[bid.s] and sideCounts[bid.a] < quota[bid.a] then
+					mapSpots[bid.s].allyteam = bid.a
+					assigned[bid.s]          = true
+					sideCounts[bid.a]        = sideCounts[bid.a] + 1
 				end
 			end
-
-			-- Project all spots along the chosen direction and sort ascending.
-			local ordered = {}
-			for i = 1, #spotList do
-				ordered[i] = {
-					s = spotList[i].s,
-					p = spotList[i].x * bestDx + spotList[i].z * bestDz,
-				}
-			end
-			table.sort(ordered, function(a, b) return a.p < b.p end)
-
-			-- Which team owns the low-projection half?  The one whose centroid
-			-- projects lower along the cut direction.
-			local c1p = c1.x * bestDx + c1.z * bestDz
-			local c2p = c2.x * bestDx + c2.z * bestDz
-			local lowTeam, highTeam
-			if c1p <= c2p then
-				lowTeam, highTeam = at1, at2
-			else
-				lowTeam, highTeam = at2, at1
-			end
-
-			-- Assign: first quota[lowTeam] spots to the low side, rest to the high.
-			local lowQuota = quota[lowTeam]
-			for rank, item in ipairs(ordered) do
-				mapSpots[item.s].allyteam = (rank <= lowQuota) and lowTeam or highTeam
-			end
-
-			Spring.Echo(string.format(
-				"[Start Spots] Gap split: dir=(%.2f, %.2f)  centroidScore=%.3f  bestScore=%.3f  lowTeam=%d gets %d",
-				bestDx, bestDz, centroidScore, bestScore, lowTeam, lowQuota))
-		else
-			-- ── Balanced greedy auction (3+ allyteams) ────────────────────────
-			local candidates = {}
-			for spotIdx, spot in pairs(mapSpots) do
-				for _, atID in ipairs(allyteamIDs) do
-					local c  = centroids[atID]
-					local dx = spot.x - c.x
-					local dz = spot.z - c.z
-					candidates[#candidates + 1] = { s = spotIdx, a = atID, d = dx*dx + dz*dz }
-				end
-			end
-			table.sort(candidates, function(a, b) return a.d < b.d end)
-
-			local assigned   = {}
-			local teamCounts = {}
-			for _, atID in ipairs(allyteamIDs) do teamCounts[atID] = 0 end
-
-			for _, cand in ipairs(candidates) do
-				if not assigned[cand.s] and teamCounts[cand.a] < quota[cand.a] then
-					mapSpots[cand.s].allyteam = cand.a
-					assigned[cand.s]          = true
-					teamCounts[cand.a]        = teamCounts[cand.a] + 1
-				end
-			end
-
-			for spotIdx in pairs(mapSpots) do
+			-- Anything left (a side the engine gave no position) goes to the
+			-- side with the fewest.
+			for spotIdx, spot in ipairs(mapSpots) do
 				if not assigned[spotIdx] then
-					mapSpots[spotIdx].allyteam = allyteamIDs[1]
+					local fewest = allyteamIDs[1]
+					for _, atID in ipairs(allyteamIDs) do
+						if sideCounts[atID] < sideCounts[fewest] then fewest = atID end
+					end
+					spot.allyteam = fewest
+					sideCounts[fewest] = sideCounts[fewest] + 1
 				end
 			end
 		end
+	end
 
-		for i, spot in pairs(mapSpots) do
-			Spring.Echo(string.format("[Start Spots]   spot[%d] (%.0f, %.0f) → allyteam %d",
-			                          i, spot.x, spot.z, spot.allyteam))
-		end
+	-- The terrain grid is only needed while building.
+	terrain, candidates, resourcePoints = nil, nil, nil
+
+	if #mapSpots == 0 then
+		Spring.Echo("[Start Spots] No usable start positions and none could be invented — skipping placement phase")
+		return
+	end
+
+	for i, spot in ipairs(mapSpots) do
+		Spring.Echo(string.format("[Start Spots]   spot[%d] (%.0f, %.0f) → allyteam %d%s",
+		                          i, spot.x, spot.z, spot.allyteam, spot.synthetic and "  (invented)" or ""))
 	end
 
 	-- Broadcast spot positions and side assignments for widget display.
 	-- Claim state is NOT broadcast globally — each team tracks its own via
 	-- team rules params with allied-only visibility (see AssignSpot).
-	Spring.SetGameRulesParam("spotCount", spotTotal)
+	Spring.SetGameRulesParam("spotCount", #mapSpots)
 	Spring.SetGameRulesParam("isFFA", isFFA and 1 or 0)
-	for i, spot in pairs(mapSpots) do
+	for i, spot in ipairs(mapSpots) do
 		Spring.SetGameRulesParam("spot_" .. i .. "_x",  spot.x)
 		Spring.SetGameRulesParam("spot_" .. i .. "_z",  spot.z)
 		Spring.SetGameRulesParam("spot_" .. i .. "_at", spot.allyteam)
 		Spring.SetGameRulesParam("spot_" .. i .. "_synth", spot.synthetic and 1 or 0)
 	end
-
-	built = true
 end
 
 --------------------------------------------------------------------------------
