@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SplinterFaction — Field Manual and Commander's Handbook (v3.5)</title>
-<meta name="version" content="3.5">
-<meta name="date" content="2026-12-20">
+<title>SplinterFaction — Field Manual and Commander's Handbook (v3.8)</title>
+<meta name="version" content="3.8">
+<meta name="date" content="2026-12-31">
 <meta name="description" content="The complete SplinterFaction field manual: how to play, how real-time strategy works, and a full unit reference.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -202,7 +202,7 @@ pre code{background:none;padding:0}
 <aside class="side">
   <div class="side-head">
     <p class="brand">Splinter<span>Faction</span></p>
-    <div class="brand-sub">Field Manual · v3.5</div>
+    <div class="brand-sub">Field Manual · v3.8</div>
   </div>
   <div class="side-tools">
     <input id="filter" type="search" placeholder="Filter sections" aria-label="Filter sections">
@@ -277,10 +277,10 @@ pre code{background:none;padding:0}
     <div class="cover-meta">
       <span>Built on the Recoil Engine</span>
       <span>Federation of Kala / Loz Alliance</span>
-      <span>Manual version 3.5 · 20 December 2026</span>
+      <span>Manual version 3.8 · 31 December 2026</span>
     </div>
   </header>
-<p style="margin:18px 0 26px;padding:12px 16px;border:1px solid var(--rule);font-family:var(--disp);letter-spacing:.06em;font-size:14px"><strong>MANUAL VERSION 3.7</strong> &nbsp;·&nbsp; 27 December 2026 &nbsp;·&nbsp; covers SplinterFaction 0.1.97 and the development build that follows it &nbsp;·&nbsp; <a class="xref" href="#app-g">what changed</a></p>
+<p style="margin:18px 0 26px;padding:12px 16px;border:1px solid var(--rule);font-family:var(--disp);letter-spacing:.06em;font-size:14px"><strong>MANUAL VERSION 3.8</strong> &nbsp;·&nbsp; 31 December 2026 &nbsp;·&nbsp; covers SplinterFaction 0.1.97 and the development build that follows it &nbsp;·&nbsp; <a class="xref" href="#app-g">what changed</a></p>
 <blockquote class="cal cal-note">
 <p><strong>A NOTE TO THE NEW COMMANDER</strong></p>
 <p>If you have never played a real-time strategy game before, you are not behind. You are exactly who this manual was written for.</p>
@@ -1202,7 +1202,7 @@ Loz units and structures carry <strong>personal shields</strong> that absorb dam
 <li><strong>Air Constructor</strong> — built from your air factory. Flies, so it ignores terrain entirely.</li>
 </ul>
 <p>That's the whole roster. <strong>Constructors are never upgraded</strong> — there's no advanced builder tier to tech into, and no reason to hold off building them early.</p>
-<p>Factories come in three kinds — <strong>Land</strong>, <strong>VTOL</strong> (air) and <strong>Sea</strong> — and every constructor, and your Commander, can place all three. The Sea Factory has to stand in deep water.</p>
+<p>Factories come in four kinds — <strong>Land</strong>, <strong>VTOL</strong> (air), <strong>Sea</strong> and <strong>Hover</strong> — and both constructors, and your Commander, can place all four. The Sea Factory has to stand in deep water. The Hover Factory has to stand on land, though its hovers drive on both (<a class="xref" href="#s25">§25</a>).</p>
 <p><strong>Your Commander and your constructors share the same build list.</strong> Whatever your Commander can build, an ordinary constructor can build too. This is genuinely important and it has one big consequence:</p>
 <blockquote class="cal cal-note">
 <p><strong>YOU NEVER NEED TO RISK YOUR COMMANDER TO BUILD SOMETHING.</strong></p>
@@ -1509,6 +1509,7 @@ Loz units and structures carry <strong>personal shields</strong> that absorb dam
 <p><strong>ANTI-AIR</strong> — Fed's <strong>Crasher</strong> and <strong>Phalanx</strong>, Loz's <strong>Pulverizer</strong>. Some artillery doubles as AA — Loz's <strong>Scorpion</strong> engages ground, air and naval targets alike. Dedicated AA generally cannot shoot ground; check before you rely on it.</p>
 <p><strong>AIR</strong> — Interceptors (<strong>Sparrow</strong>, <strong>Wasp</strong>) kill only aircraft. Strike fighters (<strong>Hawk</strong>, <strong>Hornet</strong>) handle both. Bombers (<strong>Crow</strong>, <strong>Bumblebee</strong>, <strong>Locust</strong>) hit ground hard and need escort. The <strong>Crow</strong> and <strong>Bumblebee</strong> lay their bombs in a line, and you can draw that line yourself with Carpet Bomb (<a class="xref" href="#s11">§11</a>). Fed's <strong>Falcon</strong> is a strategic nuclear bomber in a category of its own.</p>
 <p><strong>NAVAL</strong> — A full parallel roster built from Sea Factories in deep water: torpedo corvettes, frigates, destroyers, cruisers and capital ships. See <a class="xref" href="#s25">§25</a>.</p>
+<p><strong>HOVER</strong> — Six hovers a side from the Hover Factory, Tier 1 and 2 only. They drive on land and water, torpedoes cannot be aimed at them, and gun ships beat them. See <a class="xref" href="#s25">§25</a>.</p>
 <p><strong>SUPPORT</strong> — The units that don't shoot but decide fights. Fed's <strong>Deleter</strong> cloaks everything around it; Loz's <strong>Protector</strong> shields everything around it. Both are fragile, both are worth more than the units they protect.</p>
 <p><strong>DEFENSE STRUCTURES</strong> — Layered by tier and by target. Light anti-ground (<strong>Menlo</strong>, <strong>Jericho</strong>) stops raider swarms. Anti-air ladders from cheap (<strong>Stinger</strong>, <strong>Razor</strong>) to long-reaching (<strong>Javelin</strong>, <strong>Rattlesnake</strong>). Heavy turrets (<strong>Immolator</strong>, <strong>Inferno</strong>) punish anything that holds still.</p>
 <blockquote class="cal cal-note">
@@ -1614,12 +1615,13 @@ Loz units and structures carry <strong>personal shields</strong> that absorb dam
 <li><strong>Crossing:</strong> pick the shortest crossing, know what's on the far side before you commit, and don't do it in view of enemy artillery.</li>
 <li><strong>Defending:</strong> watch your shorelines. An amphibious approach isn't a special tactic requiring transports — anyone can do it, any time.</li>
 <li><strong>Punishing:</strong> artillery and air are ideal against units in the water, because nothing shoots back.</li>
+<li><strong>The exception:</strong> hovers ride on the surface and shoot all the way across. See <em>Hovers</em> below.</li>
 </ul>
 <h3>Naval warfare</h3>
 <p>Water maps support a full naval roster, produced from <strong>Sea Factories</strong> built in sufficiently deep water. The surface line-up mirrors ground roles: fast torpedo corvettes (<strong>Piranha</strong>, <strong>Snake</strong>) for raiding, frigates (<strong>Crusader</strong>, <strong>Enforcer</strong>) as all-rounders, destroyers and cruisers (<strong>Colossus</strong>, <strong>Executioner</strong>, <strong>Conqueror</strong>, <strong>Warlord</strong>) as the line, and capital ships (<strong>Harbinger</strong>, <strong>Leviathan</strong>) as the heavy end. Around that line sit the specialists described below: submarines, escorts, support ships, drone carriers and one flagship each.</p>
 <p>Naval play follows the same principles as ground play (economy, composition, positioning) with two differences: ships are generally slower to replace, and <strong>water is often where the uncontested resource locations are</strong>. On a water map, sea control is economy control.</p>
-<p><strong>Submarines and torpedoes.</strong> A submarine runs fully under water. Guns, lasers, lightning and missiles cannot reach it there. <strong>Only torpedoes can.</strong> Torpedoes are carried by the corvettes (<strong>Piranha</strong>, <strong>Snake</strong>), the <strong>Executioner</strong>, the Federation's <strong>Inquisitor</strong> sub hunter, the floating torpedo launchers (<strong>Harpoon</strong>, <strong>Cottonmouth</strong>), the torpedo bombers (<strong>Osprey</strong>, <strong>Mantis</strong>) and by submarines themselves. There is no sonar, just as there is no radar: you see a submarine when it is inside something's sight range, like any other unit. What changes is what can hurt it. A fleet with no torpedoes can watch a submarine sink it.</p>
-<p><strong>Torpedoes hit everything in the water.</strong> That includes buildings on the seabed and land units walking across the bottom. A metal extractor on the seabed can only be killed by torpedoes, which is the main job of the torpedo bombers.</p>
+<p><strong>Submarines and torpedoes.</strong> A submarine runs fully under water. Guns, lasers, lightning and missiles cannot reach it there. <strong>Only torpedoes can.</strong> Torpedoes are carried by the corvettes (<strong>Piranha</strong>, <strong>Snake</strong>), the <strong>Executioner</strong>, the Federation's <strong>Inquisitor</strong> sub hunter, the floating torpedo launchers (<strong>Harpoon</strong>, <strong>Cottonmouth</strong>), the torpedo bombers (<strong>Osprey</strong>, <strong>Mantis</strong>), the sub-hunting hovers (<strong>Mako</strong>, <strong>Pike</strong>, <strong>Thresher</strong>, <strong>Moray</strong>) and by submarines themselves. There is no sonar, just as there is no radar: you see a submarine when it is inside something's sight range, like any other unit. What changes is what can hurt it. A fleet with no torpedoes can watch a submarine sink it.</p>
+<p><strong>Torpedoes hit everything in the water except hovers.</strong> That includes buildings on the seabed and land units walking across the bottom, though the torpedoes and depth charges that hovers carry cannot be aimed at land units. A metal extractor on the seabed can only be killed by torpedoes, which is the main job of the torpedo bombers.</p>
 <p><strong>The submarines.</strong> Each side has a cheap Tier 1 boat for packs and ambushes (<strong>Barracuda</strong>, <strong>Lamprey</strong>) and a Tier 2 ship killer (<strong>Hammerhead</strong>, <strong>Stingray</strong>). The Federation boats are faster and fire more often; the Loz boats are slower, hit harder per salvo and carry the Loz personal shield. Federation submarines do not cloak on their own.</p>
 <p><strong>Bombardment submarines.</strong> The Federation's <strong>Orca</strong> carries heavy missiles for targets on land and for floating buildings. It must <strong>surface to fire</strong>, it does so by itself when a target it can see is in range, and while it is up it can be shot like any ship. The Loz <strong>Kraken</strong> stays down and fires one enormous siege torpedo at buildings in the water and at capital ships, from beyond the range of any floating battery.</p>
 <p><strong>Escorts and support ships.</strong> The <strong>Templar</strong> and <strong>Arbiter</strong> fire only at aircraft and are the fleet's answer to bombers. The Federation's <strong>Phantom</strong> projects a cloaking field over everything near it, submarines included. The Loz <strong>Aegis</strong> projects a shield bubble over the ships around it. Neither support ship is armed.</p>
@@ -1629,7 +1631,35 @@ Loz units and structures carry <strong>personal shields</strong> that absorb dam
 <p><strong>Construction ships.</strong> The <strong>Shipwright</strong> and the <strong>Dredger</strong> are built at the Sea Factory. They place everything that can stand on water, Sea Factories included, and they reclaim wrecks. As everywhere else in SplinterFaction, they do not repair and they do not assist.</p>
 <p><strong>Building on water.</strong> Power plants, storage, supply depots, the Research Center, cloaking towers, shield generators and the Healstation can all be built on water as well as on land. It is the same button in the build menu: placed on water, the building gets a float base, and the largest ones stand on a rig. Every constructor can place them, not only the construction ships. Each side also has four floating defenses, found under <strong>Naval</strong> in the build menu: a gun turret (<strong>Bulwark</strong>, <strong>Ravager</strong>), a torpedo launcher (<strong>Harpoon</strong>, <strong>Cottonmouth</strong>), an anti-air turret (<strong>Lancer</strong>, <strong>Shredder</strong>) and a Tier 3 battery (<strong>Trident</strong>, <strong>Babylon</strong>) that fires only at ships. Floating defenses cannot be built on land.</p>
 <p>Many ships carry anti-air as a secondary. Check what yours have before assuming your fleet is safe from bombers.</p>
-<p><em>The skirmish AIs, Survival waves and Warpath do not use the new naval units, the naval aircraft or the floating buildings yet.</em></p>
+<p><em>The skirmish AIs build fleets and floating structures of their own. Survival waves and Warpath do not use the newer naval units, the naval aircraft or the floating buildings yet.</em></p>
+<h3>Hovers</h3>
+<p><strong>Hovers</strong> drive on land and on water alike, at the same speed on both, and they fight on both. They come from the <strong>Hover Factory</strong>, which stands on land only. That is the point of them: a Sea Factory has to be built on water, so a player who has been driven off the sea has nowhere safe to start again. A Hover Factory goes up behind your own coast, and what it builds drives straight onto the water.</p>
+<p><strong>When to build them:</strong></p>
+<ul>
+<li><strong>To get back onto lost water.</strong> Clear the submarines and corvettes with hovers, then put a Sea Factory up behind them. Hovers win you the foothold. Ships hold it.</li>
+<li><strong>On split maps.</strong> Where land and water are mixed, one group of hovers can fight in both places. Land units can only walk across the bottom, where they cannot shoot.</li>
+<li><strong>To raid across water.</strong> Converters and constructors on a far shore are within reach without a transport, and so are construction ships.</li>
+</ul>
+<p><strong>The triangle.</strong> Three rules tell you what a hover should fight and what it should run from:</p>
+<ul>
+<li><strong>Hovers beat torpedoes.</strong> No torpedo weapon can be aimed at a hover. Submarines, torpedo corvettes, submarine hunters, torpedo launchers and torpedo bombers cannot touch one.</li>
+<li><strong>Gun ships beat hovers.</strong> Frigates, destroyers and cruisers can all shoot hovers, and metal for metal they win.</li>
+<li><strong>Submarines beat gun ships.</strong> So if hovers are hurting your fleet, answer with guns. If gun ships are hurting your hovers, answer with submarines or with the ship killers below.</li>
+</ul>
+<p><strong>The six roles.</strong> Each side has one hover for each. The Federation's are faster; the Loz ones are slower and hit harder per shot.</p>
+<ul>
+<li><strong>Raider</strong> (<strong>Marlin</strong>, <strong>Strider</strong>), Tier 1. Fast and thin. Hunts construction ships, constructors and converters. Loses to frigates and turrets unless it comes in a pack.</li>
+<li><strong>Sub chaser</strong> (<strong>Mako</strong>, <strong>Pike</strong>), Tier 1. Homing depth charges at short range, for submarines and corvettes. Its gun is for self-defense only.</li>
+<li><strong>Sub hunter</strong> (<strong>Thresher</strong>, <strong>Moray</strong>), Tier 2. Homing torpedoes that out-range the Tier 2 attack submarines. It has no gun at all, so it needs an escort against anything that does.</li>
+<li><strong>Ship killer</strong> (<strong>Manta</strong>, <strong>Basilisk</strong>), Tier 2. Hits warships from a range of 1300, farther than a <strong>Colossus</strong> can shoot. Its hull is very thin.</li>
+<li><strong>Anti-air</strong> (<strong>Sentinel</strong>, <strong>Firefly</strong>), Tier 2. Fires only at aircraft. Land-based anti-air cannot fire from under water, so bring one of these with any group that leaves the shore.</li>
+<li><strong>Assault</strong> (<strong>Vanguard</strong>, <strong>Behemoth</strong>), Tier 2. The thickest hull and a short reach. Breaks floating defenses and shore turrets and leads the landing. The slowest of the six.</li>
+</ul>
+<p><strong>Ship killers need eyes and careful handling.</strong> They shoot 1300 but see only 750, so they reach their full range only when another unit spots for them. They beat a Colossus at a distance and lose once it closes: fire, back away, fire again. The <strong>Executioner</strong> and the cruisers out-range them.</p>
+<p><strong>The Hover Factory.</strong> Your Commander and the ground and air constructors can build it; construction ships cannot. There is no hover constructor, so bring an air constructor or a construction ship to build on the water you win back.</p>
+<p><strong>Know the limits.</strong> For the same metal, a hover is worse than a ship on the water and worse than a ground unit on land. You pay for going anywhere. Hovers stop at Tier 2, so they will not hold a sea against a grown fleet. Air transports cannot carry them.</p>
+<p><strong>Fighting against hovers.</strong> Build gun ships: frigates early, destroyers and cruisers later. Ordinary turrets on the shore and the floating gun turrets (<strong>Bulwark</strong>, <strong>Ravager</strong>) shoot hovers too. Torpedo launchers do nothing to them, and neither do the <strong>Trident</strong> and <strong>Babylon</strong>, which fire only at ships. A harbor defended by those alone is open to hovers.</p>
+<p><em>The skirmish AIs, Survival waves and Warpath do not use hovers yet.</em></p>
 
 <h2 id="s26" class="sec" data-p="10"><span class="sec-num">26</span><span class="sec-name">Micro Techniques That Actually Matter</span></h2>
 <p>In rough order of value-per-effort:</p>
@@ -1675,7 +1705,7 @@ Loz units and structures carry <strong>personal shields</strong> that absorb dam
 </tr>
 </tbody>
 </table>
-<p>Only ground units can be carried — no aircraft, no structures — and <strong>Tech 4 units cannot be carried by anything.</strong> The Federation has no Tech 1 transport; its first is the Condor.</p>
+<p>Only ground units can be carried — no aircraft, no ships, no hovers, no structures — and <strong>Tech 4 units cannot be carried by anything.</strong> The Federation has no Tech 1 transport; its first is the Condor.</p>
 <ul>
 <li><strong>Loading.</strong> Select your units and right-click the transport: they walk to it and board, all at the same time, as soon as they are inside its loading radius. Or select the transport and give it a Load order — on one unit, or dragged over an area to take as many of your own units as will fit. The loading radius is drawn as a ring on the ground while the transport is selected, and is larger on the bigger transports. An ally's units can board by right-clicking your transport.</li>
 <li><strong>Unloading.</strong> Give the transport an Unload order at a spot. Everything aboard is set down at once, arranged in a tidy group rather than piled on one point. A transport always unloads its whole cargo.</li>
@@ -2372,7 +2402,7 @@ Loz units and structures carry <strong>personal shields</strong> that absorb dam
 <tr>
 <td>22</td>
 <td>Crossing water in front of the enemy</td>
-<td>You can't shoot while swimming (<a class="xref" href="#s25">§25</a>).</td>
+<td>You can't shoot while swimming (<a class="xref" href="#s25">§25</a>). Only hovers can.</td>
 </tr>
 <tr>
 <td>23</td>
@@ -2455,6 +2485,8 @@ Loz units and structures carry <strong>personal shields</strong> that absorb dam
 <dd>Weapon effect that cooks a target toward detonation. Tracked on the left-side bar.</dd>
 <dt><strong>Hotbind</strong></dt>
 <dd>Binding a key to a build or order button by hovering it and pressing <kbd>Ctrl + Insert</kbd>.</dd>
+<dt><strong>Hover</strong></dt>
+<dd>A unit that drives on land and on water. Torpedoes cannot be aimed at it (§25).</dd>
 <dt><strong>Kiting</strong></dt>
 <dd>Shooting while retreating so the enemy never fires back.</dd>
 <dt><strong>Linked factories</strong></dt>
@@ -3127,6 +3159,8 @@ The Land Factory is the Federation of Kala's primary ground production facility,
 The Air Plant is the factory responsible for producing all air units for its faction. It activates immediately on completion and can begin building aircraft as soon as it finishes. A second Air Plant can be built to run parallel production queues when air power is the primary strategic focus. Keep it away from the front line — a destroyed factory cannot be replaced quickly.</p>
 <p><strong>Federation Sea Factory</strong>
 The Sea Plant is the naval production facility for its faction, built on water and capable of producing the full range of naval units. It must be placed in sufficiently deep water to operate. A second Sea Plant allows parallel naval build queues when controlling water is a strategic priority. Position it in a sheltered bay or behind a defensive line if possible — it is difficult to replace quickly once lost.</p>
+<p><strong>Federation Hover Factory</strong>
+The Hover Factory builds hovers, which drive on land and on water alike. It stands on land, so it can be put up in safety behind a coast that the enemy controls, and its hovers then drive straight onto the water. That makes it the way back to sea for a player who has lost the water, and hovers fight well enough on land that nothing is wasted. They hunt submarines and corvettes best and lose to gun ships of the same price. It builds nothing above Tier 2, so a fleet that has to hold the sea still needs a Sea Factory.</p>
 <h3>Ground — Tier 1</h3>
 <p><strong>A.K.</strong> — <em>Raider</em>
 The fastest bot in the Federation's ground roster, the AK is built for hit-and-run harassment rather than sustained combat. Its rapid-fire laser deals negligible damage to armored targets, but against undefended economy structures and constructors it is ruthlessly efficient. Best deployed in swarms, where its low cost and high speed let it overwhelm a base before a proper defense can be organized.</p>
@@ -3208,6 +3242,19 @@ The Sovereign is the Federation's Tier 3 drone carrier. It has no guns. It carri
 The Kestrel is the Sovereign's drone, a tiny unmanned fighter. It launches by itself when an enemy comes inside the carrier's engagement range, attacks ships, aircraft, buildings and land units, and returns to its pad when nothing is left to shoot at. It takes no orders, is rebuilt for free aboard the carrier, leaves no wreck and is worth no Research Points to whoever shoots it down.</p>
 <p><strong>Archon</strong> — <em>Tier 4 flagship</em>
 The Archon is the Federation's Tier 4 flagship, and a player may have only one. It is the largest and toughest ship afloat: three twin main turrets that out-range every other gun at sea, four secondary guns for whatever gets close, and two anti-air missile mounts. It regenerates its hull like every Federation unit. It is also very slow and enormously expensive, it cannot fire at submarines at all, and a massed torpedo bomber strike will hurt it badly. Build it to end a naval war, and never send it anywhere without sub hunters and anti-air escorts.</p>
+<h3>Hovers</h3>
+<p><strong>Marlin</strong> — <em>Tier 1 hover raider</em>
+The Marlin is the Federation's Tier 1 hover raider and the fastest thing on the water. It crosses from land to sea without slowing down, which lets it slip around a coast and fall on construction ships, constructors and converters. Its twin laser is light and its hull lighter, so frigates and turrets beat it unless it comes in a pack. On land the A.K. is a slightly better buy.</p>
+<p><strong>Mako</strong> — <em>Tier 1 hover sub chaser</em>
+The Mako is the Federation's Tier 1 hover sub chaser. It is built on land and drives straight onto the water, where its homing depth charges tear up submarines and corvettes at close range. Torpedoes are never aimed at a hover, so the boats it hunts cannot answer. Frigates and gun turrets can, and its hull is thin, so stay away from them. The light gun on the bow is only for self-defense.</p>
+<p><strong>Thresher</strong> — <em>Tier 2 hover sub hunter</em>
+The Thresher is the Federation's Tier 2 hover sub hunter. Its two twin mounts of homing torpedoes out-range every attack submarine, and since torpedoes are never aimed at a hover, submarines have no answer to it at all. It has no gun, so anything that carries one can kill it in safety: frigates, destroyers, other hovers and every land unit. Send it in to clear the water of submarines, with an escort.</p>
+<p><strong>Manta</strong> — <em>Tier 2 hover ship killer</em>
+The Manta is the Federation's Tier 2 hover ship killer. Its box launcher sends volleys of four guided missiles at ships from beyond the reach of a Colossus. Its hull is very thin for the price, so it wins at a distance and loses as soon as a warship gets close: fire, back away, fire again. It cannot see as far as it shoots, so bring scouts. It fires at land units and buildings too, but cannot touch submarines or aircraft.</p>
+<p><strong>Sentinel</strong> — <em>Tier 2 hover anti-air escort</em>
+The Sentinel is the Federation's Tier 2 hover anti-air escort. Land-based anti-air has to stop at the shore, so a group of hovers brings its own. Its homing missiles are as good for the price as the Templar's, but the hull is much thinner. It cannot fire at anything that is not in the air. Keep it in the middle of the group.</p>
+<p><strong>Vanguard</strong> — <em>Tier 2 assault hover</em>
+The Vanguard is the Federation's Tier 2 assault hover, the one that leads a landing. It has the thickest hull of any hover, twin heavy plasma cannons that crack floating defenses and shore turrets, and a rapid-fire gun on each side. It is slow and has to come close, so destroyers and long-range batteries hurt it on the way in. It cannot fire at submarines or aircraft.</p>
 <h3>Defense Structures</h3>
 <p><strong>Menlo</strong> — <em>T1 light anti-ground</em>
 The Menlo is the Federation of Kala's Tier 1 light anti-ground turret, hosing down anything in its short range with an extremely rapid particle beam that individually deals light damage but accumulates quickly under the relentless fire rate. It is best suited to stopping swarms of cheap raiders before they reach more valuable structures — anything that lingers in its arc long enough takes a punishing total amount of fire. Cheap, fast to build, and effective in clusters.</p>
@@ -3284,6 +3331,8 @@ The Land Factory is the Loz Alliance's primary ground production facility, respo
 The Air Plant is the factory responsible for producing all air units for its faction. It activates immediately on completion and can begin building aircraft as soon as it finishes. A second Air Plant can be built to run parallel production queues when air power is the primary strategic focus. Keep it away from the front line — a destroyed factory cannot be replaced quickly.</p>
 <p><strong>Loz Sea Factory</strong>
 The Sea Plant is the naval production facility for its faction, built on water and capable of producing the full range of naval units. It must be placed in sufficiently deep water to operate. A second Sea Plant allows parallel naval build queues when controlling water is a strategic priority. Position it in a sheltered bay or behind a defensive line if possible — it is difficult to replace quickly once lost.</p>
+<p><strong>Loz Hover Factory</strong>
+The Hover Factory builds hovers, which drive on land and on water alike. It stands on land, so it can be put up in safety behind a coast that the enemy controls, and its hovers then drive straight onto the water. That makes it the way back to sea for a player who has lost the water, and hovers fight well enough on land that nothing is wasted. They hunt submarines and corvettes best and lose to gun ships of the same price. It builds nothing above Tier 2, so a fleet that has to hold the sea still needs a Sea Factory.</p>
 <h3>Ground — Tier 1</h3>
 <p><strong>Diamondback</strong> — <em>Raider</em>
 The Diamondback is the Loz Alliance's standard fast raider, built for hit-and-run harassment of lightly defended targets. Its rapid-fire laser deals modest damage, but its speed makes it dangerous to economy units and constructors that cannot easily escape its reach. Deploy in packs and exploit its superior speed to stay out of return fire.</p>
@@ -3360,6 +3409,19 @@ The Broodmother is the Loz Alliance's Tier 3 drone carrier. It has no guns. Its 
 The Midge is the Broodmother's drone, a tiny unmanned flier. It launches by itself when an enemy comes inside the carrier's engagement range, attacks ships, aircraft, buildings and land units, and returns to its cell when nothing is left to shoot at. It takes no orders, is regrown for free aboard the carrier, leaves no wreck and is worth no Research Points to whoever shoots it down.</p>
 <p><strong>Overlord</strong> — <em>Tier 4 flagship</em>
 The Overlord is the Loz Alliance's Tier 4 flagship, and a player may have only one. It is a floating fortress: two main turrets whose lightning out-ranges every other gun at sea, four secondary twin lasers for whatever gets close, two anti-air storm emitters, and the heaviest hull and personal shield of any ship. It is slower than anything else afloat and enormously expensive, it cannot fire at submarines at all, and a massed torpedo bomber strike will hurt it badly. Build it to end a naval war, and never send it anywhere without torpedo boats and anti-air escorts.</p>
+<h3>Hovers</h3>
+<p><strong>Strider</strong> — <em>Tier 1 hover raider</em>
+The Strider is the Loz Alliance's Tier 1 hover raider. It drives from land onto water without slowing down and hunts construction ships, constructors and converters along the coast. It hits a little harder than the Marlin and carries a personal shield, but it is slower. Frigates and turrets beat it unless it comes in a pack. On land the Diamondback is a slightly better buy.</p>
+<p><strong>Pike</strong> — <em>Tier 1 hover sub chaser</em>
+The Pike is the Loz Alliance's Tier 1 hover sub chaser. It is built on land and drives straight onto the water. Its heavy depth charges drop slowly but one or two finish a light submarine or a corvette, and its personal shield covers the approach. Torpedoes are never aimed at a hover, so the boats it hunts cannot answer. Frigates and gun turrets can, so stay away from them. The light gun on the bow is only for self-defense.</p>
+<p><strong>Moray</strong> — <em>Tier 2 hover sub hunter</em>
+The Moray is the Loz Alliance's Tier 2 hover sub hunter. Both of its mounts loose a pair of heavy homing torpedoes at once, from farther away than any attack submarine can shoot. Torpedoes are never aimed at a hover, so submarines have no answer to it. It has no gun, so anything that carries one can kill it in safety: frigates, destroyers, other hovers and every land unit. Send it in to clear the water of submarines, with an escort.</p>
+<p><strong>Basilisk</strong> — <em>Tier 2 hover ship killer</em>
+The Basilisk is the Loz Alliance's Tier 2 hover ship killer. Its single rail lance hits ships harder than anything else of its size, from beyond the reach of a Colossus. Its hull is very thin for the price, so it wins at a distance and loses as soon as a warship gets close: fire, back away, fire again. It cannot see as far as it shoots, so bring scouts. It fires at land units and buildings too, but cannot touch submarines or aircraft.</p>
+<p><strong>Firefly</strong> — <em>Tier 2 hover anti-air escort</em>
+The Firefly is the Loz Alliance's Tier 2 hover anti-air escort. Land-based anti-air has to stop at the shore, so a group of hovers brings its own. Its lightning is as good for the price as the Arbiter's and never misses, but the hull is much thinner. It cannot fire at anything that is not in the air. Keep it in the middle of the group.</p>
+<p><strong>Behemoth</strong> — <em>Tier 2 assault hover</em>
+The Behemoth is the Loz Alliance's Tier 2 assault hover, the one that leads a landing. Thick hull, personal shield, a heavy ray that burns down floating defenses and shore turrets in long bursts, and a pulse laser on each side. It is the slowest hover and has to come close, so destroyers and long-range batteries hurt it on the way in. It cannot fire at submarines or aircraft.</p>
 <h3>Defense Structures</h3>
 <p><strong>Jericho</strong> — <em>T1 light anti-ground</em>
 The Jericho is the Loz Alliance's Tier 1 light anti-ground turret, firing a rapid gamma ray beam that deals consistent damage to any ground or naval unit that ventures into its short-to-medium range. Its fast reload and continuous fire make it effective against raider swarms that would overwhelm a slower turret, though it lacks the punch to threaten heavier units reliably. Cheap enough to layer multiple in a defensive cluster.</p>
@@ -3429,6 +3491,11 @@ Beacons are not all alike. A <strong>Forge</strong> beacon sends tougher, harder
 <p><strong>Federation Spawner</strong>, <strong>Loz Spawner</strong>
 The Spawner is the heart of your side in Warpath. Its buttons do not build units: each click pays for a unit once and adds it to your roster, and every wave the Spawner sends one of each unit in the roster down the lane. Right click a button to take a unit back out for half its price. The Federation Spawner has 25,000 health; the Loz Spawner has 12,500 health and a 12,500 shield. Lose it and you are out of the game. See <a class="xref" href="#s38">§38</a>.</p>
 <h2 id="app-g" class="sec app" data-p="0"><span class="sec-num">G</span><span class="sec-name">Revision History</span></h2>
+<p><strong>Version 3.8 — 31 December 2026.</strong></p>
+<ul>
+<li><strong>New:</strong> hovers. Six for each side, built at the land-based Hover Factory, and torpedoes cannot be aimed at them (<a class="xref" href="#s25">§25</a>, Appendix D, Appendix E).</li>
+<li><strong>Corrected:</strong> the skirmish AIs now build fleets and floating structures (<a class="xref" href="#s25">§25</a>).</li>
+</ul>
 <p><strong>Version 3.7 — 27 December 2026.</strong></p>
 <ul>
 <li><strong>New:</strong> the naval expansion. Submarines, a sub hunter, anti-air escorts, support ships, bombardment submarines, drone carriers and their drones, flagships, construction ships, torpedo bombers and floating defenses (§25, Appendix D, Appendix E).</li>
