@@ -121,10 +121,10 @@ function UnitDef_Post(name, uDef)
 	end
 
 	--------------------------------------------------------------------------------
-	----- Set building Mask 0 for all mobile units
+	----- Set building Mask 0 for all mobile units and hovers
 	--------------------------------------------------------------------------------
 	--
-	if uDef.customparams and uDef.customparams.unittype == "mobile" then
+	if uDef.customparams and (uDef.customparams.unittype == "mobile" or uDef.customparams.unittype == "hover") then
 		uDef.buildingmask = 0
 	end
 
@@ -709,6 +709,10 @@ function ModOptions_Post (UnitDefs, WeaponDefs)
 								unitDef.buildcostenergy = unitDef.buildcostmetal * 1.5
 							end
 
+							if unitDef.customparams.unittype == "hover" then
+								unitDef.buildcostenergy = unitDef.buildcostmetal * 1.5
+							end
+
 							if unitDef.customparams.unittype == "building" then
 								if unitDef.customparams.unitrole == "Factory" then
 									if unitDef.unitname == "fedairplant" or unitDef.unitname == "lozairplant" then
@@ -731,6 +735,10 @@ function ModOptions_Post (UnitDefs, WeaponDefs)
 							end
 
 							if unitDef.customparams.unittype == "ship" then
+								unitDef.buildcostenergy = unitDef.buildcostmetal * 3
+							end
+
+							if unitDef.customparams.unittype == "hover" then
 								unitDef.buildcostenergy = unitDef.buildcostmetal * 3
 							end
 
@@ -761,6 +769,10 @@ function ModOptions_Post (UnitDefs, WeaponDefs)
 								unitDef.buildcostenergy = unitDef.buildcostmetal * 6
 							end
 
+							if unitDef.customparams.unittype == "hover" then
+								unitDef.buildcostenergy = unitDef.buildcostmetal * 6
+							end
+
 							if unitDef.customparams.unittype == "building" then
 								unitDef.buildcostenergy = unitDef.buildcostmetal * 6
 							end
@@ -779,6 +791,10 @@ function ModOptions_Post (UnitDefs, WeaponDefs)
 								unitDef.buildcostenergy = unitDef.buildcostmetal * 12
 							end
 
+							if unitDef.customparams.unittype == "hover" then
+								unitDef.buildcostenergy = unitDef.buildcostmetal * 12
+							end
+
 							if unitDef.customparams.unittype == "building" then
 								unitDef.buildcostenergy = unitDef.buildcostmetal * 12
 							end
@@ -794,6 +810,10 @@ function ModOptions_Post (UnitDefs, WeaponDefs)
 							end
 
 							if unitDef.customparams.unittype == "ship" then
+								unitDef.buildcostenergy = unitDef.buildcostmetal * 15
+							end
+
+							if unitDef.customparams.unittype == "hover" then
 								unitDef.buildcostenergy = unitDef.buildcostmetal * 15
 							end
 
@@ -902,7 +922,7 @@ function ModOptions_Post (UnitDefs, WeaponDefs)
 			-- Raise emitheight for all ground units and add seismic sensors to everything
 			--------------------------------------------------------------------------------
 
-			if unitDef.customparams.unittype == "mobile" or unitDef.customparams.unittype == "ship" then
+			if unitDef.customparams.unittype == "mobile" or unitDef.customparams.unittype == "ship" or unitDef.customparams.unittype == "hover" then
 				unitDef.losemitheight = 50
 				unitDef.seismicsignature = 1
 				unitDef.seismicdistance = 1
@@ -955,6 +975,9 @@ function ModOptions_Post (UnitDefs, WeaponDefs)
 					if unitDef.customparams.unittype == "ship" then
 						unitDef.maxdamage = unitDef.buildcostmetal * 4
 					end
+					if unitDef.customparams.unittype == "hover" then
+						unitDef.maxdamage = unitDef.buildcostmetal * 2
+					end
 					if unitDef.customparams.unittype == "building" then
 						unitDef.maxdamage = unitDef.buildcostmetal * 5
 					end
@@ -995,6 +1018,9 @@ function ModOptions_Post (UnitDefs, WeaponDefs)
 					if unitDef.customparams.unittype == "ship" then
 						unitDef.maxdamage = unitDef.buildcostmetal * 4
 					end
+					if unitDef.customparams.unittype == "hover" then
+						unitDef.maxdamage = unitDef.buildcostmetal * 2
+					end
 					if unitDef.customparams.unittype == "building" then
 						unitDef.maxdamage = unitDef.buildcostmetal * 5
 					end
@@ -1034,6 +1060,9 @@ function ModOptions_Post (UnitDefs, WeaponDefs)
 					end
 					if unitDef.customparams.unittype == "ship" then
 						unitDef.maxdamage = unitDef.buildcostmetal * 4
+					end
+					if unitDef.customparams.unittype == "hover" then
+						unitDef.maxdamage = unitDef.buildcostmetal * 2
 					end
 					if unitDef.customparams.unittype == "building" then
 						unitDef.maxdamage = unitDef.buildcostmetal * 5
@@ -1187,6 +1216,26 @@ function ModOptions_Post (UnitDefs, WeaponDefs)
 			end
 			if unitDef.customparams.unitrole == "Flagship" then
 				unitDef.maxdamage = unitDef.maxdamage * 1.0
+			end
+
+			--Hovers
+			if unitDef.customparams.unitrole == "Hover Raider" then
+				unitDef.maxdamage = unitDef.maxdamage * 0.6
+			end
+			if unitDef.customparams.unitrole == "Hover Sub Chaser" then
+				unitDef.maxdamage = unitDef.maxdamage * 0.8
+			end
+			if unitDef.customparams.unitrole == "Hover Sub Hunter" then
+				unitDef.maxdamage = unitDef.maxdamage * 0.8
+			end
+			if unitDef.customparams.unitrole == "Hover Ship Killer" then
+				unitDef.maxdamage = unitDef.maxdamage * 0.6
+			end
+			if unitDef.customparams.unitrole == "Hover Anti-Air" then
+				unitDef.maxdamage = unitDef.maxdamage * 0.8
+			end
+			if unitDef.customparams.unitrole == "Hover Assault" then
+				unitDef.maxdamage = unitDef.maxdamage * 1.6
 			end
 
 			-- Turrets

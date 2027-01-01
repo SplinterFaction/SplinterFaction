@@ -1,0 +1,135 @@
+--------------------------------------------------------------------------------
+-- Marlin: hover raider.
+-- Every number for this unit is in this file.
+--------------------------------------------------------------------------------
+
+unitDef = {
+	acceleration          = 0.4,
+	brakeRate             = 0.2,
+	buildCostEnergy       = 0,
+	buildCostMetal        = 110,
+	builder               = false,
+	buildpic              = "fedmarlin.png",
+	buildTime             = 5,
+	canAttack             = true,
+	canGuard              = true,
+	canMove               = true,
+	canPatrol             = true,
+	canstop               = "1",
+	cantBeTransported     = true,
+	category              = "HOVER",
+	description           = "Hover Raider",
+	energyMake            = 0,
+	energyStorage         = 0,
+	energyUse             = 0,
+	explodeAs             = "smallexplosiongeneric",
+	footprintX            = 3,
+	footprintZ            = 3,
+	iconType              = "hoverraidert1",
+	idleAutoHeal          = 0.5,
+	idleTime              = 2200,
+	leaveTracks           = false,
+	maxDamage             = 360,
+	maxSlope              = 28,
+	maxVelocity           = 5.2,
+	metalStorage          = 0,
+	movementClass         = "HOVER3",
+	name                  = humanName,
+	noChaseCategory       = "AIR",
+	objectName            = objectName,
+	radarDistance         = 0,
+	repairable            = false,
+	script                = script,
+	seismicSignature      = 2,
+	selfDestructAs        = "smallexplosiongeneric",
+	side                  = "CORE",
+	sightDistance         = 650,
+	smoothAnim            = true,
+	stealth               = true,
+	transportbyenemy      = false,
+	turninplace           = true,
+	turnInPlaceAngleLimit = 45,
+	turninplacespeedlimit = 10,
+	turnrate              = 750,
+	unitname              = unitName,
+	workerTime            = 0,
+
+	sfxtypes = {
+		explosiongenerators = { "custom:gdhcannon-small", "custom:emptydirt", "custom:blacksmoke" },
+		pieceExplosionGenerators = { "deathceg3", "deathceg4" },
+	},
+
+	sounds = {
+		underattack = "units_under_attack",
+		ok          = { "ack" },
+		select      = { "unitselect" },
+	},
+
+	weapons = {
+		[1] = {
+			badTargetCategory  = "BUILDING",
+			def                = "gun",
+			onlyTargetCategory = "GROUND BUILDING SHIP HOVER",
+		},
+	},
+
+	customParams = {
+		ai_ignore         = 1, -- keeps it out of Survival's land waves; the skirmish AI does not use hovers yet
+		buildmenucategory = "Scout",
+		death_sounds      = "generic",
+		factionname       = "Federation of Kala",
+		needed_cover      = 2,
+		nofriendlyfire    = "1",
+		normaltex         = "unittextures/fedmarlin_normal.dds",
+		RequireTech       = tech,
+		supply_cost       = 1,
+		unitguide         = [[The Marlin is the Federation's Tier 1 hover raider and the fastest thing on the water. It crosses from land to sea without slowing down, which lets it slip around a coast and fall on construction ships, constructors and converters. Its twin laser is light and its hull lighter, so frigates and turrets beat it unless it comes in a pack. On land the A.K. is a slightly better buy.]],
+		unitrole          = "Hover Raider",
+		unittype          = "hover",
+	},
+}
+
+--------------------------------------------------------------------------------
+
+weaponDefs = {
+
+	gun = {
+		avoidFeature            = false,
+		avoidFriendly           = false,
+		collideFeature          = false,
+		collideFriendly         = false,
+		coreThickness           = 0.1,
+		duration                = 0.8,
+		energypershot           = 0,
+		explosionGenerator      = "custom:burnblacksmall",
+		fallOffRate             = 0.1,
+		fireStarter             = 50,
+		impulseFactor           = 0,
+		interceptedByShieldType = 4,
+		minintensity            = 1,
+		name                    = "Twin Light Laser",
+		range                   = 420,
+		reloadtime              = 0.16667,
+		rgbColor                = "1 0.5 0",
+		rgbColor2               = "1 1 1",
+		soundstart              = "Sci Fi Assault Rifle 4",
+		sprayangle              = 150,
+		texture1                = "shot",
+		texture2                = "empty",
+		thickness               = 2,
+		tolerance               = 1000,
+		turret                  = true,
+		WeaponType              = "LaserCannon",
+		weaponVelocity          = 1000,
+		damage = {
+			default = 4.5,
+		},
+		customparams = {
+			expl_light_color   = orange,
+			expl_light_life    = smallExplosionTTL,
+			expl_light_opacity = 0.25,
+			expl_light_radius  = smallExplosion,
+			weaponguide        = [[A twin rapid-fire laser. Each hit is light, but in numbers it strips construction ships, constructors and converters before help arrives.]],
+		},
+	},
+}

@@ -491,7 +491,7 @@ for unitDefID, unitDef in pairs(UnitDefs) do
 	local cp = unitDef.customParams or {}
 
 	if AIIgnored(unitDef) then
-		-- a unit the AI does not know how to use (construction ship, ...):
+		-- a unit the AI does not know how to use (hovers, the Hover Factory, ...):
 		-- it is in no list, so it is never trained, counted or ordered
 
 	elseif cp.unitrole == "Commander" then

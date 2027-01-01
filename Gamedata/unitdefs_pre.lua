@@ -49,6 +49,15 @@ Shared.buildListFedSeaPlant = {
 	[[fedharbinger]],
 }
 
+Shared.buildListFedHoverPlant = {
+	[[fedmarlin]],
+	[[fedmako]],
+	[[fedthresher]],
+	[[fedmanta]],
+	[[fedsentinel]],
+	[[fedvanguard]],
+}
+
 Shared.buildListf2landfac = {
 	[[lozengineer_up1]],
 	-- [[lozflea]], -- kept on purpose: remove the two dashes in front to make the Flea buildable again
@@ -95,6 +104,15 @@ Shared.buildListLozSeaPlant = {
 	[[lozleviathan]],
 }
 
+Shared.buildListLozHoverPlant = {
+	[[lozstrider]],
+	[[lozpike]],
+	[[lozmoray]],
+	[[lozbasilisk]],
+	[[lozfirefly]],
+	[[lozbehemoth]],
+}
+
 
 -----------------------------
 -----------------------------
@@ -104,6 +122,7 @@ Shared.buildListFedUniversalBuilder = {
 	[[f1landfac]],
 	[[fedairplant]],
 	[[fedseaplant]],
+	[[fedhoverplant]],
 	[[fedmetalextractor_up1]],
 	-- [[fedmetalextractor_stripmine_up1]],
 	-- [[fedmetalextractor_cloak_up1]],
@@ -142,6 +161,7 @@ Shared.buildListFedUniversalBuilderCommander = {
 	[[f1landfac]],
 	[[fedairplant]],
 	[[fedseaplant]],
+	[[fedhoverplant]],
 	[[fedmetalextractor_up1]],
 	-- [[fedmetalextractor_stripmine_up1]],
 	-- [[fedmetalextractor_cloak_up1]],
@@ -180,6 +200,7 @@ Shared.buildListLozUniversalBuilder = {
 	[[f2landfac]],
 	[[lozairplant]],
 	[[lozseaplant]],
+	[[lozhoverplant]],
 	[[lozmetalextractor_up1]],
 	-- [[lozmetalextractor_armed_up1]],
 	-- [[lozmetalextractor_shield_up1]],
@@ -217,6 +238,7 @@ Shared.buildListLozUniversalBuilderCommander = {
 	[[f2landfac]],
 	[[lozairplant]],
 	[[lozseaplant]],
+	[[lozhoverplant]],
 	[[lozmetalextractor_up1]],
 	-- [[lozmetalextractor_armed_up1]],
 	-- [[lozmetalextractor_shield_up1]],

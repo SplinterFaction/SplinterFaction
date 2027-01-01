@@ -1,0 +1,137 @@
+--------------------------------------------------------------------------------
+-- Strider: hover raider.
+-- Every number for this unit is in this file.
+--------------------------------------------------------------------------------
+
+unitDef = {
+	acceleration          = 0.4,
+	brakeRate             = 0.2,
+	buildCostEnergy       = 0,
+	buildCostMetal        = 130,
+	builder               = false,
+	buildpic              = "lozstrider.png",
+	buildTime             = 5,
+	canAttack             = true,
+	canGuard              = true,
+	canMove               = true,
+	canPatrol             = true,
+	canstop               = "1",
+	cantBeTransported     = true,
+	category              = "HOVER",
+	description           = "Hover Raider",
+	energyMake            = 0,
+	energyStorage         = 0,
+	energyUse             = 0,
+	explodeAs             = "smallexplosiongenericblue",
+	footprintX            = 3,
+	footprintZ            = 3,
+	iconType              = "hoverraidert1",
+	idleAutoHeal          = 0.5,
+	idleTime              = 2200,
+	leaveTracks           = false,
+	maxDamage             = 360,
+	maxSlope              = 28,
+	maxVelocity           = 4.5,
+	metalStorage          = 0,
+	movementClass         = "HOVER3",
+	name                  = humanName,
+	noChaseCategory       = "AIR",
+	objectName            = objectName,
+	radarDistance         = 0,
+	repairable            = false,
+	script                = script,
+	seismicSignature      = 2,
+	selfDestructAs        = "smallexplosiongenericblue",
+	side                  = "CORE",
+	sightDistance         = 650,
+	smoothAnim            = true,
+	stealth               = true,
+	transportbyenemy      = false,
+	turninplace           = true,
+	turnInPlaceAngleLimit = 45,
+	turninplacespeedlimit = 10,
+	turnrate              = 650,
+	unitname              = unitName,
+	workerTime            = 0,
+
+	sfxtypes = {
+		explosiongenerators = { "custom:gdhcannon-small", "custom:emptydirt", "custom:blacksmoke" },
+		pieceExplosionGenerators = { "deathceg3", "deathceg4" },
+	},
+
+	sounds = {
+		underattack = "units_under_attack",
+		ok          = { "ack" },
+		select      = { "unitselect" },
+	},
+
+	weapons = {
+		[1] = {
+			badTargetCategory  = "BUILDING",
+			def                = "gun",
+			onlyTargetCategory = "GROUND BUILDING SHIP HOVER",
+		},
+	},
+
+	customParams = {
+		ai_ignore         = 1, -- keeps it out of Survival's land waves; the skirmish AI does not use hovers yet
+		buildmenucategory = "Scout",
+		death_sounds      = "generic",
+		factionname       = "Loz Alliance",
+		needed_cover      = 2,
+		nofriendlyfire    = "1",
+		normaltex         = "unittextures/lozstrider_normal.dds",
+		RequireTech       = tech,
+		supply_cost       = 1,
+		unitguide         = [[The Strider is the Loz Alliance's Tier 1 hover raider. It drives from land onto water without slowing down and hunts construction ships, constructors and converters along the coast. It hits a little harder than the Marlin and carries a personal shield, but it is slower. Frigates and turrets beat it unless it comes in a pack. On land the Diamondback is a slightly better buy.]],
+		unitrole          = "Hover Raider",
+		unittype          = "hover",
+	},
+}
+
+--------------------------------------------------------------------------------
+
+weaponDefs = {
+
+	gun = {
+		avoidFeature            = false,
+		avoidFriendly           = false,
+		collideFeature          = false,
+		collideFriendly         = false,
+		coreThickness           = 0.1,
+		duration                = 0.1,
+		edgeeffectiveness       = 0,
+		energypershot           = 0,
+		explosionGenerator      = "custom:burnblacksmall",
+		fallOffRate             = 0.1,
+		fireStarter             = 100,
+		impulseFactor           = 0,
+		interceptedByShieldType = 4,
+		minintensity            = 1,
+		name                    = "Twin Pulse Laser",
+		range                   = 420,
+		reloadtime              = 0.2,
+		rgbColor                = "0.5 0.25 0",
+		rgbColor2               = "1 1 0.5",
+		soundstart              = "laserbeam02-short",
+		soundTrigger            = true,
+		texture1                = "megaparticle",
+		texture2                = "empty",
+		thickness               = 10,
+		tolerance               = 1000,
+		turret                  = true,
+		waterweapon             = false,
+		WeaponType              = "LaserCannon",
+		weaponVelocity          = 2000,
+		damage = {
+			default = 6,
+		},
+		customparams = {
+			expl_light_color   = orange,
+			expl_light_life    = smallExplosionTTL,
+			expl_light_opacity = 0.25,
+			expl_light_radius  = smallExplosion,
+			weaponguide        = [[A twin pulse laser that fires left and right in turn. It does its damage by staying on a target, which the Strider's speed lets it do.]],
+		},
+	},
+}

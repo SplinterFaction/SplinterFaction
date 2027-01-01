@@ -294,6 +294,38 @@ local icontypes = {
 		--radiusadjust=true,
 	},
 
+	--Hovers
+	hoverraidert1 = {
+		bitmap='icons/supcomish/hoverraidert1.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+	hoverhuntert1 = {
+		bitmap='icons/supcomish/hoverhuntert1.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+	hoverhuntert2 = {
+		bitmap='icons/supcomish/hoverhuntert2.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+	hoverartilleryt2 = {
+		bitmap='icons/supcomish/hoverartilleryt2.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+	hoveraat2 = {
+		bitmap='icons/supcomish/hoveraat2.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+	hoverassaultt2 = {
+		bitmap='icons/supcomish/hoverassaultt2.png',
+		size=iconSize,
+		--radiusadjust=true,
+	},
+
 	--Ships
 	shipengineer = {
 		bitmap='icons/supcomish/shipengineer.png',

@@ -1,0 +1,135 @@
+--------------------------------------------------------------------------------
+-- Sentinel: hover anti-air.
+-- Every number for this unit is in this file.
+--------------------------------------------------------------------------------
+
+unitDef = {
+	acceleration          = 0.4,
+	brakeRate             = 0.2,
+	buildCostEnergy       = 0,
+	buildCostMetal        = 1500,
+	builder               = false,
+	buildpic              = "fedsentinel.png",
+	buildTime             = 5,
+	canAttack             = true,
+	canGuard              = true,
+	canMove               = true,
+	canPatrol             = true,
+	canstop               = "1",
+	cantBeTransported     = true,
+	category              = "HOVER",
+	description           = "Hover Anti-Air",
+	energyMake            = 0,
+	energyStorage         = 0,
+	energyUse             = 0,
+	explodeAs             = "mediumexplosiongeneric",
+	footprintX            = 4,
+	footprintZ            = 4,
+	iconType              = "hoveraat2",
+	idleAutoHeal          = 0.5,
+	idleTime              = 2200,
+	leaveTracks           = false,
+	maxDamage             = 360,
+	maxSlope              = 28,
+	maxVelocity           = 3.7,
+	metalStorage          = 0,
+	movementClass         = "HOVER4",
+	name                  = humanName,
+	noChaseCategory       = "AIR",
+	objectName            = objectName,
+	radarDistance         = 0,
+	repairable            = false,
+	script                = script,
+	seismicSignature      = 2,
+	selfDestructAs        = "mediumexplosiongeneric",
+	side                  = "CORE",
+	sightDistance         = 900,
+	smoothAnim            = true,
+	stealth               = true,
+	transportbyenemy      = false,
+	turninplace           = true,
+	turnInPlaceAngleLimit = 45,
+	turninplacespeedlimit = 10,
+	turnrate              = 450,
+	unitname              = unitName,
+	workerTime            = 0,
+
+	sfxtypes = {
+		explosiongenerators = { "custom:gdhcannon", "custom:emptydirt", "custom:blacksmoke" },
+		pieceExplosionGenerators = { "deathceg3", "deathceg4" },
+	},
+
+	sounds = {
+		underattack = "units_under_attack",
+		ok          = { "ack" },
+		select      = { "unitselect" },
+	},
+
+	weapons = {
+		[1] = {
+			def                = "rockets",
+			onlyTargetCategory = "AIR",
+		},
+	},
+
+	customParams = {
+		ai_ignore         = 1, -- keeps it out of Survival's land waves; the skirmish AI does not use hovers yet
+		buildmenucategory = "Support",
+		death_sounds      = "generic",
+		factionname       = "Federation of Kala",
+		needed_cover      = 2,
+		nofriendlyfire    = "1",
+		normaltex         = "unittextures/fedsentinel_normal.dds",
+		RequireTech       = tech,
+		supply_cost       = 1,
+		unitguide         = [[The Sentinel is the Federation's Tier 2 hover anti-air escort. Land-based anti-air has to stop at the shore, so a group of hovers brings its own. Its homing missiles are as good for the price as the Templar's, but the hull is much thinner. It cannot fire at anything that is not in the air. Keep it in the middle of the group.]],
+		unitrole          = "Hover Anti-Air",
+		unittype          = "hover",
+	},
+}
+
+--------------------------------------------------------------------------------
+
+weaponDefs = {
+
+	rockets = {
+		avoidFeature            = false,
+		avoidFriendly           = false,
+		canAttackGround         = false,
+		cegTag                  = "gunshiptrail-optimized-longlasting",
+		collideFeature          = false,
+		collideFriendly         = false,
+		dance                   = 150,
+		energypershot           = 0,
+		explosionGenerator      = [[custom:genericshellexplosion-small-purple]],
+		fireStarter             = 70,
+		flightTime              = 1.5,
+		impulseFactor           = 0,
+		interceptedByShieldType = 4,
+		model                   = "neutralmissilex1.s3o",
+		name                    = "Anti-Air Missiles",
+		range                   = 900,
+		reloadtime              = 0.33334,
+		smokeTrail              = false,
+		soundHit                = "explode5",
+		soundStart              = "sabotlaunch",
+		startVelocity           = 100,
+		tolerance               = 8000,
+		tracks                  = true,
+		turnrate                = 100000,
+		turret                  = true,
+		weaponAcceleration      = 2000,
+		weaponType              = "MissileLauncher",
+		weaponVelocity          = 2000,
+		damage = {
+			default = 220,
+		},
+		customparams = {
+			expl_light_color   = purple,
+			expl_light_life    = smallExplosionTTL,
+			expl_light_opacity = 0.25,
+			expl_light_radius  = smallExplosion,
+			weaponguide        = [[Homing anti-air missiles from a box launcher with four tubes, fired one after the other at long range.]],
+		},
+	},
+}

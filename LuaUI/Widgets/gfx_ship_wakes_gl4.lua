@@ -14,6 +14,7 @@ end
 -- Which units get a wake
 --
 --   Every unit whose move class is a ship gets one, sized from its model.
+--   So does every hover, while it is over water.
 --   Optional unitdef overrides:
 --
 --   customparams = {
@@ -78,6 +79,7 @@ local spGetAllUnits        = Spring.GetAllUnits
 local spGetGameFrame       = Spring.GetGameFrame
 local spGetFrameTimeOffset = Spring.GetFrameTimeOffset or function() return 0 end
 local spGetCameraPosition  = Spring.GetCameraPosition
+local spGetGroundHeight    = Spring.GetGroundHeight
 local spEcho               = Spring.Echo
 
 local sqrt, min, max, abs = math.sqrt, math.min, math.max, math.abs
@@ -123,6 +125,15 @@ local function IsShipDef(ud)
 	return name:find("ship", 1, true) ~= nil or name:find("boat", 1, true) ~= nil
 end
 
+local function IsHoverDef(ud)
+	if ud.canFly or ud.isBuilding or (ud.speed or 0) <= 0 then return false end
+	local md = ud.moveDef
+	if not md then return false end
+	local classes = Game.speedModClasses
+	if classes and md.smClass ~= nil and md.smClass == classes.Hover then return true end
+	return (md.name or ""):lower():find("^hover") ~= nil
+end
+
 local function GetDefInfo(unitDefID)
 	local info = defCache[unitDefID]
 	if info ~= nil then return info end
@@ -131,7 +142,8 @@ local function GetDefInfo(unitDefID)
 	local ud = UnitDefs[unitDefID]
 	local cp = ud and ud.customParams or {}
 	local scale = tonumber(cp.wake_scale) or 1
-	if ud and scale > 0 and IsShipDef(ud) then
+	local hover = ud and IsHoverDef(ud)
+	if ud and scale > 0 and (hover or IsShipDef(ud)) then
 		local m = ud.model or {}
 		local halfX = (ud.xsize or 4) * 4
 		local halfZ = (ud.zsize or 4) * 4
@@ -150,6 +162,7 @@ local function GetDefInfo(unitDefID)
 			sternWidth = beam * cfg.sternWidth * scale,
 			armWidth   = max(beam * cfg.armWidth, cfg.armMinWidth) * scale,
 			scale      = min(scale, 1.5),
+			hover      = hover,
 		}
 	end
 	defCache[unitDefID] = info
@@ -263,7 +276,8 @@ local function SampleShip(unitID, s, camX, camZ)
 	local x, y, z = spGetUnitPosition(unitID)
 	if not x then QuietShip(s) return end
 	local cdx, cdz = x - camX, z - camZ
-	if cdx * cdx + cdz * cdz > CULL_SQ or abs(y - waterLevel) > cfg.maxWaterGap then
+	if cdx * cdx + cdz * cdz > CULL_SQ or abs(y - waterLevel) > cfg.maxWaterGap
+			or (s.info.hover and spGetGroundHeight(x, z) >= waterLevel) then -- a hover on land
 		QuietShip(s)
 		return
 	end

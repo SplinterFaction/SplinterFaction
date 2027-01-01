@@ -162,6 +162,23 @@ for _, udef in pairs(UnitDefs) do
 			}
 		end
 
+		if udef.customParams.unittype == "hover" then
+			if udef.customParams.requiretech == "tech1" then
+				GUIUnitSoundEffects[udef.name] = {
+					BaseSoundSelectType = "unit_select_small",
+					BaseSoundMovementType = "unit_movement_small",
+					BaseSoundWeaponType = "unit_weapon_small",
+				}
+			end
+			if udef.customParams.requiretech == "tech2" then
+				GUIUnitSoundEffects[udef.name] = {
+					BaseSoundSelectType = "unit_select_medium",
+					BaseSoundMovementType = "unit_movement_medium",
+					BaseSoundWeaponType = "unit_weapon_medium",
+				}
+			end
+		end
+
 		if udef.customParams.unittype == "building" then
 			if udef.customParams.unitrole == "Economy" then
 				GUIUnitSoundEffects[udef.name] = {
