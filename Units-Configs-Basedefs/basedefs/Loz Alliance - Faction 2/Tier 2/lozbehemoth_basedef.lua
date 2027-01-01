@@ -72,10 +72,14 @@ unitDef = {
 		},
 		[2] = {
 			def                = "pulselaser",
+			mainDir            = "-0.866 0 0.5", -- left side only: it would fire through the main turret and the propeller ducts
+			maxAngleDif        = 210,
 			onlyTargetCategory = "GROUND BUILDING SHIP HOVER",
 		},
 		[3] = {
 			def                = "pulselaser",
+			mainDir            = "0.866 0 0.5", -- right side only
+			maxAngleDif        = 210,
 			onlyTargetCategory = "GROUND BUILDING SHIP HOVER",
 		},
 	},
@@ -83,6 +87,7 @@ unitDef = {
 	customParams = {
 		ai_ignore         = 1, -- keeps it out of Survival's land waves; the skirmish AI does not use hovers yet
 		buildmenucategory = "Skirmish",
+		corpse            = "lozbehemoth_dead",
 		death_sounds      = "generic",
 		factionname       = "Loz Alliance",
 		needed_cover      = 2,

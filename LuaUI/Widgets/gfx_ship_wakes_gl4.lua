@@ -379,6 +379,7 @@ void main() {
 
 	if (gameTime - times.y >= lifetime || max(times.z, times.w) <= 0.0) {
 		gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+		gl_ClipDistance[0] = 1.0;
 		vs.world = vec2(0.0); vs.origin = vec2(0.0); vs.across = 0.0; vs.life = 1.0;
 		vs.intensity = 0.0; vs.kind = 0.0; vs.seed = 0.0; vs.fog = 0.0;
 		return;
@@ -411,6 +412,9 @@ void main() {
 	vs.fog       = clamp((fogParams.y - dist) / (fogParams.y - fogParams.x), 0.0, 1.0);
 
 	gl_Position = cameraViewProj * vec4(pos, 1.0);
+	// The engine has its above-water clip plane switched on here. Left unwritten, the clip distance is
+	// undefined, and on some drivers the foam then shows only on the upper half of the screen.
+	gl_ClipDistance[0] = 1.0;
 }
 ]]
 

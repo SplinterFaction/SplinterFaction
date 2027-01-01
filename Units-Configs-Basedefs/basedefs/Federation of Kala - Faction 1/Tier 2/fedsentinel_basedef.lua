@@ -75,6 +75,7 @@ unitDef = {
 	customParams = {
 		ai_ignore         = 1, -- keeps it out of Survival's land waves; the skirmish AI does not use hovers yet
 		buildmenucategory = "Support",
+		corpse            = "fedsentinel_dead",
 		death_sounds      = "generic",
 		factionname       = "Federation of Kala",
 		needed_cover      = 2,

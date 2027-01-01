@@ -12,8 +12,15 @@
 --   weapons[i] = {
 --     turrets  = {1, 2}   turrets this weapon aims together; default {i}
 --     fixed    = true     nothing to aim (vertical launchers, torpedo tubes)
+--     drop     = 15       for depth charges: while the unit is on water the muzzles
+--                         sit this far lower, so that the charge starts below the
+--                         hull and runs under it, not through it
 --     noflash  = true     no muzzle effect
 --     delay    = 300      milliseconds to hold back, so that guns fire in turn
+--     pitch    = {-5, 25} the barrel never points lower or higher, degrees; the
+--                         weapon still fires at targets beyond that
+--     rear     = {130, 0} facing further back than 130 degrees off the bow, the
+--                         barrel never points lower than 0
 --   }
 --   aimspeed = 5          radians per second
 --   recoil   = 2          how far a slide jumps back, elmos
@@ -47,7 +54,7 @@ local function Flares(list, n)
 end
 
 local function AddWeapon(i, cfg)
-	local w = { signal = {}, turrets = {}, barrels = {}, flares = {}, next = 1, fixed = cfg.fixed, noflash = cfg.noflash, delay = cfg.delay }
+	local w = { signal = {}, turrets = {}, barrels = {}, flares = {}, next = 1, fixed = cfg.fixed, noflash = cfg.noflash, delay = cfg.delay, pitch = cfg.pitch, rear = cfg.rear }
 	local perTurret, most = {}, 0
 	for k, n in ipairs(cfg.turrets or { i }) do
 		w.turrets[#w.turrets + 1] = P("turret" .. n)
@@ -61,6 +68,7 @@ local function AddWeapon(i, cfg)
 			w.flares[#w.flares + 1] = perTurret[k][m]
 		end
 	end
+	w.drop = cfg.drop
 	weapons[i] = w
 end
 
@@ -97,11 +105,23 @@ function script.QueryWeapon(i)
 	return w and w.flares[w.next] and w.flares[w.next].piece or root
 end
 
+local function LimitPitch(w, heading, pitch)
+	if w.rear and math.cos(heading) < math.cos(math.rad(w.rear[1])) then pitch = math.max(pitch, math.rad(w.rear[2])) end
+	if w.pitch then pitch = math.min(math.max(pitch, math.rad(w.pitch[1])), math.rad(w.pitch[2])) end
+	return pitch
+end
+
 function script.AimWeapon(i, heading, pitch)
 	local w = weapons[i]
 	if not w then return false end
+	if w.drop then
+		local x, _, z = Spring.GetUnitPosition(unitID)
+		local y = Spring.GetGroundHeight(x, z) < -w.drop and -w.drop or 0
+		for k = 1, #w.flares do Move(w.flares[k].piece, y_axis, y) end
+	end
 	if w.fixed then return true end
 	if w.delay then Sleep(w.delay) end
+	if w.pitch or w.rear then pitch = LimitPitch(w, heading, pitch) end
 	Signal(w.signal)
 	SetSignalMask(w.signal)
 	for k = 1, #w.turrets do Turn(w.turrets[k], y_axis, heading, aimSpeed) end

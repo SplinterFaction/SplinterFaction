@@ -119,7 +119,7 @@ local vsSrc = [[
 
 layout (location = 0) in vec2  gridPos;      // template mesh, -1..1
 layout (location = 1) in vec4  plateSize;    // halfX, halfZ, spread, cornerRadius (elmos)
-layout (location = 2) in vec4  plateParams;  // spawnFrame, strength, unused, unused
+layout (location = 2) in vec4  plateParams;  // spawnFrame, strength, floats (1 = hover), unused
 layout (location = 3) in uvec4 instData;     // filled by the engine
 
 //__ENGINEUNIFORMBUFFERDEFS__
@@ -182,6 +182,8 @@ void main() {
 	float spawnFade = clamp(((timeInfo.x + timeInfo.w) - plateParams.x) / 12.0, 0.0, 1.0);
 
 	float s = plateParams.y * distFade * spawnFade;
+	// a hover on water touches nothing: no plate on the sea floor below it
+	if (plateParams.z > 0.5) s *= smoothstep(-8.0, 0.0, texture(heightmapTex, HeightmapUV(center.xz)).x);
 	// drawFlag bits 1|2 = drawn as a full model (visible, not an icon); zero center = no matrix yet
 	if ((uni[instData.y].composite & 0x00000003u) == 0u) s = 0.0;
 	if (dot(center, center) < 1.0) s = 0.0;
@@ -283,12 +285,14 @@ local function BuildUnitPlates()
 		if ud.moveDef and (ud.moveDef.family == "ship") then skip = true end
 		if (not drawMobile) and (not ud.isImmobile) then skip = true end
 		if ud.model == nil and (ud.radius or 0) <= 1 then skip = true end
+		local hover = ud.moveDef and (ud.moveDef.smClass == (Game.speedModClasses and Game.speedModClasses.Hover) or (ud.moveDef.name or ""):lower():find("^hover"))
 		if skip then
 			unitPlate[id] = false
 		else
 			local m = ud.model or {}
 			unitPlate[id] = PlateFromBounds(m.minx, m.maxx, m.minz, m.maxz, ud.height or m.height, ud.radius or m.radius)
 			if unitPlate[id] == nil then unitPlate[id] = false end
+			if unitPlate[id] and hover then unitPlate[id].floats = 1 end
 		end
 	end
 end
@@ -459,7 +463,7 @@ local function AddInstance(key, plate)
 	indexOf[key] = slot
 	instData[slot] = {
 		plate[1], plate[2], plate[3], plate[4],
-		spGetGameFrame(), strength, 0, 0,
+		spGetGameFrame(), strength, plate.floats or 0, 0,
 		0, 0, 0, 0,
 	}
 	if not resourcesReady then return end

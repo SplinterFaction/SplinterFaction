@@ -22,15 +22,18 @@
 common = include("headers/common_includes_lus.lua")
 include("headers/gun_includes_lus.lua")
 
-local FAN_SPEED  = math.rad(720)  -- per second
+-- All rotors of a kind have the same blades, so they all turn the same way: with these signs the fans
+-- push air down and the props push it astern. Much faster and the blades seem to turn backwards.
+local FAN_SPEED  = math.rad(-600) -- per second
 local PROP_IDLE  = math.rad(120)
-local PROP_FULL  = math.rad(1080)
+local PROP_FULL  = math.rad(780)
 local PROP_ACCEL = math.rad(20)   -- per frame
-local SPRAY_EVERY = 200           -- milliseconds, one corner at a time
-local SPRAY_WATER = "surfacesplash"
-local SPRAY_LAND  = "dirtsmall"
+local SPRAY_EVERY = 33            -- milliseconds, one corner at a time
+local SPRAY_WATER = "hoverspray"  -- Gamedata/explosions/hover.lua
+local SPRAY_LAND  = "hoverdust"
 
 local spGetGroundHeight = Spring.GetGroundHeight
+local spGetUnitPosition = Spring.GetUnitPosition
 local spGetUnitPiecePosDir = Spring.GetUnitPiecePosDir
 local spSpawnCEG = Spring.SpawnCEG
 
@@ -56,9 +59,8 @@ function Hover(cfg)
 		end
 	end
 
-	-- neighbours turn opposite ways
 	local function SpinProps(speed)
-		for i = 1, #props do Spin(props[i], z_axis, i % 2 == 1 and speed or -speed, PROP_ACCEL) end
+		for i = 1, #props do Spin(props[i], z_axis, speed, PROP_ACCEL) end
 	end
 
 	local function Spray()
@@ -68,17 +70,21 @@ function Hover(cfg)
 		while true do
 			i = i % #wakes + 1
 			local x, y, z = spGetUnitPiecePosDir(unitID, wakes[i])
+			local ux, _, uz = spGetUnitPosition(unitID)
+			local dx, dz = x - ux, z - uz -- blown outwards
+			local len = math.max(math.sqrt(dx * dx + dz * dz), 1)
+			dx, dz = dx / len, dz / len
 			if spGetGroundHeight(x, z) < 0 then
-				spSpawnCEG(SPRAY_WATER, x, 1, z, 0, 1, 0)
+				spSpawnCEG(SPRAY_WATER, x, 1, z, dx, 0.3, dz)
 			else
-				spSpawnCEG(SPRAY_LAND, x, y, z, 0, 1, 0)
+				spSpawnCEG(SPRAY_LAND, x, y + 1, z, dx, 0.2, dz)
 			end
 			Sleep(SPRAY_EVERY)
 		end
 	end
 
 	function script.Create()
-		for i = 1, #fans do Spin(fans[i], y_axis, i % 2 == 1 and FAN_SPEED or -FAN_SPEED) end
+		for i = 1, #fans do Spin(fans[i], y_axis, FAN_SPEED) end
 		SpinProps(PROP_IDLE)
 		StartThread(common.SmokeUnit, smoke)
 	end
