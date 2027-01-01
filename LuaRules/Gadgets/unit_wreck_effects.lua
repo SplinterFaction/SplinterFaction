@@ -1,7 +1,7 @@
 function gadget:GetInfo()
 	return {
 		name    = "Wreck Effects",
-		desc    = "Fire for units that died of heat, bubbles for sinking ships. The wrecks themselves are made by the engine (see Gamedata/featuredefs_post.lua)",
+		desc    = "Fire for units that died of heat, bubbles for sinking ships and hovers. The wrecks themselves are made by the engine (see Gamedata/featuredefs_post.lua)",
 		author  = "",
 		date    = "2026-12-17",
 		license = "Public domain",
@@ -20,7 +20,7 @@ local BUBBLE_PERIOD = 30
 local heatSize = { tech0 = "small", tech1 = "small", tech2 = "medium", tech3 = "large", tech4 = "huge" }
 local heatFire = { tech0 = "t1",    tech1 = "t1",    tech2 = "t2",     tech3 = "t3",    tech4 = "t4" }
 
-local isShipWreck = {}   -- featureDefID -> true
+local canSink     = {}   -- featureDefID -> true: wrecks of ships and hovers
 local corpseOf    = {}   -- unitDefID -> featureDefID
 local sinking     = {}   -- featureID -> last height
 local burnt       = {}   -- wrecks to come: { def, x, z, metal, energy, frame }
@@ -30,7 +30,8 @@ function gadget:Initialize()
 		local fd = ud.corpse and FeatureDefNames[ud.corpse:lower()]
 		if fd then
 			corpseOf[unitDefID] = fd.id
-			if ud.customParams.unittype == "ship" then isShipWreck[fd.id] = true end
+			local unittype = ud.customParams.unittype
+			if unittype == "ship" or unittype == "hover" then canSink[fd.id] = true end
 		end
 	end
 end
@@ -53,9 +54,9 @@ end
 
 function gadget:FeatureCreated(featureID)
 	local defID = Spring.GetFeatureDefID(featureID)
-	if isShipWreck[defID] then sinking[featureID] = math.huge end
-	if #burnt == 0 then return end
 	local x, _, z = Spring.GetFeaturePosition(featureID)
+	if canSink[defID] and Spring.GetGroundHeight(x, z) < 0 then sinking[featureID] = math.huge end -- a hover that died on land just lies there
+	if #burnt == 0 then return end
 	for i = #burnt, 1, -1 do
 		local b = burnt[i]
 		if b.def == defID and math.abs(b.x - x) < 40 and math.abs(b.z - z) < 40 then
